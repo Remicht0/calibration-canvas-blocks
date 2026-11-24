@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AtelierRouteImport } from './routes/atelier'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as MondeRouteImport } from './routes/monde'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjetSlugRouteImport } from './routes/projet.$slug'
@@ -37,6 +38,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MondeRoute = MondeRouteImport.update({
+  id: '/monde',
+  path: '/monde',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/a-propos': typeof AProposRoute
   '/atelier': typeof AtelierRoute
   '/contact': typeof ContactRoute
+  '/monde': typeof MondeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/a-propos': typeof AProposRoute
   '/atelier': typeof AtelierRoute
   '/contact': typeof ContactRoute
+  '/monde': typeof MondeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/a-propos': typeof AProposRoute
   '/atelier': typeof AtelierRoute
   '/contact': typeof ContactRoute
+  '/monde': typeof MondeRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/projet/$slug': typeof ProjetSlugRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/atelier'
     | '/contact'
+    | '/monde'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projet/$slug'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/atelier'
     | '/contact'
+    | '/monde'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projet/$slug'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/a-propos'
     | '/atelier'
     | '/contact'
+    | '/monde'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/projet/$slug'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AProposRoute: typeof AProposRoute
   AtelierRoute: typeof AtelierRoute
   ContactRoute: typeof ContactRoute
+  MondeRoute: typeof MondeRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProjetSlugRoute: typeof ProjetSlugRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/monde': {
+      id: '/monde'
+      path: '/monde'
+      fullPath: '/monde'
+      preLoaderRoute: typeof MondeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AProposRoute: AProposRoute,
   AtelierRoute: AtelierRoute,
   ContactRoute: ContactRoute,
+  MondeRoute: MondeRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProjetSlugRoute: ProjetSlugRoute,
