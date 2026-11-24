@@ -283,11 +283,13 @@ test("navigation au clavier depuis le haut de page", async () => {
 
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
-    if ((await page.evaluate(() => document.activeElement.textContent)) === "GRIS") break;
+    if ((await page.evaluate(() => document.activeElement.textContent)) === "FIGER") break;
   }
+  // refonte sobre : plus de planche sur l'accueil, le bloc a bascule est FIGER
   await page.keyboard.press("Enter");
   const enfonce = await page.evaluate(() => document.activeElement.getAttribute("aria-pressed"));
-  verifie("le bloc de mode repond a ENTREE", enfonce === "true", String(enfonce));
+  verifie("un bloc a bascule repond a ENTREE", enfonce === "true", String(enfonce));
+  await page.keyboard.press("Enter");
 
   await page.keyboard.press("n");
   await page.waitForTimeout(100);

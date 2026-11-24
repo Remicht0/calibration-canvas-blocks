@@ -211,32 +211,3 @@ export function CalibrationBand({
     </div>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Bandeau defilant : texte mono, pas de la grille                      */
-/* ------------------------------------------------------------------ */
-
-export function Ticker({ items }: { items: string[] }) {
-  const line = [...items, ...items, ...items];
-  return (
-    <div className="overflow-hidden border-y-[10px] border-black bg-black py-[6px]">
-      {/* hors mire : la liste est lue une seule fois, le defilement est masque */}
-      <ul className="sr-only">
-        {items.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-      <div className="mire-ticker flex w-max gap-cell4 whitespace-nowrap" aria-hidden="true">
-        {[0, 1].map((k) => (
-          <div key={k} className="flex gap-cell4">
-            {line.map((t, i) => (
-              <span key={`${k}-${i}`} className="u-mono text-white">
-                {t}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}

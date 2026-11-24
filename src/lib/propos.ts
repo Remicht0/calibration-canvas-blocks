@@ -17,14 +17,10 @@ type Ligne = { k: string; v: string };
 const nom = (t: string) => t.replaceAll("{NOM}", STUDIO.legalName);
 
 const TEXTE = {
-  intro:
-    "Je m'appelle {NOM}. Je suis originaire de Montauban, dans le Tarn-et-Garonne. Tout part d'une obsession de toujours : l'image et les couleurs.",
-  /** Le parcours (deux paragraphes), puis la signature et le bitmap (deux autres). */
+  intro: "Je m'appelle {NOM}. Tout part d'une obsession de toujours : l'image et les couleurs.",
+  /** La signature : un seul paragraphe. Le parcours est dans le releve. */
   paragraphes: [
-    "De cette obsession vient ma passion pour le graphisme et pour le numérique. Je suis encore en études. Mon parcours tient en trois villes.",
-    "Montauban, d'abord. Condom, ensuite, dans le Gers : j'y ai obtenu un bac STD2A (sciences et technologies du design et des arts appliqués). Puis Bordeaux, pour suivre un DN MADe (diplôme national des métiers d'art et du design). Changer de ville pour cette formation prouve ma détermination à exercer cette passion.",
-    "Je signe MIRE : MI-RÉ, c'est RÉ-MI à l'envers. Une mire, c'est aussi une image de calibration, et le site entier en est une : noir pur, blanc pur, une seule ligne rouge. Chaque image y est lue en blocs. Sur chaque planche de projet, le bouton NET rend l'image d'origine, nette et dans ses couleurs.",
-    "Que dire de plus ? J'adore l'esthétique bitmap. Ce portfolio en témoigne, tout comme ma passion pour le numérique.",
+    "Je signe MIRE : MI-RÉ, c'est RÉ-MI à l'envers. Une mire, c'est aussi une image de calibration, et le site entier en est une. Sur chaque planche, le bouton NET rend l'image d'origine, nette et dans ses couleurs.",
   ],
   /** Grand titre de la signature : 12 caracteres au plus par ligne. */
   accroche: ["L'image,", "la couleur,", "le bitmap."],

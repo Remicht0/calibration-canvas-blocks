@@ -17,20 +17,6 @@ after(async () => {
 });
 
 /** Part de cellules claires du fond de la SUITE (0 : noir plein, aucun projet compose). */
-const fondSuite = (page) =>
-  page.evaluate(() => {
-    const cv = document.querySelector('section[data-mire="SUITE"] canvas');
-    if (!cv || !cv.width) return 0;
-    const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
-    let clair = 0;
-    let n = 0;
-    for (let i = 0; i < d.length; i += 4 * 13) {
-      n++;
-      if (d[i] > 128) clair++;
-    }
-    return clair / n;
-  });
-
 test("structure de la page projet sur 393 et 1440", async () => {
   for (const [l, h, tactile] of [
     [393, 852, true],
@@ -59,9 +45,10 @@ test("structure de la page projet sur 393 et 1440", async () => {
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
           .toUpperCase();
-        const champs = [
-          ...document.querySelectorAll('section[data-mire="MESURES"] .grid > div'),
-        ].map((d) => Math.round(d.getBoundingClientRect().top));
+        const notes = document.querySelector('section[data-mire="NOTES"]');
+        const suite = [...document.querySelectorAll('section[data-mire="SUITE"] li')].map((li) =>
+          li.querySelector("span")?.textContent?.trim(),
+        );
         // retrait de chaque planche de la serie depuis le bord de la grille, en cellules
         const cellule = parseInt(
           getComputedStyle(document.documentElement).getPropertyValue("--cell"),
@@ -79,10 +66,14 @@ test("structure de la page projet sur 393 et 1440", async () => {
           bas: Math.round(bas),
           entete: serie?.querySelector("h2")?.textContent ?? "",
           etiquettes: [...(serie?.querySelectorAll("figure") ?? [])].map(
-            (f) => f.querySelector("figcaption span span")?.textContent ?? "",
+            (f) => f.querySelector("figcaption > span")?.textContent ?? "",
           ),
           titre,
-          champs,
+          paragraphes: notes?.querySelectorAll("p").length ?? 0,
+          meta: [...(notes?.querySelectorAll("ul li") ?? [])].length,
+          suite,
+          enTete01:
+            document.querySelector('section[data-mire="PLANCHE 01"] h2')?.textContent?.trim() ?? "",
           retraits,
           ld,
           video: !!document.querySelector('section[data-mire="SIGNAL"] figure'),
@@ -91,10 +82,8 @@ test("structure de la page projet sur 393 et 1440", async () => {
       });
       const nom = `${l} px /projet/${slug}`;
       verifie(
-        `${nom} : la planche 01 suit le titre, avant les mesures`,
-        v.pistes[0] === "EN-TETE" &&
-          v.pistes[1] === "PLANCHE 01" &&
-          v.pistes.indexOf("MESURES") > 1,
+        `${nom} : la planche 01 suit le titre, avant les notes`,
+        v.pistes[0] === "EN-TETE" && v.pistes[1] === "PLANCHE 01" && v.pistes[2] === "NOTES",
         v.pistes.join(" > "),
       );
       verifie(
@@ -114,10 +103,26 @@ test("structure de la page projet sur 393 et 1440", async () => {
         !!v.titre && v.etiquettes.length > 0,
         v.titre,
       );
+      // refonte sobre : le titre est en tete de page, l'etiquette ne le repete pas
       verifie(
-        `${nom} : chaque planche de la serie porte le titre du projet`,
-        v.etiquettes.every((e) => e.startsWith(`${v.titre} — `)),
+        `${nom} : chaque planche de la serie est etiquetee, sans repeter le titre`,
+        v.etiquettes.every((e) => e.length > 0 && !e.startsWith(`${v.titre} — `)),
         v.etiquettes.join(" | "),
+      );
+      verifie(
+        `${nom} : la planche 01 dit la nature et l'annee`,
+        /^.+ — \d{4}$/.test(v.enTete01),
+        v.enTete01,
+      );
+      verifie(
+        `${nom} : notes, puis le client (et les credits) en une liste`,
+        v.paragraphes > 0 && v.meta > 0,
+        `${v.paragraphes} paragraphe(s), ${v.meta} ligne(s)`,
+      );
+      verifie(
+        `${nom} : la suite tient en deux lignes, PRECEDENT et SUIVANT`,
+        v.suite.join(",") === "PRECEDENT,SUIVANT",
+        v.suite.join(","),
       );
       // une planche seule en fin de serie impaire : ses blocs tombent dans les
       // colonnes de la planche de gauche, jamais a une demi-cellule
@@ -127,12 +132,6 @@ test("structure de la page projet sur 393 et 1440", async () => {
         n % 2 === 0 || Math.abs(derniere - Math.round(derniere)) < 0.01,
         v.retraits.map((r) => r.toFixed(2)).join(" / "),
       );
-      if (tactile)
-        verifie(
-          `${nom} : mesures sur deux colonnes`,
-          v.champs.length === 4 && v.champs[0] === v.champs[1] && v.champs[2] === v.champs[3],
-          v.champs.join(" / "),
-        );
       verifie(
         `${nom} : le projet se rattache au site`,
         v.ld?.isPartOf?.["@type"] === "WebSite" && v.ld?.isPartOf?.url === `${BASE}/`,
@@ -157,7 +156,7 @@ test("structure de la page projet sur 393 et 1440", async () => {
   conclure();
 });
 
-test("SUITE : la ligne rouge choisit un projet en tactile, jamais au survol absent", async () => {
+test("SUITE : rien ne passe derriere les lignes, en tactile comme a la souris", async () => {
   for (const tactile of [true, false]) {
     const ctx = await navigateur.newContext({
       viewport: tactile ? { width: 393, height: 852 } : { width: 1440, height: 900 },
@@ -167,25 +166,28 @@ test("SUITE : la ligne rouge choisit un projet en tactile, jamais au survol abse
     const page = await nouvellePage(ctx);
     await page.goto(`${BASE}/projet/${SLUGS[0]}`, { waitUntil: "networkidle" });
     await page.waitForTimeout(1200);
-    const { debut, fin } = await page.evaluate(() => {
-      const s = document.querySelector('section[data-mire="SUITE"]').getBoundingClientRect();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(400);
+    if (!tactile) await page.locator('section[data-mire="SUITE"] a').first().hover();
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const s = document.querySelector('section[data-mire="SUITE"]');
       return {
-        debut: Math.max(0, s.top + window.scrollY - window.innerHeight),
-        fin: document.documentElement.scrollHeight,
+        canvas: s.querySelectorAll("canvas").length,
+        melange: [s, ...s.querySelectorAll("*")].filter(
+          (e) => getComputedStyle(e).mixBlendMode !== "normal",
+        ).length,
+        fond: getComputedStyle(s).backgroundColor,
+        encre: getComputedStyle(s.querySelector("a")).color,
       };
     });
-    let max = 0;
-    for (let y = debut; y < fin; y += 40) {
-      await page.evaluate((v) => window.scrollTo(0, v), y);
-      await page.waitForTimeout(120);
-      max = Math.max(max, await fondSuite(page));
-      if (tactile && max > 0.02) break;
-    }
     const mode = tactile ? "tactile" : "souris";
+    verifie(`${mode} : aucune image derriere la suite`, r.canvas === 0, String(r.canvas));
+    verifie(`${mode} : aucun texte en melange`, r.melange === 0, String(r.melange));
     verifie(
-      `${mode} : ${tactile ? "un projet se compose dans le fond" : "le fond reste noir sans survol"}`,
-      tactile ? max > 0.02 : max === 0,
-      String(Math.round(max * 1000) / 1000),
+      `${mode} : blanc pur sur noir pur`,
+      r.fond === "rgb(0, 0, 0)" && r.encre === "rgb(255, 255, 255)",
+      `${r.encre} sur ${r.fond}`,
     );
     verifie(`${mode} : console vide`, page.erreurs.length === 0, page.erreurs.join(" | "));
     await ctx.close();

@@ -99,8 +99,8 @@
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.02em;
-    font-size: 13px;
-    line-height: 1.75;
+    font-size: 14px;
+    line-height: 1.7;
   }
 
   @media (min-width: 768px) {
@@ -109,13 +109,13 @@
     }
 
     .u-copy {
-      font-size: 14px;
-      line-height: 1.8;
+      font-size: 15px;
+      line-height: 1.7;
     }
   }
 }
 
-/* ---- Mire : curseur, inversion du signal, bandeau ---- */
+/* ---- Mire : curseur, inversion du signal ---- */
 .mire-nocursor,
 .mire-nocursor * {
   cursor: none !important;
@@ -137,39 +137,15 @@
   filter: invert(1);
 }
 
-@keyframes mire-slide {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.mire-ticker {
-  animation: mire-slide 26s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mire-ticker {
-    animation: none;
-  }
-}
-
-/* FIGER : le bandeau s'arrete la ou il est, et reprend de la au retour */
-.mire-fige .mire-ticker {
-  animation-play-state: paused;
-}
-
 /* ---- Console mobile : reserver la hauteur en bas de page ---- */
 body {
-  padding-bottom: max(calc(var(--cell) * 3 + 48px), var(--console-h, 0px));
+  padding-bottom: max(calc(var(--cell) * 4), var(--console-h, 0px));
 }
 
 /* et dans le defilement : un element focalise au clavier s'arrete au-dessus
    de la console, jamais dessous (WCAG 2.4.11) */
 html {
-  scroll-padding-bottom: max(calc(var(--cell) * 3 + 48px), var(--console-h, 0px));
+  scroll-padding-bottom: max(calc(var(--cell) * 4), var(--console-h, 0px));
 }
 
 @media (min-width: 768px) {

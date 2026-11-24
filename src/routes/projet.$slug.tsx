@@ -1,17 +1,16 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { BlockBackdrop, BlockType } from "@/components/mire";
+import { useEffect, useState } from "react";
+import { BlockType } from "@/components/mire";
 import { TopBar } from "@/components/chrome";
 import { Bloc } from "@/components/bloc";
 import { HybridMedia } from "@/components/media";
 import { CalibrationBand } from "@/components/bars";
 import type { BitMode } from "@/lib/bitmap";
 import { mireText } from "@/lib/glyphs";
-import { bySlug, fondOf, projects, type Lecture, type Project } from "@/lib/projects";
+import { bySlug, projects, type Lecture, type Project } from "@/lib/projects";
 import { netOf, petitOf } from "@/lib/sources";
 import { raccourcisCoupes } from "@/lib/reglages";
 import { metier, ogPath, siteOrigin, STUDIO } from "@/lib/site";
-import { useTeteTactile } from "@/lib/tete";
 import { useToutNet } from "@/lib/tout-net";
 import { Colophon } from "./index";
 
@@ -131,21 +130,21 @@ function serieOf(p: Project): PlancheVue[] {
       src: d.src,
       webm: d.webm,
       alt: d.alt,
-      label: `${p.title} — ${d.label ? mireText(d.label) : `PLANCHE ${nn(k + 2)}`}`,
+      label: d.label ? mireText(d.label) : `PLANCHE ${nn(k + 2)}`,
     }));
   return [
     {
       ...PLANCHE_SERIE,
       src: p.image,
       alt: `${p.alt} Détail en seuil binaire.`,
-      label: `${p.title} — DETAIL SEUIL`,
+      label: "DETAIL SEUIL",
     },
     {
       ...PLANCHE_SERIE,
       mode: "brut",
       src: p.image,
       alt: `${p.alt} Détail en mosaïque brute.`,
-      label: `${p.title} — DETAIL MOSAIQUE`,
+      label: "DETAIL MOSAIQUE",
       loupe: 4.5,
     },
   ];
@@ -158,13 +157,10 @@ function ProjectPage() {
   const n = projects.length;
   const prev = projects[(i - 1 + n) % n]!;
   const next = projects[(i + 1) % n]!;
-  // la suite : les autres projets, precedent et suivant en tete, chacun une fois
-  // (a deux projets, precedent et suivant sont le meme) ; le loader renvoie une
-  // copie du projet courant, on le reconnait donc a son slug
-  const others = [prev, next, ...projects].filter(
-    (o, k, all) => o.slug !== p.slug && all.indexOf(o) === k,
-  );
-  const tag = (o: Project) => (o === next ? "SUIVANT" : o === prev ? "PRECEDENT" : "");
+  // la suite : le precedent et le suivant, chacun une fois (a deux projets,
+  // c'est le meme) ; les autres sont dans l'index
+  const others = [prev, next].filter((o, k, all) => o.slug !== p.slug && all.indexOf(o) === k);
+  const tag = (o: Project) => (o === next ? "SUIVANT" : "PRECEDENT");
 
   // TOUT EN NET : toutes les planches du projet en image d'origine, d'un geste
   const [toutNet, setToutNet] = useToutNet();
@@ -213,7 +209,7 @@ function ProjectPage() {
 
   return (
     <main id="contenu" tabIndex={-1} className="min-h-screen bg-white text-black">
-      <TopBar className="px-cell py-cell2" right={`${p.num} / ${p.year}`} />
+      <TopBar className="px-cell py-cell2" />
 
       <section data-mire="EN-TETE" className="px-cell pb-cell4">
         <BlockType
@@ -228,27 +224,18 @@ function ProjectPage() {
 
       {/* PLANCHE PRINCIPALE au premier ecran — media hybride, lecture au choix */}
       <section data-mire="PLANCHE 01" className="bg-white px-cell pb-cell4">
-        {/* NET est nomme des la premiere planche, avec TOUT EN NET : c'est la que
-            l'on cherche a bien voir. En tactile, l'indication passe sous le bouton. */}
+        {/* une ligne : ce qu'est le projet, et TOUT EN NET pour bien voir */}
         <div className="u-mono mb-cell flex flex-wrap items-center justify-between gap-x-cell gap-y-[6px]">
-          <h2>PLANCHE 01 — MATIERE</h2>
-          <div className="flex items-center gap-cell">
-            <span className="hidden md:[@media(hover:hover)]:inline">
-              NET = IMAGE NETTE / SURVOL = LOUPE
-            </span>
-            <Bloc
-              pressed={toutNet}
-              onClick={basculer}
-              aria-label="Tout en net : toutes les planches du projet en image d'origine, nette"
-            >
-              TOUT EN NET
-            </Bloc>
-          </div>
-          <span className="flex basis-full flex-wrap justify-end gap-x-[1ch] md:[@media(hover:hover)]:hidden">
-            <span>NET = IMAGE NETTE</span>
-            <span aria-hidden="true">/</span>
-            <span>APPUI LONG = LOUPE</span>
-          </span>
+          <h2>
+            {p.nature} — {p.year}
+          </h2>
+          <Bloc
+            pressed={toutNet}
+            onClick={basculer}
+            aria-label="Tout en net : toutes les planches du projet en image d'origine, nette"
+          >
+            TOUT EN NET
+          </Bloc>
           <span className="sr-only" aria-live="polite">
             {annonceNet}
           </span>
@@ -259,11 +246,12 @@ function ProjectPage() {
           blocSrc={petitOf(p.image)}
           netSrc={netOf(p.image)}
           alt={p.alt}
-          label={p.title}
+          label="PLANCHE 01"
           ratio={une.ratio}
           mode={une.mode}
           threshold={une.threshold}
           gamma={une.gamma}
+          sobre
           net
           force={lecture}
         />
@@ -271,68 +259,37 @@ function ProjectPage() {
 
       <CalibrationBand height={5} seed={7} className="border-y-[10px] border-black" />
 
-      {/* BLOC NOIR : mesures puis notes, d'un seul tenant */}
-      <section data-mire="MESURES" className="on-black bg-black px-cell py-cell4 text-white">
-        <h2 className="sr-only">Mesures</h2>
-        <div className="u-mono grid grid-cols-2 gap-x-cell gap-y-cell2 md:grid-cols-4">
-          <div className="min-w-0 break-words">
-            <div>CLIENT</div>
-            <div>{p.client}</div>
-          </div>
-          <div className="min-w-0 break-words">
-            <div>NATURE</div>
-            <div>{p.nature}</div>
-          </div>
-          <div className="min-w-0 break-words">
-            <div>ANNEE</div>
-            <div>{p.year}</div>
-          </div>
-          <div className="min-w-0 break-words">
-            <div>REF</div>
-            <div>
-              MIRE-{p.num}-{p.year}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* TEXTE COLONNE ETROITE, credits dessous */}
-      <section data-mire="NOTES" className="on-black bg-black px-cell pb-cell4 text-white">
+      {/* BLOC NOIR : le texte du projet, puis le client et les credits */}
+      <section data-mire="NOTES" className="on-black bg-black px-cell py-cell4 text-white">
         <h2 className="sr-only">Notes</h2>
         <div className="u-copy max-w-[54ch] space-y-cell2">
           {p.lines.map((l) => (
             <p key={l}>{l}</p>
           ))}
         </div>
-        {p.credits?.length ? (
-          <div className="mt-cell4 max-w-[54ch] break-words">
-            <h3 className="u-mono mb-cell">CREDITS</h3>
-            <ul className="u-mono">
-              {p.credits.map((c) => (
-                <li key={c}>{mireText(c)}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+        <ul className="u-mono mt-cell4 max-w-[54ch] break-words">
+          <li>{p.client}</li>
+          {p.credits?.map((c) => (
+            <li key={c}>{mireText(c)}</li>
+          ))}
+        </ul>
       </section>
 
       {/* SIGNAL : la video du projet, lue dans la grille comme une planche */}
       {signal && (
         <section data-mire="SIGNAL" className="bg-white px-cell py-cell4">
-          <div className="u-mono mb-cell flex justify-between gap-cell">
-            <h2>SIGNAL — VIDEO</h2>
-            <span className="hidden md:inline">BOUCLE MUETTE / PAUSE SOUS LA PLANCHE</span>
-          </div>
+          <h2 className="u-mono mb-cell">VIDEO</h2>
           <HybridMedia
             key={p.slug}
             src={signal.src}
             webm={signal.webm}
             alt={signal.alt}
-            label={`${p.title} — ${signal.label ? mireText(signal.label) : "VIDEO"}`}
+            label={signal.label ? mireText(signal.label) : "VIDEO"}
             ratio={signal.ratio}
             mode={signal.mode}
             threshold={signal.threshold}
             gamma={signal.gamma}
+            sobre
             net
             force={lecture}
           />
@@ -344,10 +301,7 @@ function ProjectPage() {
         data-mire="PLANCHES"
         className={`bg-white px-cell py-cell4 ${signal ? "border-t-[10px] border-black" : ""}`}
       >
-        <div className="u-mono mb-cell flex justify-between gap-cell">
-          <h2>{fin > 2 ? `PLANCHES 02 — ${nn(fin)}` : "PLANCHE 02"}</h2>
-          <span className="hidden md:inline">LE DEFILEMENT COMPOSE LES PLANCHES</span>
-        </div>
+        <h2 className="u-mono mb-cell">{fin > 2 ? `PLANCHES 02 — ${nn(fin)}` : "PLANCHE 02"}</h2>
         <div className="grid items-start gap-cell lg:grid-cols-[repeat(2,round(down,calc((100%-var(--cell))/2),var(--cell)))]">
           {serie.map((d, k) => (
             <HybridMedia
@@ -364,6 +318,7 @@ function ProjectPage() {
               gamma={d.gamma}
               lensRadius={d.loupe}
               drive="scroll"
+              sobre
               net
               force={lecture}
               className={
@@ -385,59 +340,30 @@ function ProjectPage() {
   );
 }
 
-/**
- * SUITE : les autres projets. L'image du projet survole se compose en negatif ;
- * en tactile, c'est celle de la ligne que croise la ligne rouge. Une instance
- * par projet (cle = slug) : rien de la page precedente ne reste allume.
- */
+/** SUITE : le projet precedent et le suivant ; tous les autres sont dans l'index. */
 function Suite({ others, tag }: { others: Project[]; tag: (o: Project) => string }) {
-  const [hover, setHover] = useState<string | null>(null);
-  const lignes = useRef<Array<HTMLElement | null>>([]);
-  useTeteTactile(lignes, (k) => {
-    const o = k === null ? undefined : others[k];
-    setHover(o ? fondOf(o) : null);
-  });
-
   return (
-    <section data-mire="SUITE" className="on-black relative border-t-[10px] border-black">
-      <BlockBackdrop src={hover ? petitOf(hover) : hover} />
-      <div
-        className="relative px-cell py-cell2"
-        style={{ mixBlendMode: "difference", color: "#FFFFFF" }}
-        onMouseLeave={() => setHover(null)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setHover(null);
-        }}
-      >
-        <div className="u-mono mb-cell2 flex flex-wrap justify-between gap-cell">
-          <h2>SUITE</h2>
-          <span className="hidden md:inline">FLECHES DU CLAVIER : PRECEDENT / SUIVANT</span>
-        </div>
-        <ul>
-          {others.map((o, k) => (
-            <li
-              key={o.slug}
-              ref={(el) => {
-                lignes.current[k] = el;
-              }}
+    <section
+      data-mire="SUITE"
+      className="on-black border-t-[10px] border-black bg-black px-cell py-cell2 text-white"
+    >
+      <h2 className="sr-only">Suite</h2>
+      <ul>
+        {others.map((o) => (
+          <li key={o.slug}>
+            <Link
+              to="/projet/$slug"
+              params={{ slug: o.slug }}
+              className="u-mono grid grid-cols-[11ch_minmax(0,1fr)] items-baseline gap-x-cell py-cell"
             >
-              <Link
-                to="/projet/$slug"
-                params={{ slug: o.slug }}
-                onMouseEnter={() => setHover(fondOf(o))}
-                onFocus={() => setHover(fondOf(o))}
-                className="u-mono grid grid-cols-[4ch_minmax(0,1fr)] items-baseline gap-x-cell py-cell md:grid-cols-[4ch_minmax(0,1fr)_12ch]"
-              >
-                <span>{o.num}</span>
-                <span className="u-display block text-[8vw] leading-[0.9] md:text-[3.2vw]">
-                  {o.title}
-                </span>
-                <span className="hidden md:block">{tag(o)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+              <span>{tag(o)}</span>
+              <span className="u-display block text-[8vw] leading-[0.9] md:text-[3.2vw]">
+                {o.title}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

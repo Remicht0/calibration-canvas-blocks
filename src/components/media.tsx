@@ -82,6 +82,7 @@ export function HybridMedia({
   fit = "ratio",
   phase = "in",
   controls = true,
+  sobre = false,
   net = false,
   force,
   onSample,
@@ -125,6 +126,12 @@ export function HybridMedia({
   /** out : les blocs tombent (progress 1 -> 0 en 600 ms, meme ordre), puis onDissolved */
   phase?: "in" | "out";
   controls?: boolean;
+  /**
+   * Cartouche sobre (planches de projet) : l'etiquette, NET et PLEIN, rien
+   * d'autre. Les reglages (seuil, paliers, BIN / GRIS / BRUT) restent au
+   * clavier et dans le plein cadre.
+   */
+  sobre?: boolean;
   /** Propose la lecture NET (l'image d'origine, nette) : planches de projet seulement */
   net?: boolean;
   /**
@@ -147,6 +154,9 @@ export function HybridMedia({
   const modeRef = useRef<ReadMode>(initial);
   const [mode, setMode] = useState<ReadMode>(initial);
   const cycle = net ? AVEC_NET : BLOCS;
+  // cartouche sobre : NET rend la main a la derniere lecture en blocs
+  const retour = useRef<BitMode>(initial === "net" ? "gris" : initial);
+  if (mode !== "net") retour.current = mode;
   // une source vivante est une video, quelle que soit l'URL : isVideo reste le test du fichier
   const live = !!stream;
   const video = live || isVideo(src);
@@ -876,7 +886,7 @@ export function HybridMedia({
           }}
         />
       </div>
-      {controls && (
+      {controls && !sobre && (
         <figcaption className="u-mono mt-[3px] flex shrink-0 flex-wrap items-center justify-between gap-x-cell gap-y-0 border-[3px] border-(--ink) px-[6px]">
           {/* une etiquette longue renvoie ENCRE ou le format a la ligne : chaque
               ligne garde deux cellules de haut, aucune ne colle au cadre */}
@@ -986,6 +996,49 @@ export function HybridMedia({
             {canFull && (
               <Bloc ref={fullBtn} onClick={openFull} aria-label="Plein cadre" aria-keyshortcuts="f">
                 PLEIN<span className="hidden lg:inline">&nbsp;[F]</span>
+              </Bloc>
+            )}
+          </span>
+        </figcaption>
+      )}
+      {controls && sobre && (
+        <figcaption className="u-mono mt-[6px] flex shrink-0 flex-wrap items-center justify-between gap-x-cell gap-y-[6px]">
+          {label ? (
+            <span id={labelId} className="min-w-0 break-words">
+              {label}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span
+            role="group"
+            aria-label="Mode de lecture"
+            className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-[6px]"
+          >
+            {video && (
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={playing ? "Pause de la vidéo" : "Lecture de la vidéo"}
+                className="u-mono u-bloc"
+              >
+                {playing ? "PAUSE" : "LECTURE"}
+              </button>
+            )}
+            {net && (
+              <button
+                type="button"
+                onClick={() => apply(mode === "net" ? retour.current : "net")}
+                aria-pressed={mode === "net"}
+                aria-label={`NET : ${SPOKEN.net}`}
+                className="u-mono u-bloc"
+              >
+                NET
+              </button>
+            )}
+            {canFull && (
+              <Bloc ref={fullBtn} onClick={openFull} aria-label="Plein cadre" aria-keyshortcuts="f">
+                PLEIN
               </Bloc>
             )}
           </span>

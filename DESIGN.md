@@ -11,6 +11,27 @@ Le site entier est une **mire de calibration** : une image de test.
 Noir pur, blanc pur, une grille de blocs grossiers, **une seule ligne rouge**.
 La force vient du contraste et du vide, jamais de l'accumulation.
 
+### Sobriété (règle de la refonte)
+
+Le site dit le moins possible, et le dit lisiblement.
+
+- **Un texte par chose.** Une information n'apparaît qu'une fois sur une
+  page : jamais de bandeau, de slogan ou d'étiquette qui répète ce que la
+  page dit déjà. Aucun texte ne décrit le fonctionnement du site là où un
+  bouton suffit (`NET`, `PLEIN`).
+- **Rien ne passe derrière un texte.** Pas d'image en fond d'une liste, pas
+  de `mix-blend-mode` sur un texte : une ligne se lit blanc sur noir ou noir
+  sur blanc, sans rien dessous.
+- **Un cartouche sobre sous chaque planche de projet** : son étiquette, `NET`
+  et `PLEIN`. Les réglages (seuil, paliers, BIN / GRIS / BRUT, encrage,
+  format) vivent au clavier, dans le plein cadre et dans l'atelier.
+- **Le chrome ne nomme pas ce qu'on voit.** La réglette et la console
+  donnent la position, pas le nom de la section. La barre haute ne porte que
+  la navigation.
+- **Aucun bandeau défilant.** Le `Ticker` n'est plus monté nulle part.
+- **Le pied de page tient sur une ligne** : `MIRE — 2026`, le courriel,
+  `MENTIONS LEGALES`.
+
 ---
 
 ## 2. Design system
@@ -48,7 +69,7 @@ La force vient du contraste et du vide, jamais de l'accumulation.
 - **Mono** : `JetBrains Mono` (`.u-mono`), 12 px (12,5 px >= 768 px),
   capitales, tracking `0.045em`, line-height 1.45. Reserve aux **etiquettes**
   (en-tetes, chiffres, navigation).
-- **Copie** : `.u-copy`, 13 px (14 px >= 768 px), line-height 1.75 / 1.8,
+- **Copie** : `.u-copy`, 14 px (15 px >= 768 px), line-height 1.7,
   tracking `0.02em`, mesure <= 46 caracteres. Reserve aux **paragraphes** :
   un texte courant ne doit jamais rester en `.u-mono`.
 - **Fonte bitmap 3x5** (`src/lib/glyphs.ts`) : la seule table de glyphes du
@@ -99,8 +120,8 @@ délibéré, pas une limite technique.
 Un seul mouvement : la **chute de blocs** (`fallOrder` + `progress`).
 Densité décroissante vers le bas, bruit par colonne, cellules isolées qui
 tiennent plus longtemps. Sert au chargement, au scroll, au survol, aux
-transitions. Le ticker (translation linéaire) est la seule exception, et il
-est désactivé sous `prefers-reduced-motion`.
+transitions. Aucune exception : le bandeau défilant (`Ticker`) n'est plus
+monté (voir Sobriété).
 
 Deux pilotages pour une planche (`HybridMedia`, prop `drive`) :
 `time` (défaut) compose la planche en une seconde à son entrée en écran ;
@@ -174,8 +195,8 @@ s'arrête toujours hors écran, sous `mire:modal` et en onglet caché.
 
 - `TopBar` (`chrome.tsx`) sur chaque page : `MIRE` puis `INDEX / ATELIER /
 A PROPOS / CONTACT` à partir de 768 px, page courante marquée d'un bloc `■`,
-  et un emplacement à droite propre à la page (rôle de MIRE, numéro / année,
-  horloge, fiche). Les liens sont espacés d'une cellule sous 1024 px, de deux
+  et un emplacement à droite, laissé vide (sobriété : la barre ne porte que
+  la navigation). Les liens sont espacés d'une cellule sous 1024 px, de deux
   au-delà, et l'emplacement de droite de deux : la barre tient sur une rangée
   dès 768 px, horloge de l'atelier comprise. Sous 768 px, la console en bas
   d'écran porte la navigation : six onglets (`INDEX`, `ATELIER`, `A PROPOS`,
@@ -186,25 +207,20 @@ A PROPOS / CONTACT` à partir de 768 px, page courante marquée d'un bloc `■`,
   d'un libellé (sans le tracking de `.u-mono` sous 360 px). Texte agrandi :
   les onglets passent sur une rangée de plus au lieu de sortir de l'écran, et
   la page réserve sous elle la hauteur réelle de la console (`--console-h`,
-  écrite par la console, plancher `cell x 3 + 48 px`).
-- INDEX (barre haute, console, ligne « N PROJETS / INDEX CI-DESSOUS » de
-  l'entrée) mène à la section INDEX de l'accueil (`/#index`, `VERS_INDEX`
+  écrite par la console, plancher `cell x 4`). La console tient en deux
+  rangs : la jauge, puis les onglets (plus de ligne d'état).
+- INDEX (barre haute, console, lien « N PROJETS » de l'entrée) mène à la section INDEX de l'accueil (`/#index`, `VERS_INDEX`
   dans `chrome.tsx`) d'un saut sec (`hashScrollIntoView` instant) ; depuis
   une autre page, RouteWipe joue puis la section arrive en haut de l'écran ;
   déjà sur `/#index`, le clic refait le saut lui-même. La section prend le
   focus à l'arrivée (`lib/arrivee-index.ts`), focalisable le temps de
   l'arrivée seulement. `aria-current` reste sur tout l'accueil ; MIRE ramène
   à `/`.
-- Colophon (`index.tsx`, exporté et repris par chaque page) : signature
-  `MIRE — GRAPHISTE INDEPENDANT`, courriel et téléphone, procédé, encres ; en
-  bas, l'année, `HEURE LOCALE`, et les liens `ATELIER / BANC`, `A PROPOS`,
-  `CONTACT`, `MENTIONS LEGALES` (`/contact#mentions`).
-- Horloges : sans fuseau, une horloge donne l'heure du visiteur et le dit
-  (`HEURE LOCALE` au colophon, `HEURE ATELIER` sur l'établi). La fiche de
-  contact est la seule à donner l'heure de la ville (`STUDIO.timeZone`),
-  étiquetée `HEURE BORDEAUX` : elle se lit à côté des horaires. Deux horloges
-  sur une même page portent toujours deux étiquettes qui disent laquelle est
-  laquelle.
+- Colophon (`index.tsx`, exporté et repris par chaque page) : une ligne,
+  `MIRE — 2026`, le courriel (lien `mailto:`) et `MENTIONS LEGALES`
+  (`/contact#mentions`). La navigation n'y est pas répétée.
+- Horloge : il n'en reste qu'une, l'instrument 03 de l'atelier
+  (`HEURE ATELIER`, l'heure du visiteur).
 - Relevés (fiche de contact, mentions légales, page À propos ; composant
   `Releve`, `releve.tsx`) : deux
   colonnes à partir de 768 px ; un nombre impair de lignes étend la dernière
@@ -217,17 +233,18 @@ A PROPOS / CONTACT` à partir de 768 px, page courante marquée d'un bloc `■`,
 - Curseur bloc : une cellule blanche en différence ; sur un lien elle se
   creuse en cadre. Jamais de rouge sur le curseur (le repère est unique, et
   un rouge en différence sur fond blanc donnerait du cyan).
-- Page projet, de haut en bas : titre en blocs, PLANCHE 01 (au premier
-  écran, lue avec `lecture` ; défaut gris, gamma 0,78, cadre 0,56), bande de
-  calibration, un bloc noir MESURES (2 colonnes sous 768 px, 4 au-delà) +
-  NOTES (+ CREDITS en mono si `credits`), SIGNAL — VIDEO si `video`,
-  PLANCHES 02 — NN (la série dans l'ordre, chacune avec sa lecture ; défaut
-  BIN 0,42, cadre 1,05 ; une colonne sous lg, des paires à partir de lg ; une
-  planche seule finale en pleine largeur si elle est en paysage, sinon à la
-  largeur d'une colonne, au milieu), puis SUITE. L'en-tête de la planche 01
-  nomme NET (`NET = IMAGE NETTE`, suivi de `SURVOL = LOUPE` sur un pointeur
-  qui survole, ou de `APPUI LONG = LOUPE` dessous en tactile) et porte le
-  bloc `TOUT EN NET` : c'est là que l'on cherche à bien voir.
+- Page projet, de haut en bas : titre en blocs ; une ligne `NATURE — ANNEE`
+  avec le bloc `TOUT EN NET` à droite ; PLANCHE 01 (au premier écran, lue
+  avec `lecture` ; défaut gris, gamma 0,78, cadre 0,56) ; bande de
+  calibration ; un bloc noir NOTES (le texte du projet, puis en mono le
+  client et les crédits) ; VIDEO si `video` ; PLANCHES 02 — NN (la série
+  dans l'ordre, chacune avec sa lecture ; défaut BIN 0,42, cadre 1,05 ; une
+  colonne sous lg, des paires à partir de lg ; une planche seule finale en
+  pleine largeur si elle est en paysage, sinon à la largeur d'une colonne,
+  au milieu) ; puis SUITE. Chaque planche porte le cartouche sobre
+  (`sobre` sur `HybridMedia`) : son étiquette sans le titre du projet
+  (`PLANCHE 01`, `VOLETS 01-02`), `NET` (bascule : relâché, la planche
+  retrouve sa dernière lecture en blocs), `PLEIN`, et `PAUSE` sur une vidéo.
 - `TOUT EN NET` (choix de Rémi) : un bloc à bascule (`aria-pressed`) qui
   passe toutes les planches du projet en NET (planche 01, série, vidéo) par
   la prop `force` de `HybridMedia`, sans annonce par planche (la page annonce
@@ -235,24 +252,20 @@ A PROPOS / CONTACT` à partir de 768 px, page courante marquée d'un bloc `■`,
   planche retrouve sa lecture d'origine. Le choix tient la session
   (`sessionStorage`, `lib/tout-net.ts`) : d'un projet à l'autre et au
   rechargement, jamais d'une visite à l'autre ; le rendu serveur est en
-  blocs. À 360 px, un titre long sur deux lignes le pousse juste sous le
-  premier écran, en tête de la planche 01.
-- SUITE : les autres projets, survol en négatif de l'index (image `fondOf`),
-  `PRECEDENT` / `SUIVANT` étiquetés, flèches du clavier pour feuilleter.
+  blocs.
+- SUITE : deux lignes seulement, `PRECEDENT` et `SUIVANT` (les autres
+  projets sont dans l'index), blanc sur noir, sans image de fond. Les
+  flèches du clavier feuillettent toujours.
 - Vignettes de l'index (choix de Rémi) : chaque ligne porte l'image de son
   projet en blocs (`BlockVignette`), encre blanche sur noir, avec la lecture
   réglée de sa planche de tête (`teteOf`). À partir de 1280 px : 12 x 8
   cellules à droite, calées en haut ; en dessous : une bande de toute la
   largeur, 6 rangées, sous le titre (à côté, elle écraserait le titre). Composée une fois par chute de blocs à son entrée, puis immobile.
-- Tactile (index et SUITE) : pas de survol, la ligne rouge sert de tête de
-  lecture : la ligne de liste qu'elle croise devient active
-  (`useTeteTactile`, `lib/tete.ts`). Dans la SUITE, son image se compose en
-  fond ; dans l'index, la vignette suffit (le fond pleine section la
-  recouvrait). Hors de la liste, rien n'est actif.
-- Fond en négatif (`BlockBackdrop`) : seuillé par `otsuThreshold(lum, 0.30,
-0.60)` sur la trame `sample()`, comme les cartes de partage. Il lit
-  `fondOf(p)` (la `carte` du projet, sinon son image) : un logotype en
-  bandeau recadré dans une bande n'est qu'une masse unie.
+- Ligne active de l'index : un bloc `■` devant le numéro, au survol, au
+  focus, au clavier (tête de lecture HAUT / BAS) et, en tactile, sur la
+  ligne que croise la ligne rouge (`useTeteTactile`, `lib/tete.ts`). Aucune
+  image ne se compose derrière la liste : la vignette de la ligne suffit
+  (le fond en négatif, `BlockBackdrop`, n'est plus monté).
 - Un Bloc dont le libellé peut passer à la ligne grandit d'une cellule par
   ligne : jamais de texte hors du cadre.
 - Réglette et console : blocs pleins sur le pas `u = bitUnit(cell)` (rang
@@ -463,15 +476,15 @@ src/
     __root.tsx         chrome global : ScanLine, GridCursor, NegativeSwitch,
                        BootSequence, RouteWipe, fontes, métadonnées de base
     index.tsx          entrée (tout le premier écran : MIRE en pleine
-                       largeur, la copie dessous, la ligne « N PROJETS /
-                       INDEX CI-DESSOUS » en bas ; choix de Remi) + index
-                       + bande et bandeau + banc d'essai + procédé + atelier
-                       (manifeste) + Colophon (exporté et réutilisé)
+                       largeur, une ligne de copie dessous, le lien
+                       « N PROJETS » en bas ; choix de Remi) + index
+                       + bande + manifeste (la phrase, CONTACT et ATELIER)
+                       + Colophon (exporté et réutilisé)
     projet.$slug.tsx   page projet
     atelier.tsx        instruments manipulables
-    a-propos.tsx       qui signe MIRE : texte de Remi, releve, parcours,
-                       accroche ; JSON-LD ProfilePage
-    contact.tsx        fiche de calibration (coordonnees, horaires, delai),
+    a-propos.tsx       qui signe MIRE : intro, releve, accroche et
+                       signature ; JSON-LD ProfilePage
+    contact.tsx        coordonnees (courriel, telephone, adresse, horaires),
                        mentions legales (#mentions)
     sitemap[.]xml.tsx  route serveur : plan du site en URL absolues
     robots[.]txt.tsx   route serveur : robots.txt qui declare le sitemap
@@ -628,8 +641,9 @@ disparaît. Ne jamais remplir une valeur qu'on n'a pas.
    code : la mire de calibration (noir pur, blanc pur, une seule ligne rouge,
    §1), la lecture en blocs et le bouton NET (§2). Aucun établissement,
    aucune année d'études, aucun logiciel, aucun client, aucune ambition
-   absente de son texte. Pas de bandeau qui répète le relevé : entre le
-   parcours et l'accroche, une bande de calibration. Les sigles et noms
+   absente de son texte. Sobriété : l'intro tient en deux phrases, le
+   parcours (origine, bac, formation) est dit une seule fois, dans le
+   relevé, et la signature tient en un paragraphe. Les sigles et noms
    composés (`DN MADE`, `TARN-ET-GARONNE`) ne se coupent pas en fin de ligne.
 3. Le nom légal s'écrit `{NOM}` : il vient de `identite.ts`. Aucun accord ne
    se rapporte à Rémi (son texte disait « née », « étudiant », « déplacé ») :
@@ -746,7 +760,6 @@ disparaît. Ne jamais remplir une valeur qu'on n'a pas.
   la vignette en bande dessous ;
   a partir de `md:`, grille `[4ch titre 6ch 22ch]`, titre 5,5vw ; a partir de
   `lg:`, colonne `NN PLANCHES` en plus (planche 01 + serie + video).
-- Banc d'essai : une colonne jusqu'a lg, trois a partir de lg.
 - `GridCursor` et `cursor: none` sont desactives sur `pointer: coarse`.
 - `HybridMedia` : barre de controle repliable, boutons alignes a droite en
   pleine largeur sous 640 px.
@@ -761,8 +774,12 @@ Fait :
       d'origine nette et en couleurs, a la demande, plein cadre compris ;
       bloc TOUT EN NET pour tout le projet d'un geste.
 - [x] Chrome global : boot, curseur bloc, inversion `N`, ligne rouge.
-- [x] Accueil : entree, index en negatif au survol, banc d'essai, procede,
-      manifeste, colophon.
+- [x] Accueil : entree, index, manifeste, colophon (refonte sobre : le banc
+      d'essai, le procede et le bandeau sont retires).
+- [x] Refonte sobre (voir §1, Sobriété) : cartouche sobre sous les planches
+      de projet, SUITE reduite a PRECEDENT / SUIVANT, colophon sur une ligne,
+      plus de fond en negatif derriere les listes, plus de bandeau, textes
+      des pages ramenes a l'essentiel, copie a 14 / 15 px.
 - [x] Pages projet avec planches hybrides et bloc « SUITE ».
 - [x] `/atelier` : automate 23/3, planche de bruit, horloge en blocs,
       histogramme et seuil (instrument 04), miroir (instrument 05).

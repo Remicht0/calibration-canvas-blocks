@@ -100,7 +100,7 @@ export type Project = {
   video?: Planche;
   /**
    * Image qui tient un cadrage serre (carte de partage en portrait, fond de
-   * l'index, banc d'essai) quand l'image principale est trop large ; absente,
+   * l'index) quand l'image principale est trop large ; absente,
    * on recadre l'image principale.
    */
   carte?: Planche;
@@ -507,9 +507,6 @@ export const imagesOf = (p: Project): string[] => [
   ),
 ];
 
-/** Image du fond de l'index et de la SUITE : celle qui tient un cadrage serre. */
-export const fondOf = (p: Project) => p.carte?.src ?? p.image;
-
 /**
  * Planche de tete d'un projet (carte, sinon image principale) avec la lecture
  * reglee de sa planche : le tampon de MOIRE garde son seuil 0,60.
@@ -526,25 +523,4 @@ export const periode = (() => {
   const a = Math.min(...ans);
   const b = Math.max(...ans);
   return a === b ? String(a) : `${a} — ${b}`;
-})();
-
-/** Une planche du banc d'essai : l'image et le projet dont elle vient. */
-export type PlancheBanc = Planche & { projet: Project };
-
-/**
- * Les images des projets qui tiennent un cadrage serre (carte, sinon principale,
- * puis serie), alternees d'un projet a l'autre : le banc d'essai y puise.
- */
-export const planches: PlancheBanc[] = (() => {
-  const parProjet = projects.map((p) => {
-    const tete = teteOf(p);
-    return [tete, ...(p.serie ?? []).filter((d) => d.src !== tete.src)].map((d) => ({
-      ...d,
-      projet: p,
-    }));
-  });
-  const out: PlancheBanc[] = [];
-  for (let k = 0; k < Math.max(0, ...parProjet.map((l) => l.length)); k++)
-    for (const l of parProjet) if (l[k]) out.push(l[k]!);
-  return out;
 })();

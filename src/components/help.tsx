@@ -87,7 +87,7 @@ export function KeyHelp() {
           onClick={() => setFige(!fige)}
           pressed={fige}
           id="figer"
-          aria-label="Figer le mouvement : bandeau, bandes et vidéos"
+          aria-label="Figer le mouvement : bandes et vidéos"
           className="h-auto w-cell2 px-cell py-0"
           style={{ writingMode: "vertical-rl" }}
         >

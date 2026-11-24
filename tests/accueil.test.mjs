@@ -128,7 +128,7 @@ test("l'entree en plein ecran, MIRE pleine largeur, le lien vers l'index visible
         aide: boite(document.getElementById("aide")),
         console: boite(document.querySelector('nav[aria-label="Console de navigation"]')),
         debordes: blocs.map((b) => b.textContent.trim()),
-        // l'entree : barre haute, bloc MIRE + copie, ligne du bas
+        // l'entree : barre haute, bloc MIRE + sa ligne (copie et lien)
         entree: [...(document.querySelector('[data-mire="ENTREE"]')?.children ?? [])].map(boite),
         mire,
         large,
@@ -187,14 +187,11 @@ test("l'entree en plein ecran, MIRE pleine largeur, le lien vers l'index visible
         !croise(r.lien, r.console),
       JSON.stringify(r.lien),
     );
-    const [barre, milieu, ligne] = r.entree;
+    // refonte sobre : la barre, puis MIRE avec sa ligne (copie et lien sur un rang)
+    const [barre, milieu] = r.entree;
     verifie(
-      `${tag} : une cellule d'air au moins entre la barre, MIRE et la ligne du bas`,
-      !!barre &&
-        !!milieu &&
-        !!ligne &&
-        milieu.top - barre.bottom >= r.cell - 0.5 &&
-        ligne.top - milieu.bottom >= r.cell - 0.5,
+      `${tag} : une cellule d'air au moins entre la barre et MIRE`,
+      !!barre && !!milieu && r.entree.length === 2 && milieu.top - barre.bottom >= r.cell - 0.5,
       JSON.stringify(r.entree.map((b) => b && [Math.round(b.top), Math.round(b.bottom)])),
     );
     verifie(
@@ -403,87 +400,41 @@ test("tactile : la ligne rouge choisit le projet de l'index", async () => {
   conclure();
 });
 
-test("banc d'essai : chaque planche nomme son projet et y mene", async () => {
+test("accueil sobre : ni banc d'essai, ni bandeau, ni image derriere l'index", async () => {
   const { ctx, page } = await ouvrir(1440, 900);
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await page.waitForTimeout(2600);
-  const banc = await page.evaluate(() => {
-    const s = document.querySelector('[data-mire="BANC D\'ESSAI"]');
+  // survol d'une ligne : le bloc de la ligne active, rien d'autre
+  await page.locator("#index li a").nth(1).hover();
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const index = document.getElementById("index");
     return {
-      entete: s?.querySelector(".u-mono")?.textContent ?? "",
-      planches: [...(s?.querySelectorAll("figure") ?? [])].map((f) => ({
-        etiquette: f.querySelector("figcaption span span")?.textContent ?? "",
-        lien: f.parentElement?.querySelector("a")?.getAttribute("href") ?? "",
-        voir: f.parentElement?.querySelector("a")?.textContent ?? "",
-      })),
+      sections: [...document.querySelectorAll("main [data-mire]")].map((s) => s.dataset.mire),
+      planches: document.querySelectorAll("main figure").length,
+      bandeaux: document.querySelectorAll(".mire-ticker").length,
+      // seules les vignettes des lignes sont des canvas : aucun fond de section
+      fonds: [...index.querySelectorAll("canvas")].filter((c) => !c.closest("li")).length,
+      melange: [...index.querySelectorAll("*")].filter(
+        (e) => getComputedStyle(e).mixBlendMode !== "normal",
+      ).length,
+      actif: [...index.querySelectorAll("li")].findIndex((li) => li.querySelector("i")),
+      pied: document.querySelector("footer")?.textContent ?? "",
     };
   });
   verifie(
-    "en-tete : TROIS PLANCHES / TROIS LECTURES",
-    banc.entete.includes("TROIS PLANCHES / TROIS LECTURES"),
-    banc.entete,
+    "trois sections : entree, index, manifeste",
+    r.sections.join(",") === "ENTREE,INDEX,MANIFESTE",
+    r.sections.join(","),
   );
-  verifie("trois planches", banc.planches.length === 3, String(banc.planches.length));
-  for (const p of banc.planches) {
-    const m = p.etiquette.match(/^LECTURE (BIN|GRIS|BRUT) — (.+)$/);
-    verifie(`« ${p.etiquette} » nomme une lecture et un projet`, !!m, p.etiquette);
-    verifie(
-      `... suivie de VOIR ${m?.[2]} vers sa page`,
-      !!m && p.voir === `VOIR ${m[2]}` && SLUGS.some((s) => p.lien === `/projet/${s}`),
-      `${p.voir} -> ${p.lien}`,
-    );
-  }
-  verifie(
-    "trois projets differents quand il y en a assez",
-    new Set(banc.planches.map((p) => p.lien)).size === Math.min(3, SLUGS.length),
-    banc.planches.map((p) => p.lien).join(" "),
-  );
+  verifie("aucune planche de demonstration", r.planches === 0, String(r.planches));
+  verifie("aucun bandeau defilant", r.bandeaux === 0, String(r.bandeaux));
+  verifie("aucune image derriere l'index", r.fonds === 0, String(r.fonds));
+  verifie("aucun texte en melange (difference)", r.melange === 0, String(r.melange));
+  verifie("la ligne survolee porte le bloc", r.actif === 1, String(r.actif));
+  verifie("le pied tient en une ligne de texte", r.pied.length < 60, r.pied);
   verifie("console vide", page.erreurs.length === 0, page.erreurs.join(" | ").slice(0, 200));
   await ctx.close();
-  conclure();
-});
-
-test("banc d'essai : cartouches et blocs sur le pas, du 320 au 1440", async () => {
-  for (const [l, h] of [
-    [320, 640],
-    [393, 852],
-    [1024, 768],
-    [1440, 900],
-  ]) {
-    const { ctx, page } = await ouvrir(l, h);
-    await page.goto(BASE + "/", { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
-    const r = await page.evaluate(() => {
-      const s = document.querySelector('[data-mire="BANC D\'ESSAI"]');
-      const cell = parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--cell"),
-      );
-      // premiere ligne du cartouche : etiquette, ENCRE, format ; passee a la ligne,
-      // chaque ligne garde deux cellules
-      const lignes = [...(s?.querySelectorAll("figcaption > span:first-child") ?? [])].map(
-        (x) => x.getBoundingClientRect().height / (cell * 2),
-      );
-      const blocs = [...(s?.querySelectorAll(".u-bloc") ?? [])].map((b) => ({
-        t: b.textContent.trim(),
-        h: b.getBoundingClientRect().height / cell,
-        deborde: b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1,
-      }));
-      return { lignes, blocs };
-    });
-    const entier = (v) => Math.abs(v - Math.round(v)) < 0.02;
-    verifie(
-      `${l} px : la ligne d'etiquette des cartouches tient un multiple de deux cellules`,
-      r.lignes.length === 3 && r.lignes.every(entier),
-      JSON.stringify(r.lignes),
-    );
-    const faux = r.blocs.filter((b) => b.deborde || !entier(b.h));
-    verifie(
-      `${l} px : les blocs du banc, sur le pas et sans debord`,
-      faux.length === 0,
-      JSON.stringify(faux),
-    );
-    await ctx.close();
-  }
   conclure();
 });
 

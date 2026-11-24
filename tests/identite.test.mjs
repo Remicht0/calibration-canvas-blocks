@@ -40,20 +40,6 @@ const adresse = `${ID.street}, ${[ID.postalCode, ID.city].filter(Boolean).join("
 const chiffres = (t) => t.replace(/[^\d+]/g, "");
 const metier = ID.role.charAt(0).toLocaleLowerCase("fr") + ID.role.slice(1);
 
-/** Heure HH:MM dans un fuseau, et ecart en minutes entre deux heures (minuit compris). */
-const heure = (tz) =>
-  new Intl.DateTimeFormat("fr-FR", {
-    timeZone: tz,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date());
-const ecart = (a, b) => {
-  const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-  const d = Math.abs(m(a) - m(b));
-  return Math.min(d, 1440 - d);
-};
-
 /**
  * Ce qu'aucune page ne doit plus affirmer de MIRE : ni studio, ni atelier. Les
  * domaines et la ville ne sont pas interdits ici (un projet peut etre de la
@@ -177,11 +163,8 @@ test("la fiche de contact, les mentions et l'heure de la ville", async () => {
   verifie("fiche : courriel", vue.fiche["COURRIEL"] === mire(ID.email), vue.fiche["COURRIEL"]);
   verifie("fiche : telephone", vue.fiche["TELEPHONE"] === mire(ID.phone), vue.fiche["TELEPHONE"]);
   verifie("fiche : adresse", vue.fiche["ADRESSE"] === mire(adresse), vue.fiche["ADRESSE"]);
-  verifie(
-    "fiche : delai",
-    vue.fiche["DELAI DE REPONSE"] === mire(ID.delaiReponse),
-    vue.fiche["DELAI DE REPONSE"],
-  );
+  // refonte sobre : le delai est dit une fois, dans l'intro
+  verifie("fiche : le delai n'y est pas repete", !("DELAI DE REPONSE" in vue.fiche), "");
   verifie(
     "fiche : la ligne SIRET suit la source",
     ID.siret ? vue.fiche["SIRET"] === mire(ID.siret) : !("SIRET" in vue.fiche),
@@ -196,15 +179,11 @@ test("la fiche de contact, les mentions et l'heure de la ville", async () => {
 
   // une seule promesse de delai, partout la meme
   verifie(
-    "intro : la meme promesse que la fiche",
+    "intro : la promesse de delai, lue a la source",
     vue.intro.includes(`REPONSE SOUS ${mire(ID.delaiReponse)}.`),
     vue.intro.slice(-60),
   );
-  verifie(
-    "bandeau : la meme promesse que la fiche",
-    vue.bandeau.includes(`REPONSE ${mire(ID.delaiReponse)}`),
-    vue.bandeau.join(" | "),
-  );
+  verifie("aucun bandeau ne repete la promesse", vue.bandeau.length === 0, vue.bandeau.join(" | "));
 
   // mentions legales
   verifie(
@@ -250,24 +229,11 @@ test("la fiche de contact, les mentions et l'heure de la ville", async () => {
     JSON.stringify(vue.ld.founder),
   );
 
-  // deux horloges, deux heures, deux etiquettes qui le disent
-  const libelleVille = `HEURE ${mire(ID.city)}`;
-  const hVille = vue.heures[libelleVille];
-  const hLocale = vue.heures["HEURE LOCALE"];
+  // refonte sobre : plus d'horloge hors de l'atelier
   verifie(
-    `horloge « ${libelleVille} » presente`,
-    Boolean(hVille),
+    "aucune horloge sur la fiche ni au colophon",
+    Object.keys(vue.heures).every((k) => !/^HEURE/.test(k)),
     Object.keys(vue.heures).join(", "),
-  );
-  verifie(
-    `elle donne l'heure de ${ID.timeZone}, pas celle du visiteur`,
-    Boolean(hVille) && ecart(hVille, heure(ID.timeZone)) <= 1,
-    `${hVille} / attendu ${heure(ID.timeZone)}`,
-  );
-  verifie(
-    "l'horloge du colophon dit HEURE LOCALE et donne celle du visiteur",
-    Boolean(hLocale) && ecart(hLocale, heure("America/Montreal")) <= 1,
-    `${hLocale} / attendu ${heure("America/Montreal")}`,
   );
 
   const perime = vue.texte.match(PERIME);
@@ -298,19 +264,15 @@ test("l'accueil se presente juste et mene aux mentions", async () => {
     vue.titre === `${ID.name} — ${ID.role} à ${ID.city}`,
     vue.titre,
   );
-  verifie("en-tete : le role", vue.entete.includes(mire(ID.role)), vue.entete.trim());
-  verifie("entree : la ville de la source", vue.entree.includes(mire(ID.city)), mire(ID.city));
+  // refonte sobre : le role et la ville sont dits une fois, sous MIRE
   verifie(
-    "manifeste : le role et l'annee de debut",
-    vue.manifeste.includes(`${mire(ID.role)} DEPUIS ${ID.founded}`),
-    vue.manifeste.replace(/\s+/g, " ").slice(0, 120),
+    "entree : le role et la ville de la source",
+    vue.entree.includes(`${mire(ID.role)} A ${mire(ID.city)}`),
+    vue.entree.replace(/\s+/g, " ").slice(0, 120),
   );
-  verifie("colophon : la signature", vue.colophon.includes(`${ID.name} — ${mire(ID.role)}`), "");
-  verifie(
-    "colophon : courriel et telephone",
-    vue.colophon.includes(mire(ID.email)) && vue.colophon.includes(mire(ID.phone)),
-    "",
-  );
+  verifie("en-tete : la navigation seule", !vue.entete.includes(mire(ID.role)), vue.entete.trim());
+  verifie("colophon : le nom", vue.colophon.includes(ID.name), vue.colophon);
+  verifie("colophon : le courriel", vue.colophon.includes(mire(ID.email)), vue.colophon);
   const perime = vue.texte.match(PERIME);
   verifie("aucune affirmation perimee a l'ecran", !perime, perime?.[0] ?? "");
 

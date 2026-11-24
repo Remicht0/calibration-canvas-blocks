@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CalibrationBand } from "@/components/bars";
 import { BlockType } from "@/components/mire";
-import { TopBar, VERS_INDEX } from "@/components/chrome";
+import { TopBar } from "@/components/chrome";
 import { Bloc } from "@/components/bloc";
 import { Releve } from "@/components/releve";
 import { Colophon } from "./index";
@@ -51,7 +51,7 @@ export const Route = createFileRoute("/a-propos")({
 function APropos() {
   return (
     <main id="contenu" tabIndex={-1} className="min-h-screen bg-white text-black">
-      <TopBar className="px-cell py-cell2" right="FICHE 01" />
+      <TopBar className="px-cell py-cell2" />
 
       <section data-mire="EN-TETE" className="px-cell pb-cell4">
         <BlockType ancre="titre" text="A PROPOS" label="À propos" loop={false} drive="scan" />
@@ -61,19 +61,12 @@ function APropos() {
       <CalibrationBand height={5} seed={23} className="border-y-[10px] border-black" />
 
       <section data-mire="RELEVE" className="on-black bg-black px-cell py-cell4 text-white">
-        <h2 className="u-mono mb-cell2">RELEVE</h2>
+        <h2 className="sr-only">Relevé</h2>
         <Releve
           lignes={PROPOS.releve.map((l) => ({ k: mireText(l.k), v: mireText(l.v) }))}
           filet="blanc"
         />
       </section>
-
-      <section data-mire="PARCOURS" className="px-cell py-cell4">
-        <h2 className="u-mono mb-cell2">PARCOURS</h2>
-        <Paragraphes textes={PROPOS.paragraphes.slice(0, 2)} />
-      </section>
-
-      <CalibrationBand height={5} seed={29} className="border-y-[10px] border-black" />
 
       <section data-mire="SIGNATURE" className="px-cell py-cell4">
         <h2 className="u-display text-[13vw] leading-[0.95] md:text-[7vw]">
@@ -84,13 +77,14 @@ function APropos() {
             </span>
           ))}
         </h2>
-        <div className="mt-cell4">
-          <Paragraphes textes={PROPOS.paragraphes.slice(2)} />
+        <div className="mt-cell4 space-y-cell2">
+          {PROPOS.paragraphes.map((t) => (
+            <p key={t} className="u-copy max-w-[46ch]">
+              {soude(mireText(t))}
+            </p>
+          ))}
         </div>
-        <div className="mt-cell4 flex flex-wrap gap-cell2">
-          <Bloc as={Link} {...VERS_INDEX}>
-            INDEX DES PROJETS
-          </Bloc>
+        <div className="mt-cell4">
           <Bloc as={Link} to="/contact">
             CONTACT
           </Bloc>
@@ -99,19 +93,6 @@ function APropos() {
 
       <Colophon />
     </main>
-  );
-}
-
-/** Paragraphes courants : une colonne, deux a partir de 768 px. */
-function Paragraphes({ textes }: { textes: string[] }) {
-  return (
-    <div className="grid gap-y-cell2 md:grid-cols-2 md:gap-x-cell">
-      {textes.map((p) => (
-        <p key={p} className="u-copy max-w-[46ch]">
-          {soude(mireText(p))}
-        </p>
-      ))}
-    </div>
   );
 }
 

@@ -76,8 +76,8 @@ test("la page dit qui signe MIRE, sans rien recopier ni accorder", async () => {
     r.texte.match(GENRE)?.[0] ?? "",
   );
   verifie(
-    "en-tete, releve, parcours, signature",
-    ["EN-TETE", "RELEVE", "PARCOURS", "SIGNATURE"].every((s) => r.sections.includes(s)),
+    "en-tete, releve, signature : le parcours est dit une fois, dans le releve",
+    r.sections.join(",") === "EN-TETE,RELEVE,SIGNATURE",
     r.sections.join(","),
   );
   const profil = r.ld.find((d) => d["@type"] === "ProfilePage");
@@ -96,7 +96,7 @@ test("la page dit qui signe MIRE, sans rien recopier ni accorder", async () => {
   conclure();
 });
 
-test("on y va de partout : barre haute, colophon, plan du site", async () => {
+test("on y va de partout : barre haute, plan du site", async () => {
   const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await nouvellePage(ctx);
   await page.goto(`${BASE}/contact`, { waitUntil: "networkidle" });
@@ -105,9 +105,10 @@ test("on y va de partout : barre haute, colophon, plan du site", async () => {
     haut: !!document.querySelector('header nav a[href="/a-propos"]'),
     pied: !!document.querySelector('footer a[href="/a-propos"]'),
   }));
+  // refonte sobre : le pied ne repete pas la navigation
   verifie(
-    "barre haute et colophon menent a /a-propos",
-    liens.haut && liens.pied,
+    "la barre haute mene a /a-propos, le pied ne la repete pas",
+    liens.haut && !liens.pied,
     JSON.stringify(liens),
   );
   // le titre que la transition compose est celui de la page visee

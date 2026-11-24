@@ -69,8 +69,8 @@ test("FIGER arrete le bandeau et les bandes, et s'en souvient", async () => {
     })(),
   }));
   verifie(
-    "FIGER est presse, le bandeau est a l'arret",
-    etat.classe && etat.presse === "true" && etat.bandeau === "paused",
+    "FIGER est presse (plus aucun bandeau a arreter)",
+    etat.classe && etat.presse === "true" && etat.bandeau === "",
     JSON.stringify(etat),
   );
   const c = await empreinteBande(page);

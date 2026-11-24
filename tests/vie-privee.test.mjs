@@ -118,7 +118,7 @@ test("changement de route", async () => {
   await bloc(page, "OUVRIR LA CAMERA").click();
   await page.waitForTimeout(1200);
   verifie("camera ouverte", (await etats(page)).includes("live"));
-  await page.locator('section[data-mire="NOTES"] a', { hasText: "INDEX" }).first().click();
+  await page.locator("header nav a", { hasText: "CONTACT" }).first().click();
   await page.waitForTimeout(900);
   const e = await etats(page);
   verifie(

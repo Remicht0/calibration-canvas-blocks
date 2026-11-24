@@ -93,9 +93,8 @@ test("chaque planche de projet propose NET, jamais par defaut", async () => {
     );
     verifie(
       `/projet/${slug} : chaque planche s'ouvre en blocs`,
-      l.every(
-        (p) => ["bin", "gris", "brut"].includes(p.lecture) && p.presse === p.lecture.toUpperCase(),
-      ),
+      // cartouche sobre : la lecture en blocs n'a pas de bouton, rien n'est presse
+      l.every((p) => ["bin", "gris", "brut"].includes(p.lecture) && p.presse === ""),
       l.map((p) => `${p.lecture}/${p.presse}`).join(" "),
     );
   }
@@ -172,11 +171,11 @@ test("NET montre l'image nette, sans reglage de blocs, et la suit en plein cadre
       JSON.stringify(ferme),
     );
 
-    // retour aux blocs : la grille revient, d'un seul tenant
-    await fig.locator("button", { hasText: /^BIN$/ }).click();
+    // retour aux blocs : NET relache, la grille revient, d'un seul tenant
+    await fig.locator("button", { hasText: /^NET$/ }).click();
     await page.waitForTimeout(150);
     const retour = await detail(page, cv);
-    verifie(`${slug} : BIN rend les blocs`, retour === 0, String(retour));
+    verifie(`${slug} : NET relache rend les blocs`, retour === 0, String(retour));
   }
   verifie("console vide", page.erreurs.length === 0, page.erreurs.join(" | ").slice(0, 200));
   await ctx.close();
@@ -250,9 +249,10 @@ test("NET en tactile : visible, cliquable, sans debordement", async () => {
       `${r.lecture} ${net.toFixed(2)}`,
     );
     verifie(`393 ${slug} : aucun debordement`, r.debord === 0, String(r.debord));
+    // refonte sobre : le bouton suffit, aucun mode d'emploi au-dessus de la planche
     verifie(
-      `393 ${slug} : l'en-tete de la planche 01 nomme NET`,
-      /NET = IMAGE NETTE/.test(r.indice),
+      `393 ${slug} : l'en-tete de la planche 01 n'explique pas NET`,
+      !/NET = IMAGE NETTE/.test(r.indice),
       r.indice,
     );
   }
@@ -283,11 +283,8 @@ test("NET n'existe que sur les images de projet", async () => {
       ).length,
     };
   });
-  verifie(
-    "accueil : chaque planche du banc d'essai (des images de projet) propose NET",
-    banc.planches > 0 && banc.net === banc.planches,
-    JSON.stringify(banc),
-  );
+  // refonte sobre : l'accueil n'a plus de banc d'essai
+  verifie("accueil : aucune planche, aucun bouton NET", banc.planches === 0, JSON.stringify(banc));
   verifie("console vide", page.erreurs.length === 0, page.erreurs.join(" | ").slice(0, 200));
   await ctx.close();
   conclure();
@@ -369,11 +366,7 @@ test("NET sur telephone : resolution de l'ecran (3x) et pincement pour agrandir"
     };
   });
   verifie("dsf 3 : la planche NET est dessinee a 3x", r.echelle === 3, String(r.echelle));
-  verifie(
-    "393 : l'en-tete de la planche 01 dit encore APPUI LONG = LOUPE",
-    r.loupe,
-    String(r.loupe),
-  );
+  verifie("393 : aucun mode d'emploi au-dessus de la planche 01", !r.loupe, String(r.loupe));
   verifie("en NET, le canvas laisse pincer", r.toucher === "manipulation", r.toucher);
 
   const box = await fig.locator("canvas[data-lecture]").boundingBox();
@@ -459,9 +452,9 @@ test("une fenetre qui change d'ecran (resolution) redessine la planche a la bonn
     for (const dsf of [3, 1, 2]) {
       await ecran(dsf);
       await page.waitForTimeout(400);
-      // un redessin apres le changement (ici GRIS puis NET) : c'est la qu'un
+      // un redessin apres le changement (ici les blocs puis NET) : c'est la qu'un
       // bitmap reste a l'ancienne echelle decalerait l'image
-      await fig.locator("button", { hasText: /^GRIS$/ }).click();
+      await fig.locator("button", { hasText: /^NET$/ }).click();
       await fig.locator("button", { hasText: /^NET$/ }).click();
       await page.waitForTimeout(100);
       const r = await page.evaluate(() => {
@@ -548,14 +541,18 @@ test("TOUT EN NET passe toutes les planches du projet en NET, et les rend a leur
     // une planche reprise a la main garde son choix
     await page
       .locator('section[data-mire="PLANCHE 01"] figure')
-      .locator("button", { hasText: /^BIN$/ })
+      .locator("button", { hasText: /^NET$/ })
       .click();
     const une = await page.evaluate(
       () =>
         document.querySelector('section[data-mire="PLANCHE 01"] figure canvas[data-lecture]')
           .dataset.lecture,
     );
-    verifie(`${slug} : une planche peut repasser seule en blocs`, une === "bin", une);
+    verifie(
+      `${slug} : une planche peut repasser seule en blocs`,
+      ["bin", "gris", "brut"].includes(une),
+      une,
+    );
     await bouton.click();
     await page.waitForTimeout(150);
     const apres = await lectures(page);

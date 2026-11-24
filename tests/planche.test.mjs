@@ -54,20 +54,14 @@ test("le creux reserve la hauteur de la planche, cartouche compris", async () =>
     await aller(p);
     const avant = await creux(p);
     const notesAvant = await p.evaluate(() =>
-      Math.round(
-        document.querySelector('section[data-mire="NOTES"]').getBoundingClientRect().top +
-          window.scrollY,
-      ),
+      Math.round(document.querySelector("footer").getBoundingClientRect().top + window.scrollY),
     );
     await p.screenshot({ path: capture(`planche-repos-${nom}.png`) });
     await miroir(p).locator("button", { hasText: "OUVRIR LA CAMERA" }).click();
     await p.waitForTimeout(1800);
     const apres = await creux(p);
     const notesApres = await p.evaluate(() =>
-      Math.round(
-        document.querySelector('section[data-mire="NOTES"]').getBoundingClientRect().top +
-          window.scrollY,
-      ),
+      Math.round(document.querySelector("footer").getBoundingClientRect().top + window.scrollY),
     );
     await p.screenshot({ path: capture(`planche-camera-${nom}.png`) });
     const cellule = l >= 768 ? 20 : 16;
@@ -79,7 +73,7 @@ test("le creux reserve la hauteur de la planche, cartouche compris", async () =>
     verifie(
       `${nom} px : rien ne bouge sous la section`,
       Math.abs(notesAvant - notesApres) < cellule,
-      `NOTES ${notesAvant} -> ${notesApres}`,
+      `pied ${notesAvant} -> ${notesApres}`,
     );
     await miroir(p).locator("button", { hasText: "FERMER" }).click();
     await p.waitForTimeout(600);
@@ -226,7 +220,7 @@ test("regles du systeme : pas de soulignement, pas de rouge, pas d'arrondi", asy
       ).length,
   );
   verifie("aucun soulignement dans la page", soulignes === 0, String(soulignes));
-  const lien = p.locator('main a[href="/atelier"]', { hasText: "CALIBREZ" }).first();
+  const lien = p.locator('section[data-mire="MANIFESTE"] a[href="/atelier"]').first();
   verifie(
     "le lien de l'atelier passe par la primitive Bloc",
     await lien.evaluate((e) => e.classList.contains("u-bloc") && e.classList.contains("u-mono")),

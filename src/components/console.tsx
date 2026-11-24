@@ -127,7 +127,7 @@ function useCell() {
 
 export function ScrollRail() {
   const p = useScrollProgress();
-  const { tracks, index, current } = useTracks();
+  const { tracks } = useTracks();
   const [rows, setRows] = useState(0);
   const cell = useCell();
   // pas de la reglette : un bloc de u, un vide de u
@@ -174,15 +174,6 @@ export function ScrollRail() {
           );
         })}
       </div>
-
-      {/* piste courante, ecrite dans le sens de la reglette */}
-      <div
-        className="u-mono max-h-[40vh] shrink-0 overflow-hidden whitespace-nowrap"
-        style={{ writingMode: "vertical-rl", letterSpacing: "0.18em" }}
-      >
-        {current || "MIRE"}
-        {tracks.length > 0 && ` / ${String(index + 1).padStart(2, "0")}`}
-      </div>
     </div>
   );
 }
@@ -204,7 +195,6 @@ export function MireConsole() {
   const p = useScrollProgress();
   const neg = useNegative();
   const [fige, setFige] = useReglage(FIGE);
-  const { tracks, index, current } = useTracks();
   const u = bitUnit(useCell());
   const steps = 20;
   const filled = Math.round(p * steps);
@@ -233,18 +223,6 @@ export function MireConsole() {
       aria-label="Console de navigation"
       className="mire-noprint mire-chrome fixed inset-x-0 bottom-0 z-[140] border-t-[6px] border-black bg-white md:hidden"
     >
-      {/* piste courante + compteur bitmap */}
-      <div className="u-mono flex items-center justify-between gap-cell border-b-[3px] border-black px-[6px] py-[4px]">
-        <span className="min-w-0 truncate">
-          {current || "MIRE"}
-          {tracks.length > 0 &&
-            ` ${String(index + 1).padStart(2, "0")}/${String(tracks.length).padStart(2, "0")}`}
-        </span>
-        <span className="shrink-0">
-          <BitReadout text={pct(p)} />
-        </span>
-      </div>
-
       {/* jauge : blocs pleins, un cran = 5 % ; cran vide = socle de u px */}
       <div className="flex h-[14px] w-full items-end gap-[2px] border-b-[3px] border-black px-[4px] py-[2px]">
         {Array.from({ length: steps }, (_, i) => (
@@ -298,7 +276,7 @@ export function MireConsole() {
           type="button"
           onClick={() => setFige(!fige)}
           aria-pressed={fige}
-          aria-label="Figer le mouvement : bandeau, bandes et vidéos"
+          aria-label="Figer le mouvement : bandes et vidéos"
           className="u-mono grow py-[10px] text-center max-[359px]:tracking-normal"
           style={{
             background: fige ? "#000000" : "#FFFFFF",

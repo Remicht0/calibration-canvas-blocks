@@ -1,17 +1,21 @@
 import { createFileRoute, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { BlockBackdrop, BlockType, BlockVignette } from "@/components/mire";
-import { CalibrationBand, Ticker } from "@/components/bars";
+import { BlockType, BlockVignette } from "@/components/mire";
+import { CalibrationBand } from "@/components/bars";
 import { Bloc } from "@/components/bloc";
-import { HybridMedia } from "@/components/media";
-import { BitmapClock } from "@/components/bitmap-extras";
 import { TopBar, VERS_INDEX } from "@/components/chrome";
-import type { BitMode } from "@/lib/bitmap";
 import { mireText } from "@/lib/glyphs";
-import { fondOf, periode, planches, projects, teteOf, type Project } from "@/lib/projects";
-import { netOf, petitOf } from "@/lib/sources";
+import { periode, projects, teteOf } from "@/lib/projects";
+import { petitOf } from "@/lib/sources";
 import { raccourcisCoupes } from "@/lib/reglages";
-import { domainesPhrase, presentation, siteOrigin, STUDIO, titreAccueil } from "@/lib/site";
+import {
+  domainesPhrase,
+  mailtoHref,
+  presentation,
+  siteOrigin,
+  STUDIO,
+  titreAccueil,
+} from "@/lib/site";
 import { useTeteTactile } from "@/lib/tete";
 import { accueillirIndex, arriveeIndex } from "@/lib/arrivee-index";
 
@@ -59,34 +63,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-/** Planches d'un projet : la planche 01, sa serie, sa video. */
-const nPlanches = (p: Project) => 1 + (p.serie?.length ?? 0) + (p.video ? 1 : 0);
-
-const LECTURES: BitMode[] = ["bin", "gris", "brut"];
-
-/**
- * Banc d'essai : trois planches, de trois projets differents quand il y en a
- * assez (la tete de chaque projet d'abord, puis le reste), chacune lue dans un
- * des trois modes. Moins de trois planches : la meme source est relue.
- */
-const BANC = (() => {
-  const vus = new Set<string>();
-  const tetes = planches.filter((d) => !vus.has(d.projet.slug) && !!vus.add(d.projet.slug));
-  const suite = [...tetes, ...planches.filter((d) => !tetes.includes(d))];
-  return LECTURES.flatMap((mode, k) => {
-    const d = suite[k % suite.length];
-    return d ? [{ ...d, mode }] : [];
-  });
-})();
-
-// un Bloc dont la hauteur suit le libelle : passe a la ligne, il grandit au lieu de deborder,
-// d'une cellule par ligne (interligne = une cellule, demi-cellule de marge moins le cadre) :
-// une ligne = 2 cellules, deux lignes = 3 cellules, jamais de demi-cellule
-const BLOC_SOUPLE =
-  "h-auto min-h-cell2 max-w-full py-[calc(var(--cell)/2-3px)] leading-[var(--cell)]";
-
 function Index() {
-  const [hover, setHover] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   // apres une butee, l'index a rendu la main : il ne reprend les fleches qu'une fois sorti de l'ecran
@@ -136,7 +113,6 @@ function Index() {
         if (focused) (document.activeElement as HTMLElement | null)?.blur();
         setCursor(null);
         setActive(null);
-        setHover(null);
         return;
       }
 
@@ -159,7 +135,6 @@ function Index() {
         released.current = true;
         setCursor(null);
         setActive(null);
-        setHover(null);
         return;
       }
       e.preventDefault();
@@ -182,24 +157,22 @@ function Index() {
           de la console. Le lien « N PROJETS » mene a l'index juste dessous. */}
       <section
         data-mire="ENTREE"
-        className="flex min-h-[calc(100svh-var(--cell)*6)] flex-col justify-between gap-y-cell px-cell py-cell2 md:min-h-screen"
+        className="flex min-h-[calc(100svh-var(--cell)*4)] flex-col justify-between gap-y-cell px-cell py-cell2 md:min-h-screen"
       >
-        <TopBar right={mireText(STUDIO.role)} />
+        <TopBar />
 
         <div>
           <BlockType ancre="titre" text="MIRE" drive="scan" reserve={0.46} />
-          <p className="u-copy mt-cell2 max-w-[46ch]">
-            IMAGE DE CALIBRATION — CHAQUE SURFACE EST REDUITE A DEUX VALEURS, NOIR PLEIN OU BLANC
-            PLEIN, SUR UNE GRILLE DE BLOCS. LE SITE NE DECORE PAS. IL CALIBRE.
-          </p>
-        </div>
-
-        <div className="u-mono flex flex-wrap justify-between gap-x-cell">
-          <span>{mireText(STUDIO.city)}</span>
-          {/* lien interne, pas une entree de navigation : courant seulement une fois sur #index */}
-          <Link {...VERS_INDEX} activeOptions={{ includeHash: true }}>
-            {projects.length} PROJETS / INDEX CI-DESSOUS
-          </Link>
+          {/* la copie et le lien sur un meme rang : rien ne tombe a cheval sur le pli */}
+          <div className="mt-cell2 flex flex-wrap items-baseline justify-between gap-x-cell2 gap-y-cell">
+            <p className="u-copy max-w-[46ch]">
+              {mireText(`${STUDIO.role} à ${STUDIO.city}. ${domainesPhrase}.`)}
+            </p>
+            {/* lien interne, pas une entree de navigation : courant seulement une fois sur #index */}
+            <Link {...VERS_INDEX} activeOptions={{ includeHash: true }} className="u-mono ml-auto">
+              {projects.length} PROJETS
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -208,31 +181,24 @@ function Index() {
         ref={index}
         id="index"
         data-mire="INDEX"
-        className="on-black relative border-t-[10px] border-black"
+        className="on-black border-t-[10px] border-black bg-black text-white"
       >
-        <BlockBackdrop src={hover ? petitOf(hover) : hover} />
         <div
-          className="relative"
-          style={{ mixBlendMode: "difference", color: "#FFFFFF" }}
           onMouseLeave={() => {
-            if (cursor === null) setHover(null);
+            if (cursor === null) setActive(null);
           }}
           onBlur={(e) => {
             if (e.currentTarget.contains(e.relatedTarget)) return;
-            setHover(null);
-            if (cursor !== null) {
-              setCursor(null);
-              setActive(null);
-            }
+            setActive(null);
+            if (cursor !== null) setCursor(null);
           }}
         >
           <div className="u-mono grid grid-cols-[calc(4ch+16px)_1fr] gap-x-cell px-cell py-cell2">
-            <span>IDX</span>
+            <span />
             <h2>PROJETS {periode}</h2>
           </div>
           <ul>
             {projects.map((p, i) => {
-              const n = nPlanches(p);
               return (
                 <li
                   key={p.slug}
@@ -243,9 +209,9 @@ function Index() {
                   <Link
                     to="/projet/$slug"
                     params={{ slug: p.slug }}
-                    onMouseEnter={() => setHover(fondOf(p))}
-                    onFocus={() => setHover(fondOf(p))}
-                    className="u-mono grid grid-cols-[calc(4ch+16px)_minmax(0,1fr)] items-baseline gap-x-cell px-cell py-cell md:grid-cols-[calc(4ch+16px)_minmax(0,1fr)_6ch_22ch] lg:grid-cols-[calc(4ch+16px)_minmax(0,1fr)_6ch_22ch_12ch] xl:grid-cols-[calc(4ch+16px)_minmax(0,1fr)_6ch_22ch_12ch_auto]"
+                    onMouseEnter={() => setActive(p.slug)}
+                    onFocus={() => setActive(p.slug)}
+                    className="u-mono grid grid-cols-[calc(4ch+16px)_minmax(0,1fr)] items-baseline gap-x-cell px-cell py-cell md:grid-cols-[calc(4ch+16px)_minmax(0,1fr)_6ch_22ch] xl:grid-cols-[calc(4ch+16px)_minmax(0,1fr)_6ch_22ch_auto]"
                   >
                     <span className="whitespace-nowrap">
                       {active === p.slug && (
@@ -266,9 +232,6 @@ function Index() {
                     </span>
                     <span className="hidden md:block">{p.year}</span>
                     <span className="hidden md:block">{p.nature}</span>
-                    <span className="hidden text-right lg:block">
-                      {String(n).padStart(2, "0")} {n > 1 ? "PLANCHES" : "PLANCHE"}
-                    </span>
                     {/* vignette toujours visible (choix de Remi) : bande sous le titre en
                         mobile, colonne a droite au bureau, calee en haut pour ne pas
                         deplacer les titres */}
@@ -278,7 +241,7 @@ function Index() {
                       cols={12}
                       rows={8}
                       rowsMobile={6}
-                      className="col-start-2 mt-cell self-start md:col-span-3 lg:col-span-4 xl:col-span-1 xl:col-start-auto xl:mt-0"
+                      className="col-start-2 mt-cell self-start md:col-span-3 xl:col-span-1 xl:col-start-auto xl:mt-0"
                     />
                   </Link>
                 </li>
@@ -291,106 +254,8 @@ function Index() {
 
       <CalibrationBand height={6} seed={2} className="border-y-[10px] border-black" />
 
-      <Ticker
-        items={[
-          "SEUIL 0.45",
-          "NOIR 000000",
-          "BLANC FFFFFF",
-          "REPERE FF0000",
-          "PAS 16 / 20 PX",
-          "AUCUN DEGRADE",
-          "AUCUNE OMBRE",
-          "TOUCHE [N] — INVERSER LE SIGNAL",
-        ]}
-      />
-
-      {/* BANC D'ESSAI — trois planches des projets, trois lectures, chacune mene a son projet */}
-      <section
-        data-mire="BANC D'ESSAI"
-        className="border-t-[10px] border-black bg-white px-cell py-cell4"
-      >
-        <div className="u-mono mb-cell2 flex flex-wrap justify-between gap-x-cell">
-          <h2>BANC D&apos;ESSAI</h2>
-          <span>
-            TROIS PLANCHES / TROIS LECTURES
-            <span className="hidden md:inline"> / LE DEFILEMENT COMPOSE</span>
-          </span>
-        </div>
-        <div className="grid gap-x-cell gap-y-cell3 lg:grid-cols-[repeat(3,round(down,calc((100%-var(--cell)*2)/3),var(--cell)))]">
-          {BANC.map((d) => {
-            const titre = mireText(d.projet.title);
-            return (
-              // colonne : les liens VOIR s'alignent au pied des cartouches, de hauteurs inegales
-              <div key={d.mode} className="flex min-w-0 flex-col">
-                <HybridMedia
-                  src={d.src}
-                  blocSrc={petitOf(d.src)}
-                  netSrc={netOf(d.src)}
-                  alt={d.alt}
-                  label={`LECTURE ${d.mode.toUpperCase()} — ${titre}`}
-                  ratio={1}
-                  mode={d.mode}
-                  threshold={d.threshold ?? 0.45}
-                  gamma={d.gamma ?? 0.85}
-                  drive="scroll"
-                  net
-                />
-                <div className="mt-auto pt-cell">
-                  {/* Bloc polymorphe : il ne connait pas les routes, le chemin s'ecrit en clair */}
-                  <Bloc as={Link} to={`/projet/${d.projet.slug}`} className={BLOC_SOUPLE}>
-                    VOIR {titre}
-                  </Bloc>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <p className="u-copy mt-cell2 max-w-[54ch]">
-          PAR DEFAUT, LES PHOTOS ET VIDEOS NE SONT PAS COLLEES SUR LA MIRE : ELLES SONT
-          ECHANTILLONNEES DANS SA GRILLE. UN&nbsp;BLOC&nbsp;=&nbsp;UN&nbsp;PIXEL. EN BLOCS, LE
-          SURVOL, OU L&apos;APPUI LONG, OUVRE UNE LOUPE DE MATIERE BRUTE.
-          NET&nbsp;=&nbsp;IMAGE&nbsp;NETTE&nbsp;: L&apos;OEUVRE ENTIERE, DANS SES COULEURS.
-        </p>
-        <Bloc as={Link} to="/atelier" className={`mt-cell2 ${BLOC_SOUPLE}`}>
-          CALIBREZ VOTRE IMAGE DANS L&apos;ATELIER
-        </Bloc>
-      </section>
-
-      {/* PROCEDE — trois planches de mesure */}
-
-      <section
-        data-mire="PROCEDE"
-        className="border-t-[10px] border-black bg-white px-cell py-cell4"
-      >
-        <div className="u-mono mb-cell2 flex justify-between">
-          <h2>PROCEDE</h2>
-          <span>PLANCHES 01 — 03</span>
-        </div>
-        <div className="grid grid-cols-1 gap-cell md:grid-cols-3">
-          {[
-            { n: "01", t: "SEUIL", d: "DEUX VALEURS. RIEN ENTRE LES DEUX." },
-            { n: "02", t: "PAS", d: "UN BLOC. AUCUN DEMI-BLOC." },
-            { n: "03", t: "CHUTE", d: "LE SEUL MOUVEMENT AUTORISE." },
-          ].map((c) => (
-            <article key={c.n} className="border-[3px] border-black">
-              <CalibrationBand height={7} seed={Number(c.n) * 5} />
-              <div className="u-mono border-t-[3px] border-black p-cell">
-                <div className="flex justify-between">
-                  <span>{c.n}</span>
-                  <span>{c.t}</span>
-                </div>
-                <p className="u-copy mt-cell">{c.d}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ATELIER — bloc noir plein */}
-      <section
-        data-mire="MANIFESTE"
-        className="on-black border-t-[10px] border-black bg-black px-cell py-cell6 text-white"
-      >
+      {/* MANIFESTE — la phrase du site, et la suite du chemin */}
+      <section data-mire="MANIFESTE" className="bg-white px-cell py-cell6">
         <h2 className="u-display text-[13vw] leading-[0.95] md:text-[7vw]">
           LE SITE NE
           <br />
@@ -398,17 +263,13 @@ function Index() {
           <br />
           IL CALIBRE.
         </h2>
-        <div className="u-mono mt-cell4 grid gap-y-cell2 md:grid-cols-3 md:gap-x-cell">
-          <p className="u-copy max-w-[34ch]">
-            {mireText(`${STUDIO.role} depuis ${STUDIO.founded}. ${STUDIO.domaines.join(", ")}.`)}
-          </p>
-          <p className="u-copy max-w-[34ch]">
-            CHAQUE PROJET COMMENCE PAR UNE MESURE : PAS DE GRILLE, TAUX D&apos;ENCRAGE, DISTANCE DE
-            LECTURE.
-          </p>
-          <p className="u-copy max-w-[34ch]">
-            AUCUNE IMAGE N&apos;EST RETOUCHEE. ELLE EST SEUILLEE.
-          </p>
+        <div className="mt-cell4 flex flex-wrap gap-cell2">
+          <Bloc as={Link} to="/contact">
+            CONTACT
+          </Bloc>
+          <Bloc as={Link} to="/atelier">
+            ATELIER
+          </Bloc>
         </div>
       </section>
 
@@ -420,37 +281,12 @@ function Index() {
 export function Colophon() {
   return (
     <footer className="border-t-[10px] border-black bg-white px-cell py-cell2 text-black">
-      <div className="u-mono grid gap-y-cell md:grid-cols-2 md:gap-x-cell lg:grid-cols-4 [&>div]:min-w-0 [&>div]:break-words">
-        <div>
-          <h2>FICHE DE CALIBRATION</h2>
-          <div>MIRE — {mireText(STUDIO.role)}</div>
-        </div>
-        <div>
-          <Link to="/contact">CONTACT</Link>
-          <div>{mireText(STUDIO.email)}</div>
-          <div>{mireText(STUDIO.phone)}</div>
-        </div>
-        <div>
-          <div>PROCEDE</div>
-          <div>SEUIL BINAIRE 1-BIT</div>
-          <div>PAS DE GRILLE 16 / 20 PX</div>
-        </div>
-        <div>
-          <div>ENCRES</div>
-          <div>NOIR 000000 / BLANC FFFFFF</div>
-          <div>REPERE ROUGE FF0000</div>
-        </div>
-      </div>
-      <div className="u-mono mt-cell4 flex flex-wrap items-center justify-between gap-cell">
-        <span>2026</span>
-        <BitmapClock label="HEURE LOCALE" />
-        <Link to="/atelier">ATELIER / BANC</Link>
-        <Link to="/a-propos">A PROPOS</Link>
-        <Link to="/contact">CONTACT</Link>
+      <div className="u-mono flex flex-wrap items-center justify-between gap-x-cell2 gap-y-cell">
+        <span>MIRE — 2026</span>
+        <a href={mailtoHref}>{mireText(STUDIO.email)}</a>
         <Link to="/contact" hash="mentions">
           MENTIONS LEGALES
         </Link>
-        <span>FIN DE MIRE</span>
       </div>
     </footer>
   );
