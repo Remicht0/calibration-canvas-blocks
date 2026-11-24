@@ -3,7 +3,6 @@ import {
   Link,
   createRootRoute,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -261,8 +260,6 @@ function RootComponent() {
   // un seul instrument de defilement a la fois : la reglette (bureau) ou la console (mobile)
   const mobile = useIsMobile();
   const router = useRouter();
-  // le depliant 3D (/monde) a sa propre direction artistique : aucun chrome MIRE
-  const monde = useRouterState({ select: (s) => s.location.pathname === "/monde" });
 
   // Changement de page : le focus va au titre de la page d'arrivee (le lecteur
   // d'ecran lit son h1, le Tab repart de la), jamais au parcours de
@@ -293,20 +290,16 @@ function RootComponent() {
       >
         ALLER AU CONTENU
       </a>
-      {!monde && (
-        <>
-          <ScanLine />
-          <GridCursor />
-          <NegativeSwitch />
-          <BootSequence />
-          <RouteWipe />
-          {!mobile && <ScrollRail />}
-        </>
-      )}
+      <ScanLine />
+      <GridCursor />
+      <NegativeSwitch />
+      <BootSequence />
+      <RouteWipe />
+      {!mobile && <ScrollRail />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      {!monde && mobile && <MireConsole />}
-      {!monde && <KeyHelp />}
+      {mobile && <MireConsole />}
+      <KeyHelp />
     </>
   );
 }

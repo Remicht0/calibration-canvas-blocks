@@ -130,11 +130,6 @@
   filter: invert(1);
 }
 
-/* le depliant 3D (/monde) a ses encres : le negatif de la mire ne s'y applique pas */
-.mire-negative main.monde {
-  filter: none;
-}
-
 /* NET montre l'oeuvre telle qu'elle est : sous le negatif, sa planche est
    inversee une seconde fois (les deux inversions s'annulent), les couleurs
    restent les siennes */
@@ -321,26 +316,4 @@ html {
   main > * {
     break-inside: avoid;
   }
-}
-
-/* ---- Le depliant 3D (/monde) : papier creme, encre, aucun gris CSS ---- */
-.monde-papier {
-  background: #f3eee3;
-  color: #1d1c1a;
-  border: 2px solid #1d1c1a;
-  box-shadow: 4px 4px 0 #1d1c1a;
-}
-
-.monde-mono {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.monde a:focus-visible,
-.monde button:focus-visible,
-.monde canvas:focus-visible {
-  outline: 3px solid #f15060;
-  outline-offset: 2px;
 }
