@@ -160,10 +160,14 @@ Le labo (maquette statique) vit dans l'artefact « MIRE — étape 5 ». Validé
 2. **Header** : cascade en crans, liens en crans, bouton en pavés pleins, logo qui change de forme au survol.
 3. **Mur d'images 3D** : mur ou sol, encore ouvert.
 4. **Liste : l'index défilant**, le rail est écarté. Un geste = un projet, flèche en pixels, images qui s'impriment en pavés et défilent seules, pause au survol, clic sur un segment, teinte pleine du projet, texte imprimé, son coupé par défaut. L'index donne la deuxième vue des projets (le mur montre les images, l'index montre les noms), il fait tenir les sept projets dans un seul écran et il garde la phrase lisible à côté de l'image.
-5. **MIRE → RÉMI** (à valider) : en bas de page, la signature se retourne. Deux versions dans le labo : le croisement (recommandé) et la réimpression en pavés. Dans le croisement, MI monte, RE descend, les syllabes se croisent en crans puis se rejoignent, et l'accent s'imprime en dernier. À mi-course, le mot passe exactement par le logo en bloc du header (MI sur RE).
+5. **MIRE → RÉMI** : en bas de page, la signature se retourne. Le défilement déclenche l'animation, il ne la pilote pas : un seul geste fluide d'environ 1,2 s, et seul l'accent s'imprime en pixels. **Retenu : le mélange**, une version au hasard à chaque passage (Cascade, Dépli, Compteur, Volets, Migration, Barres, Boucle ; la Réimpression reste joignable par `#sg=6`), en écho au texte des pastilles. Sous le mot : « Je signe MIRE : MI-RÉ, c'est RÉ-MI à l'envers. », puis « Un stage, un projet ? » (gardé) et l'adresse.
+
+Header, à valider : le vide du milieu sert de page. Sous la souris, les travaux s'impriment en pavés (24, 12 puis 6 px) et se défont de même ; un trait = un projet, et le nom du projet s'affiche en bas à gauche. Sans souris (téléphone, ou souris immobile), un curseur fantôme trace lentement. Rien si l'option « réduire les animations » est activée.
 
 Écarté (hors DA) : sérigraphie, loupe ou compte-fils, feuille qui tombe, rail.
 
 **Règle Moiré** : le vrai logo est le tampon bleu #0011FF. Jamais « moiré » en typographie : les logotypes typographiques (bleu lisse, bleu tramé, rouge gonflé, tramé) ne représentent pas la marque. Ils sont retirés du loader.
 
-Reste à faire : les phrases des projets (avec tes mots), les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
+Les phrases des projets existent (une par projet, dans `src/lib/projects.ts`) : elles ont été écrites à partir de tes textes de projet. À relire avec toi et à corriger là où elles ne sonnent pas comme toi.
+
+Reste à faire : la relecture des phrases des projets, les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
