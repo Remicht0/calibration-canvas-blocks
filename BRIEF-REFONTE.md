@@ -97,6 +97,56 @@ Les textes des maquettes sont des brouillons tirés du site actuel ; les trous s
 - Une partie des tests automatiques grave les règles actuelles (images jamais nettes, tout en capitales) : ils seront réécrits avec les nouvelles règles, pas contournés.
 - Le référencement, l'accessibilité et le poids léger du site (environ 630 Ko) doivent survivre.
 
+## Ce que font les portfolios primés en 2026
+
+Onze portfolios primés sur Awwwards en 2026 (Portfolio Honors et Site of the Day), plus leurs études de cas sur Codrops.
+
+**Composition**
+- Deux couleurs, presque toujours un quasi-noir et un quasi-blanc (#0a0a0a / #fafafa, #191919 / #efedea, #1A1C1C / #F9F4EB). La couleur vient des projets, pas du site.
+- Une seule famille de caractères grotesque, parfois avec un mono pour les étiquettes.
+- Peu de projets sur l'accueil (5 à 9), chacun avec un nom et une phrase.
+- Souvent deux vues des mêmes projets (grille et liste, spirale et liste).
+- Taille du texte indexée sur la largeur de la fenêtre : tout le site s'échelonne d'un bloc.
+
+**Mouvement**
+- L'entrée joue une fois par session, avec un compteur, et mène directement au travail.
+- La transition de page la plus primée : l'image cliquée devient elle-même la transition. Elle s'agrandit jusqu'à devenir le héros de la page suivante. Pas d'écran de chargement visible.
+- Le contenu de la page d'arrivée démarre avant la fin de la transition. C'est ce chevauchement qui donne l'impression de fluidité.
+- Le texte arrive lettre par lettre dans un ordre légèrement aléatoire, ou se décode depuis des caractères au hasard (scramble), au lieu d'un fondu.
+- Défilement lissé (Lenis) piloté par la même horloge que les animations (GSAP).
+
+**Chiffres relevés**
+- Micro-interactions : 0,15 à 0,3 s.
+- Révélations de texte : 0,9 s, décalage total de 0,2 s.
+- Transitions de page : 0,6 à 1,3 s.
+- Courbes : `cubic-bezier(.23, 1, .32, 1)` pour les petites transitions ; `cubic-bezier(.46, 0, .09, .99)` pour les grands mouvements.
+- Volets de transition en 5 barres : 0,6 s, courbe `power3.inOut`.
+
+**Ce que juge le jury**
+- Design 40 %, ergonomie 30 %, créativité 20 %, contenu 10 %.
+- Sur ces onze sites, l'ergonomie est presque toujours la note la plus basse, et les animations la meilleure sous-note du prix développeur. Un site fluide et lisible se démarque donc par l'ergonomie.
+
+**Le bitmap chez les primés**
+- Le pixel est employé comme vocabulaire, pas comme décor rétro : transition de chargement en grille de pixels, traînée de pixels au curseur prélevée dans les images, texte tapé au curseur bloc, décodage de caractères (Jonas Reymondin).
+- Trame de Bayer calée sur l'écran et non sur l'image, « comme un artefact d'impression » (Goodgrowth).
+- Contre-exemple utile, Podium (une de tes références) : leur transition à fond pixelisé a été abandonnée, jugée « trop lourde » parce qu'elle détournait l'attention des projets. Ils ont gardé le pixel pour les micro-interactions (texte, survols). Le bitmap doit servir le travail, jamais le recouvrir.
+
+## Tes références, revues
+
+- **Son Daven** : chargement avec pourcentage et matière de bruit en fond. Sa transition de page est construite en **colonnes et cellules** : un cousin direct de ta chute de blocs.
+- **Armory** : compteur de chargement, matière de bruit en fond, héros en canvas, phrases découpées lettre par lettre (« Threat detected. Signature verified. »).
+- **Dragonfly** : sections numérotées (01 About, 02 Writing), navigation en ASCII. Le site est devenu dragonfly.com.
+- **Podium** : voir plus haut, retenue extrême, l'image porte la transition.
+
+Lecture : tes références ont toutes le même squelette. Un compteur à l'entrée, une matière discrète en fond, du texte qui s'écrit, et des transitions faites de cellules ou portées par l'image. C'est exactement ce que ton moteur bitmap sait déjà faire.
+
+## Technique d'animation retenue
+
+- **GSAP** (version 3.15) : entièrement gratuit depuis avril 2025, plugins compris (SplitText, Flip, ScrollTrigger, CustomEase), usage commercial autorisé.
+- **Lenis** (version 1.3, licence MIT) pour le défilement lissé, branché sur l'horloge de GSAP.
+- Le moteur canvas existant garde les blocs (entrée, transitions, arrivée des images). Pas de WebGL au départ : le canvas 2D suffit et reste léger.
+- **Point à vérifier** : la version du routeur installée (TanStack Router 1.170.18) a un bug connu sur les View Transitions (ticket #7906, correctif non publié). Les transitions de page se feront donc avec GSAP, sans dépendre de cette fonction.
+
 ## Tes références de juillet (retrouvées)
 
 armory.in, dragonfly.xyz, sondaven.com, aikawakenichi.com, bymonolog.com, podium.global, nirnor.jp, digital-culture.valmax.dev.
