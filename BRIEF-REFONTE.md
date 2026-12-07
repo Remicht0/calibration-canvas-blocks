@@ -151,3 +151,19 @@ Lecture : tes références ont toutes le même squelette. Un compteur à l'entr�
 
 armory.in, dragonfly.xyz, sondaven.com, aikawakenichi.com, bymonolog.com, podium.global, nirnor.jp, digital-culture.valmax.dev.
 Retenu à l'époque : la matière de fond vivante et une seule couleur forte (Armory, Dragonfly), le reveal d'image en volets (Son Daven). Rejeté : le grand serif éditorial (Kenichi Aikawa).
+
+## Décisions du labo (décembre 2026)
+
+Le labo (maquette statique) vit dans l'artefact « MIRE — étape 5 ». Validé, dans l'ordre de la page :
+
+1. **Loader** : la pile, avec compteur.
+2. **Header** : cascade en crans, liens en crans, bouton en pavés pleins, logo qui change de forme au survol.
+3. **Mur d'images 3D** : mur ou sol, encore ouvert.
+4. **Liste : l'index défilant**, le rail est écarté. Un geste = un projet, flèche en pixels, images qui s'impriment en pavés et défilent seules, pause au survol, clic sur un segment, teinte pleine du projet, texte imprimé, son coupé par défaut. L'index donne la deuxième vue des projets (le mur montre les images, l'index montre les noms), il fait tenir les sept projets dans un seul écran et il garde la phrase lisible à côté de l'image.
+5. **MIRE → RÉMI** (à valider) : en bas de page, la signature se retourne. Deux versions dans le labo : le croisement (recommandé) et la réimpression en pavés. Dans le croisement, MI monte, RE descend, les syllabes se croisent en crans puis se rejoignent, et l'accent s'imprime en dernier. À mi-course, le mot passe exactement par le logo en bloc du header (MI sur RE).
+
+Écarté (hors DA) : sérigraphie, loupe ou compte-fils, feuille qui tombe, rail.
+
+**Règle Moiré** : le vrai logo est le tampon bleu #0011FF. Jamais « moiré » en typographie : les logotypes typographiques (bleu lisse, bleu tramé, rouge gonflé, tramé) ne représentent pas la marque. Ils sont retirés du loader.
+
+Reste à faire : les phrases des projets (avec tes mots), les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
