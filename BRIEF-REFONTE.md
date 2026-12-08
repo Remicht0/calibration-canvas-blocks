@@ -43,7 +43,7 @@ Recruteurs et studios (stage, alternance), jurys d'école, premiers clients. D'a
 
 ## Ce qu'on retire
 
-Les barres d'outils sous les images, la console mobile, NÉGATIF / FIGER / AIDE, la loupe, les sections BANC D'ESSAI, PROCÉDÉ et MANIFESTE de l'accueil, les horloges et le bandeau défilant. L'atelier sort de la navigation (à garder en page cachée ou à supprimer : à décider).
+Les barres d'outils sous les images, la console mobile, NÉGATIF / FIGER / AIDE, la loupe, les sections BANC D'ESSAI, PROCÉDÉ et MANIFESTE de l'accueil, les horloges et le bandeau défilant. L'atelier est supprimé (décidé en décembre 2026).
 
 ## Le mouvement
 
@@ -172,8 +172,8 @@ Les phrases des projets (une par projet, dans `src/lib/projects.ts`) sont **vali
 
 **Fiches projets** (neuf) : faites dans le labo. Les chapitres sont **en alterné** : un sur deux en miroir, le titre passe à droite (retenu contre « décalé » et « escalier », c'est celui qui tient le mieux sur tablette). Vérifiées de 320 à 2560 px ; au-delà de 1920 px, le texte grandit avec la page.
 
-**Footer** : fait, en miroir du header. Il porte le seul lien vers l'Atelier.
+**Footer** : fait, en miroir du header.
 
-**Atelier** (la page expérimentale, hors du menu) : fond noir, quatre essais. Les trois prises de webcam au seuil, l'affiche qui en est tirée, un miroir à essayer avec sa propre caméra (au seuil, en pavés, en caractères ; rien n'est enregistré, la caméra se coupe quand on quitte le miroir) et le picto de bus qui explose.
+**Atelier** : abandonné. Pas de page expérimentale ; la route `/atelier` partira au portage. Le picto de bus ne va nulle part sur le site.
 
 Reste à faire : le portage dans le repo, sur une branche. Rien sur `main` avant le « go ».
