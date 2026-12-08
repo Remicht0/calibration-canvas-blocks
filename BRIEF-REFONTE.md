@@ -170,4 +170,10 @@ Header, à valider : le vide du milieu sert de page. Sous la souris, les travaux
 
 Les phrases des projets (une par projet, dans `src/lib/projects.ts`) sont **validées** telles quelles.
 
-Reste à faire : les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
+**Fiches projets** (neuf) : faites dans le labo. Les chapitres sont **en alterné** : un sur deux en miroir, le titre passe à droite (retenu contre « décalé » et « escalier », c'est celui qui tient le mieux sur tablette). Vérifiées de 320 à 2560 px ; au-delà de 1920 px, le texte grandit avec la page.
+
+**Footer** : fait, en miroir du header. Il porte le seul lien vers l'Atelier.
+
+**Atelier** (la page expérimentale, hors du menu) : fond noir, quatre essais. Les trois prises de webcam au seuil, l'affiche qui en est tirée, un miroir à essayer avec sa propre caméra (au seuil, en pavés, en caractères ; rien n'est enregistré, la caméra se coupe quand on quitte le miroir) et le picto de bus qui explose.
+
+Reste à faire : le portage dans le repo, sur une branche. Rien sur `main` avant le « go ».
