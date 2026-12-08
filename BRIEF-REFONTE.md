@@ -168,6 +168,6 @@ Header, à valider : le vide du milieu sert de page. Sous la souris, les travaux
 
 **Règle Moiré** : le vrai logo est le tampon bleu #0011FF. Jamais « moiré » en typographie : les logotypes typographiques (bleu lisse, bleu tramé, rouge gonflé, tramé) ne représentent pas la marque. Ils sont retirés du loader.
 
-Les phrases des projets existent (une par projet, dans `src/lib/projects.ts`) : elles ont été écrites à partir de tes textes de projet. À relire avec toi et à corriger là où elles ne sonnent pas comme toi.
+Les phrases des projets (une par projet, dans `src/lib/projects.ts`) sont **validées** telles quelles.
 
-Reste à faire : la relecture des phrases des projets, les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
+Reste à faire : les fiches projets, le footer, la page expérimentale, puis le portage dans le repo.
