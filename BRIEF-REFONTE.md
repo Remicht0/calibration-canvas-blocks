@@ -158,7 +158,7 @@ Le labo (maquette statique) vit dans l'artefact « MIRE — étape 5 ». Validé
 
 1. **Loader** : la pile, avec compteur.
 2. **Header** : cascade en crans, liens en crans, bouton en pavés pleins, logo qui change de forme au survol.
-3. **Mur d'images 3D** : mur ou sol, encore ouvert.
+3. **Images 3D : le sol** (retenu). Les feuilles tombent, se tordent en l'air et se posent au sol en colonnes décalées, puis s'impriment en pavés. Le mur d'affiches est écarté.
 4. **Liste : l'index défilant**, le rail est écarté. Un geste = un projet, flèche en pixels, images qui s'impriment en pavés et défilent seules, pause au survol, clic sur un segment, teinte pleine du projet, texte imprimé, son coupé par défaut. L'index donne la deuxième vue des projets (le mur montre les images, l'index montre les noms), il fait tenir les sept projets dans un seul écran et il garde la phrase lisible à côté de l'image.
 5. **MIRE → RÉMI** : en bas de page, la signature se retourne. Le défilement déclenche l'animation, il ne la pilote pas : un seul geste fluide d'environ 1,2 s, et seul l'accent s'imprime en pixels. **Retenu : le mélange**, une version au hasard à chaque passage (Cascade, Dépli, Compteur, Volets, Migration, Barres, Boucle ; la Réimpression reste joignable par `#sg=6`), en écho au texte des pastilles. Sous le mot : « Je signe MIRE : MI-RÉ, c'est RÉ-MI à l'envers. », puis « Un stage, un projet ? » (gardé) et l'adresse.
 
