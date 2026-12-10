@@ -258,7 +258,7 @@ export const FICHES = [
       { h: 'Deux gélules, image par image.',
         p: 'La boucle dure moins de deux secondes : 48 images. Au défilement, on la décompose.',
         note: 'Défile lentement : une image à la fois.',
-        b: { t: 'scrubv', src: '/img/p/poesie-des-formes/yeux-scrub.mp4', w: 1080, h: 1080, dur: 1.92, fps: 25, vh: 300, cap: 'Les gélules, 48 images',
+        b: { t: 'scrubv', src: '/img/p/poesie-des-formes/yeux-scrub.mp4', bg: '#005fe7', w: 1080, h: 1080, dur: 1.92, fps: 25, vh: 300, cap: 'Les gélules, 48 images',
              steps: [
                { t: 0, m: '01', txt: 'Au repos : deux gélules, une boule rouge au fond de chacune.' },
                { t: 0.16, m: '05', txt: 'Les gélules font un demi-tour : les boules passent en haut.' },
@@ -439,7 +439,7 @@ export const FICHES = [
       { h: 'Appuyer sur lecture.',
         p: 'L’affiche aux triangles, animée : un clic, la lecture passe en pause, puis l’affiche se remplit.',
         note: 'Défile : tu tiens la tête de lecture.',
-        b: { t: 'scrubv', src: '/img/p/court-metrage/scrub.mp4', w: 600, h: 848, dur: 4, fps: 25, vh: 320, cap: 'L’affiche animée, 4 secondes',
+        b: { t: 'scrubv', src: '/img/p/court-metrage/scrub.mp4', bg: '#fff', w: 600, h: 848, dur: 4, fps: 25, vh: 320, cap: 'L’affiche animée, 4 secondes',
              steps: [
                { t: 0, m: '00:00', txt: 'Un seul triangle rouge : le bouton lecture.' },
                { t: 0.4, m: '00:00', txt: 'Un curseur cherche où cliquer.' },

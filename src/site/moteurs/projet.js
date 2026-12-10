@@ -69,11 +69,11 @@ const BLOCK = {
   // une vidéo pilotée au défilement : le défilement est la tête de lecture
   scrubv: {
     html: (b, i) => (REDUCED
-      ? `<div class="sv flat" data-b="${i}"><figure class="fg sv-fr"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><video src="${b.src}" muted playsinline controls preload="metadata" aria-label="${esc(b.cap)}"></video></div>
+      ? `<div class="sv flat" data-b="${i}"><figure class="fg sv-fr"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}${b.bg ? `;background:${b.bg}` : ''}"><video src="${b.src}" muted playsinline controls preload="metadata" aria-label="${esc(b.cap)}"></video></div>
           <figcaption class="mono">${esc(b.cap)}</figcaption></figure>${steps(b.steps, 'flat')}</div>`
       : `<div class="sv" data-b="${i}" style="--h:${b.vh || 400}vh">
       <div class="sv-pin">
-        <figure class="fg sv-fr" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><video muted playsinline preload="none" aria-label="${esc(b.cap)}"></video></div>
+        <figure class="fg sv-fr" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}${b.bg ? `;background:${b.bg}` : ''}"><video muted playsinline preload="none" aria-label="${esc(b.cap)}"></video></div>
           <figcaption class="sv-ui mono"><span>${esc(b.cap)}</span><span class="sv-bar"><i></i>${b.steps.map((s) => `<b style="left:${(100 * s.t / b.dur).toFixed(2)}%"></b>`).join('')}</span><span class="sv-tc">${b.fps ? `Image 01 / ${pad2(Math.round(b.dur * b.fps))}` : `${tc(0)} / ${tc(b.dur)}`}</span></figcaption></figure>
         ${steps(b.steps)}
       </div></div>`),
@@ -235,6 +235,23 @@ const near = (el, fn, margin = '150% 0px') => {
   const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin });
   o.observe(el);
   later(() => o.disconnect());
+};
+// Le site sert ses vidéos sans « Range » (réponse 200 entière) : le navigateur ne peut pas y sauter
+// à un instant et retombe à 0. Chargée en entier dans un Blob, une vidéo devient navigable partout.
+// Une seule fois par vidéo et par visite ; si le chargement échoue, on garde l'adresse d'origine.
+// « fresh » : la vidéo est déjà en cours de lecture en flux direct ; sans cache, la copie n'attend pas
+// que ce premier téléchargement se termine (Chrome met en file deux requêtes sur la même adresse).
+const blobs = new Map();
+const asBlob = (src, fresh) => {
+  if (!blobs.has(src)) {
+    blobs.set(src, fetch(src, fresh ? { cache: 'no-store' } : undefined).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((bl) => URL.createObjectURL(bl)).catch(() => src));
+  }
+  return blobs.get(src);
+};
+const canSeek = (v, t) => {
+  const s = v.seekable;
+  for (let i = 0; i < s.length; i++) if (t >= s.start(i) - 0.01 && t <= s.end(i) + 0.01) return true;
+  return false;
 };
 // l'étape en cours d'une liste : pleine ; les autres en retrait
 // un texte n'est réécrit que s'il change (une écriture inutile oblige le navigateur à refaire la mise en page)
@@ -471,24 +488,37 @@ function scrub(sec, b) {
 // UNE VIDÉO PILOTÉE AU DÉFILEMENT : toutes les images sont des images clés, on peut sauter n'importe où
 // ——————————————————————————————————————————————————————————————
 function scrubv(sec, b) {
-  if (REDUCED) return;
+  if (REDUCED) {
+    // mouvement réduit : la vidéo garde ses contrôles ; sa copie complète rend sa barre de lecture utilisable
+    const v = $('video', sec);
+    let gone = false;
+    near(sec, () => asBlob(b.src).then((u) => { if (!gone && u !== b.src) v.src = u; }));
+    later(() => { gone = true; });
+    return;
+  }
   const v = $('video', sec), bar = $('.sv-bar i', sec), out = $('.sv-tc', sec), ol = $('.st', sec);
   const nF = b.fps ? Math.round(b.dur * b.fps) : 0;
-  let want = 0;
+  const thr = 0.5 / (b.fps || 20);
+  let want = 0, asked = -1, failed = -1, dead = false;
   const seek = () => {
     if (v.readyState < 1 || v.seeking) return;
     const d = v.duration || b.dur, t = Math.min(d - 0.04, want);
-    if (Math.abs(v.currentTime - t) < 0.5 / (b.fps || 20)) return;
+    if (Math.abs(v.currentTime - t) < thr || t === failed) return;
+    asked = t;
     v.currentTime = t;
   };
-  v.addEventListener('seeked', seek);
-  v.addEventListener('loadedmetadata', seek);
+  // un saut que le navigateur n'a pas pu faire n'est pas redemandé en boucle
+  v.addEventListener('seeked', () => { if (Math.abs(v.currentTime - asked) > thr) failed = asked; seek(); });
+  v.addEventListener('loadedmetadata', () => { failed = -1; seek(); });
   near(sec, () => {
     v.preload = 'auto';
-    v.src = b.src;
-    // certains navigateurs ne chargent rien tant que la vidéo n'a pas joué : un « play » muet, aussitôt arrêté
-    const pr = v.play();
-    if (pr) pr.then(() => { v.pause(); seek(); }).catch(() => {});
+    asBlob(b.src).then((u) => {
+      if (dead) return;
+      v.src = u;
+      // certains navigateurs ne chargent rien tant que la vidéo n'a pas joué : un « play » muet, aussitôt arrêté
+      const pr = v.play();
+      if (pr) pr.then(() => { v.pause(); seek(); }).catch(() => {});
+    });
   });
   let lastP = -1;
   onTick((vh) => {
@@ -503,7 +533,7 @@ function scrubv(sec, b) {
     stepOn(ol, s);
     seek();
   });
-  later(() => { v.pause(); v.removeAttribute('src'); v.load(); });
+  later(() => { dead = true; v.pause(); v.removeAttribute('src'); v.load(); });
 }
 
 // ——————————————————————————————————————————————————————————————
@@ -549,10 +579,29 @@ function film(sec, b) {
     snd.setAttribute('aria-pressed', String(!v.muted));
     if (!v.muted && v.paused) { held = false; play(); }
   });
-  // aller à un instant : la barre (clic, glisser), les flèches, les chapitres
+  // aller à un instant : la barre (clic, glisser), les flèches, les chapitres.
+  // Le film démarre en flux direct ; au premier saut que le navigateur ne peut pas faire, il passe
+  // sur sa copie complète (Blob), à la même position, sans perdre la lecture en cours.
+  let blob = 0, pend = 0; // 0 : flux direct ; 1 : copie en chargement ; 2 : copie en place (ou abandon)
   const go = (t) => {
     arm();
-    const to = () => { v.currentTime = clamp(t / dur()) * dur(); draw(); };
+    const to = () => {
+      pend = clamp(t / dur()) * dur();
+      if (blob === 1) return;
+      if (blob === 0 && pend > 0.05 && !canSeek(v, pend)) {
+        blob = 1;
+        asBlob(b.src, true).then((u) => {
+          blob = 2;
+          if (u === b.src) { v.currentTime = pend; draw(); return; }
+          const on = !v.paused;
+          v.addEventListener('loadedmetadata', () => { v.currentTime = pend; draw(); if (on) v.play().catch(() => {}); }, { once: true });
+          v.src = u;
+        });
+        return;
+      }
+      v.currentTime = pend;
+      draw();
+    };
     if (v.readyState >= 1) to(); else v.addEventListener('loadedmetadata', to, { once: true });
   };
   const at = (e) => { const r = bar.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width) * dur(); };
