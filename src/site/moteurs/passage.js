@@ -1,14 +1,10 @@
 // Le passage de l'accueil à la fiche (décembre 2026) : voir src/site/README.md.
-// La vue agrandie d'un projet (liste.js) part, puis la fiche (projet.js) reprend là où elle s'est arrêtée.
+// La vue agrandie d'un projet (liste.js) part, puis la fiche (projet.js) reprend là où elle s'est arrêtée :
+// le titre reste à sa place, et ses lettres rejoignent le grand titre de la fiche.
 // Entre les deux, un vrai chargement : ce qu'il faut pour enchaîner passe par sessionStorage, et le script
 // du <head> de la fiche (PJ_PRE, __root.tsx) peint la teinte, et le titre s'il reste, dès la première image.
 const KEY = 'pj-passage';
 const FRESH = 6000;
-
-// a : le titre se recompose · b : la teinte monte · c : en pavés
-export const passMode = () => {
-  try { return /^[abc]$/.test(localStorage.getItem('pj-tr') || '') ? localStorage.getItem('pj-tr') : 'a'; } catch (e) { return 'a'; }
-};
 
 export const leave = (o) => {
   try { sessionStorage.setItem(KEY, JSON.stringify({ ...o, at: Date.now() })); } catch (e) { /* stockage indisponible : la fiche arrive comme avant */ }

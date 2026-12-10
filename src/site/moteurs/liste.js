@@ -9,7 +9,7 @@ import { LABO } from './labo.js';
 // la chute et la photocopie (#pas=3, #pas=4), le papier du rail (#pa=1/2).
 // Le son (coupé par défaut) et la vibration au doigt sont dans liste-fx.js.
 import { cursor } from './tag.js';
-import { passMode, leave, measureTitle, prefetch } from './passage.js';
+import { leave, measureTitle, prefetch } from './passage.js';
 import { clamp, DPR, mk, ease, sound, sfx, haptic, printText, words, Paper } from './liste-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -618,58 +618,23 @@ const openFiche = (i, fr) => {
 };
 
 // ——————————————————————————————————————————————————————————————
-// LE DÉPART vers la fiche, en trois façons (passMode) :
-// a : la feuille monte et couvre l'image, le titre reste ; la fiche le recompose à sa place
-// b : la teinte monte et couvre tout, comme d'une fiche à l'autre
-// c : l'image se défait en pavés qui prennent la teinte ; la fiche imprime son titre
+// LE DÉPART vers la fiche : la feuille monte et couvre l'image, le titre reste à sa place ;
+// la fiche le reprend là (passage.js) et en recompose le grand titre, lettre à lettre
 // ——————————————————————————————————————————————————————————————
 const EZ = 'cubic-bezier(.7,0,.2,1)';
 const depart = (i, el, cv, big, bg, fg, fr) => {
-  const mode = passMode(), href = FICHE(i), sheet = $('.lo-sheet', el), t = $('.lo-t', el);
-  const out = (n, d = 240) => n && n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, easing: 'ease-out', fill: 'forwards' });
+  const href = FICHE(i), sheet = $('.lo-sheet', el), t = $('.lo-t', el);
+  const out = (n) => n && n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+  // sous la feuille, de sa couleur : elle semble grandir vers le haut
   const cover = document.createElement('div');
   cover.className = 'lo-cover';
-  let dur = 460;
-  if (mode === 'a') {
-    // sous la feuille : elle semble grandir vers le haut
-    el.insertBefore(cover, sheet);
-    const top = sheet.getBoundingClientRect().top;
-    cover.animate([{ clipPath: `inset(${top}px 0 0 0)` }, { clipPath: 'inset(0 0 0 0)' }], { duration: 680, easing: EZ, fill: 'forwards' });
-    cv.animate([{ transform: 'none' }, { transform: 'translateY(-9%)' }], { duration: 680, easing: EZ, fill: 'forwards' });
-    ['.lo-d', '.lo-m', '.lo-go', '.lo-x'].forEach((q) => out($(q, el)));
-    dur = 700;
-  } else if (mode === 'b') {
-    el.appendChild(cover);
-    cover.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 440, easing: EZ, fill: 'forwards' });
-  } else {
-    // l'image grossit en pavés de 24 px, que la teinte prend un à un (plus vite en bas)
-    const W = cv.width, H = cv.height, g = cv.getContext('2d'), snap = mk(W, H);
-    snap.getContext('2d').drawImage(cv, 0, 0);
-    big.destroy();
-    const tiny = mk(), tg = tiny.getContext('2d'), P = 24 * DPR, nx = Math.ceil(W / P), ny = Math.ceil(H / P);
-    const rnd = new Float32Array(nx * ny);
-    for (let k = 0; k < rnd.length; k++) rnd[k] = Math.random() * 0.75 + 0.25 * (1 - Math.floor(k / nx) / ny);
-    const t0 = performance.now(), D = 0.78;
-    $$('.lo-sheet > *, .lo-x', el).forEach((n) => out(n, 300));
-    const step = (now) => {
-      const p = clamp((now - t0) / 1000 / D), px = Math.max(1, P * ease.io3(clamp(p / 0.55)));
-      tiny.width = Math.max(1, Math.round(W / px));
-      tiny.height = Math.max(1, Math.round(H / px));
-      tg.imageSmoothingEnabled = true;
-      tg.drawImage(snap, 0, 0, tiny.width, tiny.height);
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.imageSmoothingEnabled = false;
-      g.drawImage(tiny, 0, 0, W, H);
-      g.fillStyle = bg;
-      const q = clamp((p - 0.22) / 0.78) * 1.02;
-      for (let k = 0; k < rnd.length; k++) if (rnd[k] < q) g.fillRect((k % nx) * P, Math.floor(k / nx) * P, P, P);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    dur = 800;
-  }
+  el.insertBefore(cover, sheet);
+  const top = sheet.getBoundingClientRect().top;
+  cover.animate([{ clipPath: `inset(${top}px 0 0 0)` }, { clipPath: 'inset(0 0 0 0)' }], { duration: 680, easing: EZ, fill: 'forwards' });
+  cv.animate([{ transform: 'none' }, { transform: 'translateY(-9%)' }], { duration: 680, easing: EZ, fill: 'forwards' });
+  ['.lo-d', '.lo-m', '.lo-go', '.lo-x'].forEach((q) => out($(q, el)));
   setTimeout(() => {
-    leave({ s: SLUG[i], m: mode, bg, fg, g: mode === 'a' ? measureTitle(t) : null });
+    leave({ s: SLUG[i], bg, fg, g: measureTitle(t) });
     // au retour arrière (page gardée en mémoire), on retrouve l'index, la vue fermée
     addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
@@ -680,7 +645,7 @@ const depart = (i, el, cv, big, bg, fg, fr) => {
       fr.play();
     }, { once: true });
     location.href = href;
-  }, dur);
+  }, 700);
 };
 
 // ——————————————————————————————————————————————————————————————

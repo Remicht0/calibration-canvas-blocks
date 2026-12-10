@@ -346,9 +346,9 @@ function head(f, arr) {
   // le fond et le titre peints par le <head> (PJ_PRE) s'effacent quand la vraie fiche est posée
   const unveil = () => { root.classList.remove('pj-pre'); const s = document.getElementById('pj-pre'); if (s) s.remove(); };
   if (REDUCED || !window.gsap) return unveil();
-  let mode = arr ? arr.m : '', wait = 0;
-  // a : chaque lettre part de sa place dans la vue agrandie et rejoint le grand titre
-  if (mode === 'a' && window.SplitText && arr.g) {
+  let wait = 0, flown = false;
+  // venue de la vue agrandie : chaque lettre part de sa place là-bas et rejoint le grand titre
+  if (arr && arr.g && window.SplitText) {
     const sp = new SplitText(t, { type: 'chars', charsClass: 'ch' }), ch = sp.chars.filter((c) => c.textContent.trim());
     if (ch.length === arr.g.c.length) {
       // les lettres partent d'en dessous de la tête : elle ne les coupe pas pendant le trajet
@@ -364,28 +364,17 @@ function head(f, arr) {
       });
       gsap.to(ch, { x: 0, y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut', stagger: 0.01, delay: 0.08 });
       later(() => sp.revert());
+      // la barre, le repère et la couverture arrivent après le titre (projet.css, html.pj-arr)
+      root.classList.add('pj-arr');
+      setTimeout(() => root.classList.remove('pj-arr'), 2600);
+      flown = true;
       wait = 620;
-    } else { sp.revert(); mode = 'b'; }
+    } else sp.revert();
   }
-  if (mode === 'a' || mode === 'c') {
-    root.classList.add('pj-arr');
-    setTimeout(() => root.classList.remove('pj-arr'), 2600);
-  }
-  if (mode === 'c') {
-    // c : le titre s'imprime en pavés sur la teinte
-    t.style.visibility = 'hidden';
-    document.fonts.ready.then(() => setTimeout(() => { t.style.visibility = ''; printText(t, f.tint[1], 0.9); }, 60));
-    wait = 520;
-  }
-  if (mode === 'b') {
-    // b : la teinte qui couvrait l'accueil se retire vers le haut, comme d'une fiche à l'autre
-    wipe.style.background = f.tint[0];
-    wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 440, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
-    wait = 260;
-  }
-  if ((!mode || mode === 'b') && window.SplitText) {
+  // sinon le titre monte lettre à lettre
+  if (!flown && window.SplitText) {
     const sp = new SplitText(t, { type: 'lines,chars', linesClass: 'lm', charsClass: 'ch' });
-    gsap.from(sp.chars, { yPercent: 112, rotation: 14, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.018, delay: 0.05 + wait / 1000 });
+    gsap.from(sp.chars, { yPercent: 112, rotation: 14, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.018, delay: 0.05 });
     later(() => sp.revert());
   }
   const prs = $$('.pr0', main);

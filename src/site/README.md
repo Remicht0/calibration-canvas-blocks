@@ -93,14 +93,11 @@ la teinte du projet et la place de chaque lettre du titre, et le script du
 `<head>` de la fiche (`PJ_PRE`, `__root.tsx`) peint la teinte, et le titre, dès
 la première image. `projet.js` les retire en posant la vraie fiche.
 
-Trois façons, à choisir (`localStorage['pj-tr']`, `a` par défaut) :
-
-- `a` : la feuille monte et couvre l'image, le titre reste ; sur la fiche,
-  chaque lettre part de sa place et rejoint le grand titre.
-- `b` : la teinte monte et couvre tout, puis se retire sur la fiche (comme
-  d'une fiche à l'autre).
-- `c` : l'image grossit en pavés de 24 px que la teinte prend un à un ; la
-  fiche imprime son titre en pavés.
+La feuille de la vue agrandie monte et couvre l'image ; seul le titre reste.
+Sur la fiche, chaque lettre part de cette place et rejoint le grand titre
+(en vague, sur une ou deux lignes) ; la barre, le repère, les infos et la
+couverture arrivent après. Écartées : la teinte qui monte (comme d'une fiche
+à l'autre) et l'image qui se défait en pavés.
 
 Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
 ordinaire, sans passage.
