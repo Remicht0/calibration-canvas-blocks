@@ -797,6 +797,15 @@ function stamp(box) {
   const pips = $$('.stp-ink i', box), re = $('.stp-re', box), cl = $('.stp-cl', box);
   const MAX = 9;
   let left = MAX, W = 0, H = 0, used = false, prints = [], sp = null, asked = false;
+  // l'ordre des tirages : celui de la planche au premier passage (bleu, noir, bleu…, l'encre qui pâlit).
+  // Réencrer le tire au hasard : bleu et noir se mêlent autrement, mais chaque encre pâlit toujours
+  // d'un coup à l'autre (ses tirages restent dans leur ordre). Tous les mélanges ont la même chance.
+  let order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const reshuffle = () => {
+    const b = [0, 2, 4, 6, 8], n = [1, 3, 5, 7], o = [];
+    while (b.length || n.length) o.push((Math.random() * (b.length + n.length) < n.length ? n : b).shift());
+    return o;
+  };
   // le gris de la planche devient de l'encre posée sur rien : bleu Moiré pour les tirages pairs, noir pour les
   // autres, et la part d'encre en opacité (sur la feuille, le même mélange encre-papier que le scan)
   const load = () => {
@@ -839,9 +848,9 @@ function stamp(box) {
     g.clearRect(0, 0, cv.width, cv.height);
     prints.forEach(draw);
   };
-  // une encoche par tirage, à sa couleur ; celles déjà tamponnées s'éteignent
+  // une encoche par tirage à venir, à sa couleur ; celles déjà tamponnées s'éteignent
   const ink = () => {
-    pips.forEach((p, i) => p.classList.toggle('off', i < MAX - left));
+    pips.forEach((p, i) => { p.classList.toggle('off', i < MAX - left); p.classList.toggle('noir', order[i] % 2 === 1); });
     re.disabled = left === MAX;
   };
   const hit = (x, y) => {
@@ -850,7 +859,7 @@ function stamp(box) {
     if (!W) return;
     if (left <= 0) { sheet.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180, easing: 'steps(3)' }); return; }
     // la main ne pose jamais le tampon tout à fait droit
-    const p = { x, y, k: MAX - left, r: (Math.random() - 0.5) * 0.05 };
+    const p = { x, y, k: order[MAX - left], r: (Math.random() - 0.5) * 0.05 };
     left--;
     prints.push(p);
     draw(p);
@@ -868,7 +877,7 @@ function stamp(box) {
     used = true;
     hit(0.2 + Math.random() * 0.6, 0.25 + Math.random() * 0.5);
   });
-  re.addEventListener('click', () => { left = MAX; ink(); });
+  re.addEventListener('click', () => { left = MAX; order = reshuffle(); ink(); });
   cl.addEventListener('click', () => { prints = []; size(); });
   const t = () => {};
   t.size = size;
