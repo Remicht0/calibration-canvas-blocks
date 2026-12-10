@@ -326,7 +326,7 @@ html.ls-lock { overflow: hidden; }
 /* le rail en papier : au repos, la page dessine la feuille ; quand elle ondule, c'est la toile */
 .ls-im { position: relative; }
 .ls-paper { position: absolute; pointer-events: none; }
-.ls3.pa2 .ls-im { padding: var(--pm); background: #fbfaf6; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 34px -20px rgba(0, 0, 0, .4); }
+.ls3.pa2 .ls-im { padding: var(--pm); background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 34px -20px rgba(0, 0, 0, .4); }
 .ls3.pa2 .ls-im.bend { background: transparent; box-shadow: none; }
 .ls3.pa2 .ls-im.bend > canvas:first-child { opacity: 0; }
 

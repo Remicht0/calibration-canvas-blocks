@@ -237,6 +237,8 @@ const near = (el, fn, margin = '150% 0px') => {
   later(() => o.disconnect());
 };
 // l'étape en cours d'une liste : pleine ; les autres en retrait
+// un texte n'est réécrit que s'il change (une écriture inutile oblige le navigateur à refaire la mise en page)
+const setText = (el, s) => { if (el && el._t !== s) { el._t = s; el.textContent = s; } };
 const stepOn = (ol, k) => {
   if (!ol || ol._k === k) return;
   ol._k = k;
@@ -396,12 +398,17 @@ function fullCover() {
   const fr = $('.fr', s), v = $('video', s);
   if (v) { const o = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.05 }); o.observe(s); later(() => o.disconnect()); }
   if (REDUCED) return;
-  onTick((vh) => {
+  let lastP = -1;
+  const t = (vh) => {
     const r = s.getBoundingClientRect(), p = io3(clamp((vh - r.top) / (vh * 0.9)));
+    if (p === lastP) return;
+    lastP = p;
     const m = Math.max(16, Math.min(32, innerWidth * 0.022)) * (1 - p);
     fr.style.clipPath = `inset(0 ${m.toFixed(1)}px)`;
     fr.firstElementChild.style.transform = `scale(${(1.08 - 0.08 * p).toFixed(4)})`;
-  });
+  };
+  t.size = () => { lastP = -1; };
+  onTick(t);
 }
 
 // ——————————————————————————————————————————————————————————————
@@ -432,11 +439,12 @@ function fold(f) {
       sh[i].style.opacity = ((i % 2 ? 0.32 : 0.08) * s).toFixed(3);
     });
     st.style.transform = `rotateX(${(8 * (1 - p)).toFixed(2)}deg)`;
-    ct.textContent = p > 0.97 ? 'Ouvert : sept volets' : 'Défile : il se déplie';
+    setText(ct, p > 0.97 ? 'Ouvert : sept volets' : 'Défile : il se déplie');
   };
   if (REDUCED) { draw(1); return; }
-  const t = (vh) => draw(io3(clamp(prog(sec, vh) / 0.85)));
-  t.size = size;
+  let lastP = -1;
+  const t = (vh) => { const p = io3(clamp(prog(sec, vh) / 0.85)); if (p === lastP) return; lastP = p; draw(p); };
+  t.size = () => { size(); lastP = -1; };
   onTick(t);
 }
 
@@ -454,7 +462,7 @@ function scrub(sec, b) {
     cur = k;
     img.src = b.frames[k];
     tl.forEach((i, j) => i.classList.toggle('on', j <= k));
-    num.textContent = b.labels ? b.labels[k] : pad2(k + 1);
+    setText(num, b.labels ? b.labels[k] : pad2(k + 1));
     if (ol) { let s = 0; b.steps.forEach((st, j) => { if (k >= st.k) s = j; }); stepOn(ol, s); }
   });
 }
@@ -482,11 +490,14 @@ function scrubv(sec, b) {
     const pr = v.play();
     if (pr) pr.then(() => { v.pause(); seek(); }).catch(() => {});
   });
+  let lastP = -1;
   onTick((vh) => {
     const p = clamp(prog(sec, vh) / 0.96);
+    if (p === lastP) return;
+    lastP = p;
     want = p * b.dur;
     bar.style.transform = `scaleX(${p.toFixed(4)})`;
-    out.textContent = nF ? `Image ${pad2(Math.min(nF, 1 + Math.floor(p * nF)))} / ${pad2(nF)}` : `${tc(want)} / ${tc(b.dur)}`;
+    setText(out, nF ? `Image ${pad2(Math.min(nF, 1 + Math.floor(p * nF)))} / ${pad2(nF)}` : `${tc(want)} / ${tc(b.dur)}`);
     let s = 0;
     b.steps.forEach((st, j) => { if (want >= st.t) s = j; });
     stepOn(ol, s);
@@ -641,7 +652,7 @@ function plume(sec, b) {
       if (g > 0.5) shown++;
     }
     bar.style.transform = `scaleX(${P.toFixed(4)})`;
-    out.textContent = `Barbe ${shown.toLocaleString('fr-FR')} / ${n.toLocaleString('fr-FR')}`;
+    setText(out, `Barbe ${shown.toLocaleString('fr-FR')} / ${n.toLocaleString('fr-FR')}`);
     let s = 0;
     b.steps.forEach((st, j) => { if (P >= st.at) s = j; });
     stepOn(ol, REDUCED ? b.steps.length - 1 : s);
@@ -714,9 +725,11 @@ function ba(sec, b) {
   if (REDUCED) return;
   const a = $('.ba-a', sec), bb = $('.ba-b', sec), ln = $('.ba-ln', sec), cap = $('.ba-cap', sec), num = $('.cy-n', sec), ol = $('.st', sec);
   near(sec, () => preload(b.pairs.flatMap((p) => [p.a, p.b])));
-  let cur = 0;
+  let cur = 0, lastP = -1;
   onTick((vh) => {
     const p = clamp(prog(sec, vh)), n = b.pairs.length, x = Math.min(n - 1e-6, p * n), k = Math.floor(x);
+    if (p === lastP) return;
+    lastP = p;
     const w = io3(clamp((x - k - 0.25) / 0.55)); // un temps sur la photo seule, puis le volet
     if (k !== cur) {
       cur = k;
@@ -752,12 +765,20 @@ function travel(sec) {
   if (REDUCED) return;
   $$('img', sec).forEach(load);
   const tr = $('.travel-tr', sec), bar = $('.travel-bar i', sec), num = $('.tv-n', sec), n = $$('.fg', tr).length;
-  onTick((vh) => {
-    const p = prog(sec, vh), max = Math.max(0, tr.scrollWidth - innerWidth + parseFloat(getComputedStyle(tr).paddingLeft));
+  // la longueur de la bande ne change qu'au redimensionnement : mesurée une fois, pas à chaque image
+  let max = -1, lastP = -1;
+  const measure = () => { max = Math.max(0, tr.scrollWidth - innerWidth + parseFloat(getComputedStyle(tr).paddingLeft)); lastP = -1; };
+  const t = (vh) => {
+    if (max < 0) measure();
+    const p = prog(sec, vh);
+    if (p === lastP) return;
+    lastP = p;
     tr.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`;
     bar.style.transform = `scaleX(${p.toFixed(4)})`;
-    num.textContent = pad2(Math.min(n, 1 + Math.floor(p * n)));
-  });
+    setText(num, pad2(Math.min(n, 1 + Math.floor(p * n))));
+  };
+  t.size = () => { max = -1; };
+  onTick(t);
 }
 
 // ——————————————————————————————————————————————————————————————

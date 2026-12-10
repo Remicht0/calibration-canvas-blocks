@@ -43,7 +43,7 @@
 .fold { position: relative; height: 220vh; background: var(--tbg); color: var(--tfg); }
 .fold-pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; perspective: 2600px; }
 .fold-st { position: relative; transform-style: preserve-3d; }
-.fold-st .v { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; background: #fbfaf6; }
+.fold-st .v { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; background: #ffffff; }
 .fold-st .v img { display: block; width: 100%; height: 100%; }
 .fold-st .v i { position: absolute; inset: 0; background: #000; pointer-events: none; }
 .fold-cap { position: absolute; left: var(--pad); bottom: var(--pad); opacity: .62; }
@@ -117,7 +117,7 @@
 /* le tampon (Moiré) */
 .b-stamp { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--pad); align-items: end; }
 .stp { grid-column: 1 / span 7; position: relative; }
-.stp-sheet { position: relative; aspect-ratio: 1.414; background: #fbfaf6; cursor: crosshair; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 24px 40px -28px rgba(0,0,0,.45); touch-action: manipulation; }
+.stp-sheet { position: relative; aspect-ratio: 1.414; background: #ffffff; cursor: crosshair; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 24px 40px -28px rgba(0,0,0,.45); touch-action: manipulation; }
 .stp-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stp-ui { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--sf2); }
 .stp-ui button { color: var(--fg2); padding: 6px 0; }
@@ -259,6 +259,7 @@
 .travel-tr .fg { flex: none; height: 62vh; aspect-ratio: var(--r, 16 / 9); }
 .travel-tr .fg .fr { height: 100%; }
 .travel-ui { display: flex; justify-content: space-between; padding: 14px var(--pad) 0; color: var(--sf2); }
+.travel-ui > span:first-child { white-space: nowrap; } .travel-ui > span:last-child { text-align: right; padding-left: 12px; }
 .travel-bar { flex: 1; max-width: 240px; height: 2px; background: color-mix(in srgb, var(--fg2) 18%, transparent); margin: auto 0; position: relative; }
 .travel-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--fg2); transform-origin: left; transform: scaleX(0); }
 

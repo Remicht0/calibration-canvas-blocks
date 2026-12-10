@@ -146,7 +146,10 @@ export function printText(el, color, dur = 0.62) {
   const er = el.getBoundingClientRect();
   if (!er.width || !nodes.length) return;
   const cs = getComputedStyle(el), pad = 8;
-  const W = Math.ceil(er.width + pad * 2), Hh = Math.ceil(er.height + pad * 2);
+  // la marge autour du texte ne dépasse jamais du bord de l'écran (pas de défilement horizontal pendant l'impression)
+  const vw = document.documentElement.clientWidth;
+  const pl = Math.max(0, Math.min(pad, Math.floor(er.left))), pr = Math.max(0, Math.min(pad, Math.floor(vw - er.right)));
+  const W = Math.ceil(er.width + pl + pr), Hh = Math.ceil(er.height + pad * 2);
   const full = mk(W * DPR, Hh * DPR), fg = full.getContext('2d');
   fg.scale(DPR, DPR);
   fg.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -159,7 +162,7 @@ export function printText(el, color, dur = 0.62) {
     rg.setStart(n, i);
     rg.setEnd(n, i + 1);
     const r = rg.getBoundingClientRect();
-    fg.fillText(ch, r.left - er.left + pad, r.top - er.top + pad + (asc || r.height * 0.8));
+    fg.fillText(ch, r.left - er.left + pl, r.top - er.top + pad + (asc || r.height * 0.8));
   }
   const lv = CELLS.map((c) => {
     const cw = Math.ceil(W / c), chh = Math.ceil(Hh / c), s = mk(cw, chh), sg = s.getContext('2d', { willReadFrequently: true });
@@ -171,7 +174,7 @@ export function printText(el, color, dur = 0.62) {
     return { c, cw, ch: chh, a };
   });
   const cv = mk(W * DPR, Hh * DPR), g = cv.getContext('2d');
-  cv.style.cssText = `position:absolute;left:${-pad}px;top:${-pad}px;width:${W}px;height:${Hh}px;pointer-events:none`;
+  cv.style.cssText = `position:absolute;left:${-pl}px;top:${-pad}px;width:${W}px;height:${Hh}px;pointer-events:none`;
   if (cs.position === 'static') el.style.position = 'relative';
   el.appendChild(cv);
   const tr = el.style.transition;
@@ -218,7 +221,7 @@ export const words = (txt) => txt.split(' ').map((w, i) => `<span class="w" styl
 // Quand le rail bouge, la feuille est redessinée en fines bandes verticales, chacune plus ou moins proche :
 // elle ondule, dépasse un peu, puis se repose en vibrant. Au repos, c'est la page qui dessine la feuille.
 // ——————————————————————————————————————————————————————————————
-export const PAPER = '#fbfaf6';
+export const PAPER = '#ffffff';
 export class Paper {
   constructor(src, host) {
     this.src = src;

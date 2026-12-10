@@ -150,7 +150,10 @@ Rémi seulement. Retenus :
   la grille de l'affiche animée retracée point par point (`grille.svg`, tracé
   refait d'après l'image, dit dans la légende), l'animation jouée au défilement
   (`scrub.mp4`, toutes images clés) et deux storyboards ; la couverture est la
-  planche des huit affiches.
+  planche des huit affiches. En fin de fiche, sept planches de présentation
+  (`planche-1…7-*.webp`, bloc `travel`, qui défile comme un film) : « appuyer sur lecture », le bouton
+  lecture et un timecode en repère, chaque planche dans la couleur de sa piste,
+  fonds blancs pour les pages claires.
 - `amosia` (11) : la refonte du logo d'une marque qui existe (exercice
   d'école, sans commande). Le fil : l'analyse du logo d'origine (l'œil flou,
   qui n'est pas de Rémi), les planches thématique, tendances et concurrence
@@ -164,13 +167,15 @@ Rémi seulement. Retenus :
   l'échauffement sur quatre marques (l'analyse, puis la version redessinée).
   Les quatre planches d'analyse sont remises au propre d'après ses notes
   (logos redessinés en aplat, cinq notes numérotées reliées au logo, Inter et
-  Geist Mono ; la date du paquet Tropicana corrigée en 2009), et le crayon des
+  Geist Mono, fond blanc ; la date du paquet Tropicana corrigée en 2009), et le crayon des
   essais est foncé (courbe sur la luminance, feutres gardés). Les marques des
   planches sont citées dans les crédits. Les trois planches des logos
   (dark fantasy, Y2K, punk) sont refaites chacune dans l'esthétique de sa
-  piste : un grimoire (A en os, niche en ogive, sceau de cire), un bureau
-  Aqua de l'an 2000 (A en chrome liquide, fenêtres, icônes), un fanzine
-  photocopié (lettres de rançon, notes tapées et scotchées, feutre rouge).
+  piste, toutes sur fond blanc et sans police manuscrite : un grimoire (A
+  blanc net dans une ogive noire, Cormorant, sceau rouge), un bureau Aqua de
+  l'an 2000 (A en chrome liquide rendu par gonflement du tracé, même rayon de
+  tube partout, fenêtres, icônes), un fanzine photocopié (titre en Anton
+  tranché en deux, notes tapées en Courier, cercles au feutre rouge).
   Chacune garde quatre notes tirées des siennes et ses épreuves (négatif,
   réduit, logo d'origine et ce que la piste en garde) ; sur la fiche, elles
   passent en bloc `stack` pour être lisibles.

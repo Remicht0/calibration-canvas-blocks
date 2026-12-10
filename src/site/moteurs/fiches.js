@@ -397,8 +397,8 @@ export const FICHES = [
     slug: 'court-metrage', n: '10', t: 'Festival du court métrage', tl: 'Festival du<br>court métrage',
     k: 'Affiche animée', y: '2026', c: 'DNMADE 1',
     d: 'Des affiches pour un festival de court métrage à Bordeaux, en trois pistes, puis l’une d’elles mise en mouvement.',
-    tint: ['#f3efe6', '#2b2d8f'], body: 'clair', acc: '#ee4b23',
-    lab: 'nouvelle fiche : les affiches par piste, la grille retracée point par point, l’animation pilotée au défilement, les deux storyboards.',
+    tint: ['#ffffff', '#2b2d8f'], body: 'clair', acc: '#ee4b23',
+    lab: 'les affiches par piste, la grille retracée point par point, l’animation pilotée au défilement, les deux storyboards, puis sept planches de présentation (« appuyer sur lecture », un timecode en repère, chaque planche dans la couleur de sa piste, fonds blancs).',
     cover: I('court-metrage', 'planche.webp', 1800, 1249, 'Huit affiches, trois pistes', { place: 'pleine' }),
     fil: [
       'L’affiche d’un festival international de court métrage, à Bordeaux, du 30 janvier au 7 février, puis son animation.',
@@ -454,6 +454,11 @@ export const FICHES = [
           I('court-metrage', 'storyboard-1.webp', 1055, 1600, 'Le storyboard des triangles'),
           I('court-metrage', 'storyboard-2.webp', 1019, 1408, 'Le storyboard de l’église'),
         ] } },
+      { h: 'Les planches.',
+        p: 'Le projet présenté en sept planches, chacune dans la couleur de sa piste.',
+        note: 'Défile : les planches passent comme un film.',
+        b: { t: 'travel', unit: 'Planche', vh: 520, w: 1800, h: 1273, cap: 'Appuyer sur lecture',
+             items: ['1-couverture', '2-remplissage', '3-geometrie', '4-yeux', '5-grille', '6-animation', '7-storyboards'].map((k) => `/img/p/court-metrage/planche-${k}.webp`) } },
     ],
   },
   {
