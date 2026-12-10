@@ -124,7 +124,7 @@
 .stp-ui button[disabled] { opacity: .35; cursor: default; }
 .stp-ink { display: inline-flex; gap: 3px; margin-left: 10px; vertical-align: middle; }
 .stp-ink i { width: 6px; height: 10px; background: #0011ff; }
-.stp-ink i:nth-child(even) { background: #161616; } /* les tirages d'essai : un bleu, un noir */
+.stp-ink i.noir { background: #161616; } /* le tirage à venir est noir (projet.js) */
 .stp-ink i.off { background: color-mix(in srgb, var(--fg2) 18%, transparent); }
 .b-stamp > .fg { grid-column: 9 / span 4; }
 

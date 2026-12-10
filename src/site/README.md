@@ -135,7 +135,10 @@ l'approche de la feuille) ; `projet.js` en fait de l'encre sans papier (bleu
 Moiré sur les tirages pairs, noir sur les autres, la part d'encre en opacité :
 sur la feuille, le mélange encre-papier du scan) et pose chaque coup en
 « produit », avec un léger biais de la main. L'ancien emblème redessiné en
-pavés pleins (`embleme.js`) est retiré.
+pavés pleins (`embleme.js`) est retiré. Au premier passage, l'ordre est celui
+de la planche ; « Réencrer » en tire un autre au hasard : bleu et noir se
+mêlent autrement, mais chaque encre pâlit toujours d'un coup à l'autre. Les
+encoches « Encre » montrent la couleur des tirages à venir.
 
 ### Favicon
 
