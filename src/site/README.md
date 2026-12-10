@@ -40,7 +40,7 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 | `rv.js` | la signature MIRE → RÉMI |
 | `hdp.js` | les travaux qui s'impriment sous la souris, dans le vide du héros |
 | `ft.js` | l'heure de Bordeaux et les liens du pied |
-| `projet.js` + `fiches.js` + `embleme.js` | les fiches et leurs données |
+| `projet.js` + `fiches.js` | les fiches et leurs données |
 | `gsap.js` | GSAP et SplitText depuis npm (le labo les chargeait en scripts) |
 | `labo.js` | `LABO = false` : coupe ce qui ne servait qu'aux essais |
 
@@ -124,6 +124,18 @@ laisse maintenant en place une page déjà posée sur un projet.
 
 Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
 ordinaire, sans passage.
+
+### Le tampon de Moiré (décembre 2026)
+
+La feuille interactive de la fiche Moiré rejoue les neuf vrais tirages d'essai
+(le scan de `Branding/moire-tampon-impression-image-(2).jpg`), dans l'ordre :
+un bleu, un noir, l'encre qui pâlit d'un coup à l'autre. `tirages.webp` garde
+l'encre seule, en gris (3 × 3 cases de 408 × 344, ~240 Ko, chargée à
+l'approche de la feuille) ; `projet.js` en fait de l'encre sans papier (bleu
+Moiré sur les tirages pairs, noir sur les autres, la part d'encre en opacité :
+sur la feuille, le mélange encre-papier du scan) et pose chaque coup en
+« produit », avec un léger biais de la main. L'ancien emblème redessiné en
+pavés pleins (`embleme.js`) est retiré.
 
 ### Favicon
 

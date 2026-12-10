@@ -16,7 +16,7 @@ export const FICHES = [
     k: 'Identité visuelle', y: '2026', c: 'Marque personnelle',
     d: 'Ma marque de vêtements : un emblème en pixels pensé pour le tampon, tiré en bleu, et un dragon en points.',
     tint: ['#0011ff', '#ffffff'], body: 'clair', acc: '#0011ff',
-    lab: 'le tampon redessiné d’après l’emblème (36 × 30 carrés pleins, net), l’épreuve sans annotations.',
+    lab: 'la feuille rejoue les neuf tirages d’essai scannés, dans l’ordre ; l’épreuve sans annotations.',
     cover: I('moire', 'epreuve.webp', 1400, 1400, 'L’emblème, tamponné à la main', { place: 'droite' }),
     fil: [
       'Créer ma propre marque de vêtements, de l’emblème jusqu’aux réseaux.',
@@ -26,7 +26,7 @@ export const FICHES = [
     ch: [
       { h: 'Un emblème, un coup de tampon.',
         p: 'L’emblème tient dans une grille de 36 × 30 carrés : pas une courbe, rien qui bave à l’encrage. Il passe tel quel du fichier au tampon.',
-        note: 'Clique dans la feuille : tu tamponnes. L’encre s’épuise en neuf coups.',
+        note: 'Clique dans la feuille : tu rejoues les neuf tirages d’essai, un bleu, un noir. L’encre s’épuise en neuf coups.',
         b: { t: 'stamp', side: I('moire', 'tampons.webp', 1400, 1400, 'Neuf tirages d’essai, en bleu et en noir') } },
       { h: 'Le dragon, en trois états.',
         p: 'D’abord un dessin au trait. Puis le même dragon, redessiné carré par carré. Puis tiré en volume.',

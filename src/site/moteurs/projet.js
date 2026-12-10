@@ -7,7 +7,6 @@ import { gsap, SplitText } from './gsap.js';
 // Le grand bouge de façon fluide (vidéo pilotée au défilement, construction, avant/après) ;
 // le petit s'imprime en pavés (24, 12, 6 px), comme le header. Sans animation : tout est posé, rien ne colle.
 import { FICHES } from './fiches.js';
-import { EMBLEME } from './embleme.js';
 import { DPR, mk, clamp, printText } from './liste-fx.js';
 import { shown, take } from './passage.js';
 
@@ -788,23 +787,50 @@ function cycle(sec, b) {
 }
 
 // ——————————————————————————————————————————————————————————————
-// MOIRÉ : la feuille où l'on tamponne l'emblème, tel quel : 36 × 30 pavés pleins, en bleu, net.
-// L'encre s'épuise au fil des coups (le bleu pâlit) ; deux coups qui se croisent foncent, comme sur le papier.
+// MOIRÉ : la feuille où l'on rejoue les neuf tirages d'essai de l'emblème, tels qu'ils sont sortis du tampon
+// (le scan, découpé dans tirages.webp : 3 × 3, dans l'ordre, la part d'encre en gris). Un bleu, un noir, et l'encre
+// pâlit d'un coup à l'autre ; deux coups qui se croisent foncent, comme sur le papier.
 // ——————————————————————————————————————————————————————————————
+const TIRAGES = { src: '/img/p/moire/tirages.webp', w: 408, h: 344, encre: 400 }; // une case, et la largeur de l'emblème dedans
 function stamp(box) {
   const sheet = $('.stp-sheet', box), cv = $('canvas', sheet), g = cv.getContext('2d');
   const pips = $$('.stp-ink i', box), re = $('.stp-re', box), cl = $('.stp-cl', box);
   const MAX = 9;
-  let left = MAX, W = 0, H = 0, used = false, prints = [];
-  // un pavé = un nombre entier de pixels de l'écran : les bords restent nets
-  const cell = () => Math.max(2, Math.round((Math.min(W * 0.26, 240) * DPR) / EMBLEME.w));
+  let left = MAX, W = 0, H = 0, used = false, prints = [], sp = null, asked = false;
+  // le gris de la planche devient de l'encre posée sur rien : bleu Moiré pour les tirages pairs, noir pour les
+  // autres, et la part d'encre en opacité (sur la feuille, le même mélange encre-papier que le scan)
+  const load = () => {
+    if (asked) return;
+    asked = true;
+    const im = new Image();
+    im.src = TIRAGES.src;
+    im.decode().then(() => {
+      const o = document.createElement('canvas'), x = o.getContext('2d', { willReadFrequently: true });
+      const ow = (o.width = im.naturalWidth), oh = (o.height = im.naturalHeight);
+      x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, ow, oh), a = d.data;
+      for (let y = 0; y < oh; y++) {
+        const row = ((y / TIRAGES.h) | 0) * 3;
+        for (let px = 0; px < ow; px++) {
+          const j = (y * ow + px) * 4, blue = (row + ((px / TIRAGES.w) | 0)) % 2 === 0;
+          a[j + 3] = 255 - a[j];
+          a[j] = 0; a[j + 1] = blue ? 17 : 0; a[j + 2] = blue ? 255 : 0;
+        }
+      }
+      x.putImageData(d, 0, 0);
+      sp = o;
+      size();
+    }).catch(() => { asked = false; });
+  };
   const draw = (p) => {
-    const c = cell();
-    const x0 = Math.round(p.x * W * DPR - (EMBLEME.w * c) / 2), y0 = Math.round(p.y * H * DPR - (EMBLEME.h * c) / 2);
+    if (!sp) return;
+    const s = (Math.min(W * 0.26, 240) * DPR) / TIRAGES.encre, w = TIRAGES.w * s, h = TIRAGES.h * s;
+    g.save();
     g.globalCompositeOperation = 'multiply';
-    g.fillStyle = `rgba(0,17,255,${p.a.toFixed(3)})`;
-    for (const [x, y, w] of EMBLEME.runs) g.fillRect(x0 + x * c, y0 + y * c, w * c, c);
-    g.globalCompositeOperation = 'source-over';
+    g.translate(p.x * W * DPR, p.y * H * DPR);
+    g.rotate(p.r);
+    g.drawImage(sp, (p.k % 3) * TIRAGES.w, ((p.k / 3) | 0) * TIRAGES.h, TIRAGES.w, TIRAGES.h, -w / 2, -h / 2, w, h);
+    g.restore();
   };
   const size = () => {
     const r = sheet.getBoundingClientRect();
@@ -813,15 +839,18 @@ function stamp(box) {
     g.clearRect(0, 0, cv.width, cv.height);
     prints.forEach(draw);
   };
+  // une encoche par tirage, à sa couleur ; celles déjà tamponnées s'éteignent
   const ink = () => {
-    pips.forEach((p, i) => p.classList.toggle('off', i >= left));
+    pips.forEach((p, i) => p.classList.toggle('off', i < MAX - left));
     re.disabled = left === MAX;
   };
   const hit = (x, y) => {
+    load();
     if (!W) size();
     if (!W) return;
     if (left <= 0) { sheet.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180, easing: 'steps(3)' }); return; }
-    const p = { x, y, a: 0.28 + 0.72 * (left / MAX) };
+    // la main ne pose jamais le tampon tout à fait droit
+    const p = { x, y, k: MAX - left, r: (Math.random() - 0.5) * 0.05 };
     left--;
     prints.push(p);
     draw(p);
@@ -846,6 +875,10 @@ function stamp(box) {
   onTick(t);
   size();
   ink();
+  // la planche des tirages (~240 Ko) se charge quand la feuille approche
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '100% 0px' });
+  near.observe(sheet);
+  later(() => near.disconnect());
   if (REDUCED) { hit(0.5, 0.5); return; }
   // la démo : trois coups quand la feuille arrive, si personne n'a encore tamponné
   const o = new IntersectionObserver(([e]) => {
