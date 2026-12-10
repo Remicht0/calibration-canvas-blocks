@@ -31,10 +31,9 @@ const P = [
   // étape 7 : deux projets de plus (leurs images viennent des fiches : « p: » = img/p/…)
   { n: '08', t: 'Bordeaux Détours', d: 'L’identité de visites de Bordeaux à vélo : une ligne qui part, fait une boucle et finit en flèche.', k: 'Identité visuelle', y: '2026', c: 'Charrette DNMADE 2', r: 0.3531, m: ['p:bordeaux-detours/logo.webp', 'p:bordeaux-detours/construction.webp', 'p:bordeaux-detours/pistes.webp', 'p:bordeaux-detours/usages.webp'] },
   { n: '09', t: 'La langue des oiseaux', d: 'Le chant des oiseaux écrit en plumes, en lettres et en pas, puis deux applis : Augure, retenue, et Ramage.', k: 'Appli et recherche typographique', y: '2026', c: 'DNMADE 2', r: 0.5625, m: ['p:langue-des-oiseaux/plumes.webp', 'p:langue-des-oiseaux/lettres-marchees.webp', 'p:langue-des-oiseaux/figures-de-sable.webp', 'p:langue-des-oiseaux/ramage.webp'] },
-  // décembre 2026 : trois rendus de DNMADE 1 (« v: » = une boucle de vid/, son affiche dans img/t)
+  // décembre 2026 : deux rendus de DNMADE 1 (« v: » = une boucle de vid/, son affiche dans img/t)
   { n: '10', t: 'Festival du court métrage', d: 'Des affiches pour un festival de court métrage à Bordeaux, en trois pistes, puis l’une d’elles mise en mouvement.', k: 'Affiche animée', y: '2026', c: 'DNMADE 1', r: 1.4133, m: ['v:court-metrage', 'p:court-metrage/affiche-7.webp', 'p:court-metrage/affiche-2.webp', 'p:court-metrage/affiche-3.webp', 'p:court-metrage/affiche-5.webp'] },
   { n: '11', t: 'Amosia', d: 'Le logo d’Amosia, une marque de vêtements dark fantasy : des objets simplifiés pas à pas, trois pistes, puis un œil qui se fissure.', k: 'Logotype', y: '2025', c: 'DNMADE 1', r: 0.9352, m: ['p:amosia/oeil.webp', 'p:amosia/simplification.webp', 'p:amosia/axe-punk.webp', 'p:amosia/tribu-canal.webp'] },
-  { n: '12', t: 'Bus explosif', d: 'Un vrai panneau d’arrêt de bus, dans le Tarn-et-Garonne : son pictogramme tremble, prend feu et explose.', k: 'Motion design', y: '2025', c: 'DNMADE 1', r: 1, m: ['v:bus-explosif', 'p:bus-explosif/panneau.webp', 'p:bus-explosif/piece-flamme.webp'] },
 ];
 const thumb = (id) => (id.startsWith('p:') ? `/img/p/${id.slice(2)}` : `/img/t/${id.startsWith('v:') ? id.slice(2) + '-poster' : id}.jpg`);
 
@@ -51,8 +50,8 @@ const pmode = () => MODE[O.pas];
 
 // ——— la teinte de chaque projet : [fond, encre, fond sombre ?] ———
 const TINT = {
-  1: [['#e4e6fb', '#121212'], ['#e5e4e0', '#121212'], ['#ebe9dc', '#121212'], ['#f8f8f6', '#121212'], ['#f2e9d0', '#121212'], ['#ece3da', '#121212'], ['#e1e8f6', '#121212'], ['#e3ebe6', '#121212'], ['#eef2d2', '#121212'], ['#f3efe6', '#2b2d8f'], ['#ededed', '#121212'], ['#e3eaf6', '#121212']],
-  2: [['#0011ff', '#ffffff', 1], ['#1b1b1a', '#efeee9', 1], ['#ece3cd', '#1f4a2b'], ['#ffffff', '#121212'], ['#000000', '#f0c419', 1], ['#2b221d', '#eadccb', 1], ['#0060e8', '#ffffff', 1], ['#0d4d3c', '#ede6d6', 1], ['#d4ed01', '#111111'], ['#f3efe6', '#2b2d8f'], ['#000000', '#f2f2f0', 1], ['#1f4fa8', '#ffffff', 1]],
+  1: [['#e4e6fb', '#121212'], ['#e5e4e0', '#121212'], ['#ebe9dc', '#121212'], ['#f8f8f6', '#121212'], ['#f2e9d0', '#121212'], ['#ece3da', '#121212'], ['#e1e8f6', '#121212'], ['#e3ebe6', '#121212'], ['#eef2d2', '#121212'], ['#f3efe6', '#2b2d8f'], ['#ededed', '#121212']],
+  2: [['#0011ff', '#ffffff', 1], ['#1b1b1a', '#efeee9', 1], ['#ece3cd', '#1f4a2b'], ['#ffffff', '#121212'], ['#000000', '#f0c419', 1], ['#2b221d', '#eadccb', 1], ['#0060e8', '#ffffff', 1], ['#0d4d3c', '#ede6d6', 1], ['#d4ed01', '#111111'], ['#f3efe6', '#2b2d8f'], ['#000000', '#f2f2f0', 1]],
 };
 const BASE = ['#f2f2f0', '#121212', 0];
 const pad2l = (n) => String(n).padStart(2, '0');
@@ -513,7 +512,7 @@ const toast = (i) => {
   toastT = setTimeout(() => toastEl.classList.remove('on'), 2200);
 };
 // étape 7 : chaque projet a sa fiche (projet.html#p=…)
-const SLUG = ['moire', 'carte-postale', 'champitheque', 'gnaf', 'dalton', 'microunivers-3d', 'poesie-des-formes', 'bordeaux-detours', 'langue-des-oiseaux', 'court-metrage', 'amosia', 'bus-explosif'];
+const SLUG = ['moire', 'carte-postale', 'champitheque', 'gnaf', 'dalton', 'microunivers-3d', 'poesie-des-formes', 'bordeaux-detours', 'langue-des-oiseaux', 'court-metrage', 'amosia'];
 const FICHE = (i) => `/projet/${SLUG[i]}`;
 const ARROW = '<svg viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM0 2h5v1H0zM3 3h1v1H3zM2 4h1v1H2z"/></svg>';
 const small = () => matchMedia('(max-width: 820px), (max-aspect-ratio: 9/10)').matches;

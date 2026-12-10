@@ -392,7 +392,7 @@ export const FICHES = [
     ],
     credits: 'Les prénoms et les conversations des applis sont inventés.',
   },
-  // Décembre 2026 : trois rendus de DNMADE 1, tirés des dossiers « MARTY Rémi » des drives de rendu.
+  // Décembre 2026 : deux rendus de DNMADE 1, tirés des dossiers « MARTY Rémi » des drives de rendu.
   {
     slug: 'court-metrage', n: '10', t: 'Festival du court métrage', tl: 'Festival du<br>court métrage',
     k: 'Affiche animée', y: '2026', c: 'DNMADE 1',
@@ -486,48 +486,5 @@ export const FICHES = [
         ] } },
     ],
     credits: 'Tropicana, Canal+, Pizza Hut et SNCF appartiennent à leurs propriétaires : ils sont redessinés ici pour un exercice d’école.',
-  },
-  {
-    slug: 'bus-explosif', n: '12', t: 'Bus explosif', tl: 'Bus<br>explosif',
-    k: 'Motion design', y: '2025', c: 'DNMADE 1',
-    d: 'Un vrai panneau d’arrêt de bus, dans le Tarn-et-Garonne : son pictogramme tremble, prend feu et explose.',
-    tint: ['#1f4fa8', '#ffffff'], body: 'clair', acc: '#1f4fa8',
-    lab: 'nouvelle fiche : la photo du panneau, l’animation au défilement, les pièces détachées.',
-    cover: V('bus-explosif', 'anim.mp4', 720, 720, 'Le pictogramme, 20 secondes', { place: 'droite' }),
-    fil: [
-      'Photographier un vrai panneau, puis raconter une histoire avec son pictogramme.',
-      'Deux scénarios écrits : le Party Bus, qui danse, et le Bus explosif, qui surchauffe. Le second est animé.',
-      'Le bus redessiné dans Illustrator, puis animé dans After Effects : fumée, flammes, explosion, débris.',
-    ],
-    ch: [
-      { h: 'Le panneau, sur place.',
-        p: 'Un arrêt du réseau départemental. Le bus blanc sur fond bleu devient le personnage de l’histoire.',
-        b: { t: 'solo', col: '2 / span 4', item: I('bus-explosif', 'panneau.webp', 900, 1200, 'Le panneau photographié') } },
-      { h: 'Vingt secondes avant l’explosion.',
-        p: 'Le bus grésille, fume, prend feu, puis saute. Il ne reste qu’un tas de débris dans le cadre vide.',
-        note: 'Défile : tu tiens la tête de lecture.',
-        b: { t: 'scrubv', src: '/img/p/bus-explosif/scrub.mp4', w: 640, h: 640, dur: 20, vh: 380, cap: 'L’animation, 20 secondes',
-             steps: [
-               { t: 0, m: '00:00', txt: 'Le pictogramme, au repos.' },
-               { t: 3.5, m: '00:03', txt: 'Il grésille : ses bords se brouillent.' },
-               { t: 7, m: '00:07', txt: 'De la fumée sort par l’arrière.' },
-               { t: 10.5, m: '00:10', txt: 'Le toit, puis les roues, prennent feu.' },
-               { t: 14, m: '00:14', txt: 'POW.' },
-               { t: 15, m: '00:15', txt: 'Les morceaux retombent.' },
-               { t: 18, m: '00:18', txt: 'Un nuage, puis un tas de débris.' },
-             ] } },
-      { h: 'Les pièces détachées.',
-        p: 'Chaque élément est dessiné à part, en noir plein, comme le pictogramme d’origine.',
-        b: { t: 'strip', cols: 4, items: [
-          I('bus-explosif', 'piece-bus.webp', 560, 560, 'Le bus'),
-          I('bus-explosif', 'piece-perso.webp', 560, 560, 'Le chauffeur'),
-          I('bus-explosif', 'piece-fumee.webp', 560, 560, 'La fumée'),
-          I('bus-explosif', 'piece-flamme.webp', 560, 560, 'La flamme'),
-          I('bus-explosif', 'piece-pow.webp', 560, 560, 'Le choc'),
-          I('bus-explosif', 'piece-nuage.webp', 560, 560, 'L’explosion'),
-          I('bus-explosif', 'piece-debris.webp', 560, 560, 'Un débris'),
-          I('bus-explosif', 'piece-tas.webp', 560, 560, 'Le tas'),
-        ] } },
-    ],
   },
 ];

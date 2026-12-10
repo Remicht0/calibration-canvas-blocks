@@ -32,7 +32,7 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 
 | Fichier | Ce qu'il anime |
 |---|---|
-| `images.js` | la liste des 118 vignettes (`public/img/s`) : sol, barre, pile |
+| `images.js` | la liste des 110 vignettes (`public/img/s`) : sol, barre, pile |
 | `hd.js` | la barre du haut (cascade en crans, logo bloc / ligne, menu du téléphone) |
 | `ld.js` | le chargement en pile et l'arrivée du titre |
 | `mur.js` + `tag.js` | le sol de feuilles en 3D (three.js), l'étiquette au survol |
@@ -140,7 +140,7 @@ de la planche ; « Réencrer » en tire un autre au hasard : bleu et noir se
 mêlent autrement, mais chaque encre pâlit toujours d'un coup à l'autre. Les
 encoches « Encre » montrent la couleur des tirages à venir.
 
-### Trois rendus de DNMADE 1 (décembre 2026)
+### Deux rendus de DNMADE 1 (décembre 2026)
 
 Tirés des dossiers « DN1 » et « 2026 Rendu DN1 » du Drive, sous-dossiers de
 Rémi seulement. Retenus :
@@ -152,14 +152,12 @@ Rémi seulement. Retenus :
 - `amosia` (11) : la recherche de logotype (trois pistes, la simplification,
   l'œil qui se fissure, détouré de la planche) et l'échauffement sur quatre
   marques existantes, marqué comme tel dans les crédits.
-- `bus-explosif` (12) : l'exercice panneau et scénario, la photo du panneau,
-  l'animation au défilement et ses pièces détachées, rendues depuis le .ai.
 
-Écartés : le concert (photo et logos de tiers, fautes), l'étude de cas
+Écartés : le bus explosif (retiré à la demande de Rémi), le concert (photo et logos de tiers, fautes), l'étude de cas
 Vitra (le travail d'une autre designer), le portrait (le visage d'un
 camarade), la Champithèque (déjà en ligne) et les planches de tendance
 d'Amosia (images d'autres marques). Les fichiers d'un autre compte rangés
-dans ces dossiers ne sont pas repris. Les vignettes des projets 10 à 12
+dans ces dossiers ne sont pas repris. Les vignettes des projets 10 et 11
 sont ajoutées à la main à `images.js` (560 px, webp q80).
 
 ### Favicon

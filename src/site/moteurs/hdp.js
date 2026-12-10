@@ -9,7 +9,7 @@ import { DPR, mk } from './liste-fx.js';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const box = document.querySelector('.stage-hero');
 if (box && !REDUCED) {
-  // les images des douze projets (js/images.js) : [id, numéro, projet, format]
+  // les images des onze projets (js/images.js) : [id, numéro, projet, format]
   const IMG = (window.MIRE_IMG || []).map(([id, n, t]) => [n, t, id]);
   const CELL = 24; // le pavé : un pas de la grille, comme dans la liste
   const LV = [24, 12, 6]; // les trois finesses d'impression

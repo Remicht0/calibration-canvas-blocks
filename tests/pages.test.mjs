@@ -34,7 +34,7 @@ const lire = async (u, init) => {
 };
 
 test("le serveur : codes, tetes, plan du site", async () => {
-  verifie("douze fiches dans la source", SLUGS.length === 12, SLUGS.join(", "));
+  verifie("onze fiches dans la source", SLUGS.length === 11, SLUGS.join(", "));
 
   const { r: accueil, texte } = await lire("/");
   verifie("accueil 200", accueil.status === 200);

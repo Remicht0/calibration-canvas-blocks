@@ -29,7 +29,6 @@ const IMAGE = {
   "langue-des-oiseaux": "langue-des-oiseaux/plumes.webp",
   "court-metrage": "court-metrage/affiche-7.webp",
   amosia: "amosia/oeil.webp",
-  "bus-explosif": "bus-explosif/en-feu.webp",
 };
 
 const data = (f, type) => `data:${type};base64,${fs.readFileSync(f).toString("base64")}`;
