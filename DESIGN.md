@@ -49,6 +49,9 @@ Moiré : le bleu du tampon, `#0011ff`.
   (`steps(4)`) pour la barre du haut.
 - « Réduire les animations » est respecté partout : le sol passe à plat,
   la signature s'affiche retournée, rien ne peint sous la souris.
+- Le header imprime les travaux sous la souris **autour** du titre, jamais
+  dessous : le papier reste en réserve sous les lettres (comme un écran de
+  sérigraphie), le titre reste noir sur clair quelle que soit l'image.
 - Son coupé par défaut (le bouton en haut à droite l'allume) ; vibration
   au doigt sur l'index.
 

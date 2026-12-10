@@ -27,7 +27,7 @@ html.ld-pre #ld { background: var(--bg); }
 .ap-dl { grid-column: 4 / -1; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--pad); row-gap: 28px; margin-top: 12vh; }
 .ap-dl div { display: grid; gap: 6px; align-content: start; }
 .ap-dl dt { color: #8d8d89; }
-.ap-dl dd { font-size: clamp(14px, .9vw, 30px); line-height: 1.35; max-width: 28ch; }
+.ap-dl dd { font-size: clamp(14px, .9vw, 30px); line-height: 1.35; max-width: 28ch; white-space: pre-line; }
 .ap-dl a { border-bottom: 1px solid currentColor; }
 @media (max-width: 1100px) { .ap-dl { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 820px) {

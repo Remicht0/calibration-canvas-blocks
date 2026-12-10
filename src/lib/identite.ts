@@ -84,10 +84,12 @@ export const telHref = `tel:${STUDIO.phone.replace(/[^\d+]/g, "")}`;
     sans phrase, le bloc entier reste caché. */
 export const PROPOS = {
   /** Une phrase, 15 mots au plus. */
-  phrase: "",
-  formation: "",
-  cherche: "",
-  outils: "",
+  phrase: "Curieux de tout, du papier à\u00a0la\u00a03D. J’ai lancé ma propre marque, Moiré.",
+  formation: "DNMADE graphisme, 2ᵉ\u00a0année",
+  cherche: "Un stage, du 12 avril au 11 juin 2027",
+  /** Un saut de ligne (\n) passe à la ligne dans le bloc. */
+  outils:
+    "InDesign, Illustrator, Photoshop, Claude.\nEn apprentissage\u00a0: After\u00a0Effects, TouchDesigner.",
   /** Chemin du PDF dans public/, par exemple "/remi-marty-cv.pdf". */
   cv: "",
 };

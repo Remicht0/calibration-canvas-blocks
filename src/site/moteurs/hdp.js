@@ -78,6 +78,49 @@ if (box && !REDUCED) {
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = `${W}px`; cv.style.height = `${H}px`;
     src.forEach(bake);
+    resN = 0; resAt = 0;
+  };
+
+  // ——— la réserve : sous les lettres du titre, le papier reste nu, comme sur un écran de sérigraphie ———
+  // Une toile par finesse : un carré est retiré s'il touche une lettre (6 px de marge autour).
+  // L'image s'imprime autour du titre, jamais dessous : il reste noir sur le papier, quelle que soit l'image.
+  let RES = [], resN = 0, resAt = 0;
+  const reserve = () => {
+    RES = [];
+    if (!W || !H) return;
+    const r = box.getBoundingClientRect(), t = mk(W, H), x = t.getContext('2d'), rg = document.createRange();
+    x.textBaseline = 'alphabetic';
+    box.querySelectorAll('.h-left, .h-right').forEach((el) => {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const cs = getComputedStyle(n.parentElement), s = n.textContent;
+        x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        for (let i = 0; i < s.length; i++) {
+          if (!s[i].trim()) continue;
+          rg.setStart(n, i); rg.setEnd(n, i + 1);
+          const q = rg.getBoundingClientRect();
+          if (q.width) x.fillText(s[i], q.left - r.left, q.top - r.top + x.measureText(s[i]).fontBoundingBoxAscent);
+        }
+      }
+    });
+    // les carrés de 6 px qu'une lettre touche, puis un carré de marge tout autour
+    const F = LV[LV.length - 1], fc = Math.ceil(W / F), fr = Math.ceil(H / F);
+    const d = x.getImageData(0, 0, W, H).data, hit = new Uint8Array(fc * fr), on = new Uint8Array(fc * fr);
+    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 40) hit[((xx / F) | 0) + ((yy / F) | 0) * fc] = 1;
+    for (let v = 0; v < fr; v++) for (let u = 0; u < fc; u++) {
+      if (!hit[u + v * fc]) continue;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = u + i, b = v + j; if (a >= 0 && b >= 0 && a < fc && b < fr) on[a + b * fc] = 1; }
+    }
+    // chaque finesse retire ses propres carrés : en gros pavés, la réserve est en gros pavés
+    RES = LV.map((p) => {
+      const c = mk(W, H), y = c.getContext('2d'), k = p / F;
+      for (let b = 0; b < Math.ceil(H / p); b++) for (let a = 0; a < Math.ceil(W / p); a++) {
+        let in_ = false;
+        for (let j = 0; j < k && !in_; j++) for (let i = 0; i < k && !in_; i++) { const u = a * k + i, v = b * k + j; if (u < fc && v < fr && on[u + v * fc]) in_ = true; }
+        if (in_) y.fillRect(a * p, b * p, p, p);
+      }
+      return c;
+    });
   };
 
   // les pavés vivants : clé = colonne + rangée * cols
@@ -145,11 +188,13 @@ if (box && !REDUCED) {
     const dt = Math.min(64, now - prev);
     prev = now;
     if (!vis || !W) return;
+    // la réserve se mesure une fois l'entrée finie, puis une seconde fois quand le titre s'est posé
+    if (!locked() && resN < 2 && now >= resAt) { reserve(); resN++; resAt = now + 1500; }
     if (!locked() && now - lastMove > 2200 && src[cur].ok) ghost(now, dt);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     g.imageSmoothingEnabled = false;
-    const n = LV.length;
+    const n = LV.length, drawn = [];
     for (const [k, c] of live) {
       const o = src[c.s];
       if (!o.lv.length) continue;
@@ -162,7 +207,15 @@ if (box && !REDUCED) {
       if (l < 0) { if (age > n * STEP + LIFE) live.delete(k); continue; }
       // calé sur les pixels de l'écran : pas de jour ni de chevauchement entre deux pavés
       const m = CELL / LV[l], x0 = Math.round(c.a * CELL * DPR), y0 = Math.round(c.b * CELL * DPR);
-      g.drawImage(o.lv[l], c.a * m, c.b * m, m, m, x0, y0, Math.round((c.a + 1) * CELL * DPR) - x0, Math.round((c.b + 1) * CELL * DPR) - y0);
+      const w = Math.round((c.a + 1) * CELL * DPR) - x0, h = Math.round((c.b + 1) * CELL * DPR) - y0;
+      g.drawImage(o.lv[l], c.a * m, c.b * m, m, m, x0, y0, w, h);
+      drawn.push([c.a, c.b, l, x0, y0, w, h]);
+    }
+    // puis on retire la réserve, pavé par pavé, à la finesse où il en est
+    if (RES.length && drawn.length) {
+      g.globalCompositeOperation = 'destination-out';
+      for (const [a, b, l, x0, y0, w, h] of drawn) g.drawImage(RES[l], a * CELL, b * CELL, CELL, CELL, x0, y0, w, h);
+      g.globalCompositeOperation = 'source-over';
     }
   };
   addEventListener('resize', () => { size(); wipe(); });
