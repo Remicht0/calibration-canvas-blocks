@@ -488,11 +488,11 @@ export const FICHES = [
           I('amosia', 'axe-punk.webp', 1600, 1183, 'Piste 3 : punk'),
         ] } },
       { h: 'Trois logos, au propre.',
-        p: 'Une piste, un logo vectorisé, et une planche qui l’explique, le logo d’origine en coin.',
-        b: { t: 'strip', cols: 3, items: [
-          I('amosia', 'analyse-dark-fantasy.webp', 1800, 1274, 'Dark fantasy : un A qui pousse comme une racine'),
-          I('amosia', 'analyse-y2k.webp', 1800, 1274, 'Y2K : un A en orbite'),
-          I('amosia', 'analyse-punk.webp', 1800, 1274, 'Punk : un œil tranché'),
+        p: 'Chaque piste vectorisée, puis expliquée : le tracé, le récit, le public, et ce qu’elle garde du logo d’origine.',
+        b: { t: 'stack', items: [
+          I('amosia', 'analyse-dark-fantasy.webp', 1800, 1273, 'Dark fantasy : un A qui pousse comme une racine'),
+          I('amosia', 'analyse-y2k.webp', 1800, 1273, 'Y2K : un A en orbite'),
+          I('amosia', 'analyse-punk.webp', 1800, 1273, 'Punk : un œil tranché'),
         ] } },
       { h: 'Du crayon au vecteur.',
         p: 'Le A retenu vient d’un croquis de la première piste. Redessiné au propre, il garde ses épines.',

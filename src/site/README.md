@@ -166,7 +166,11 @@ Rémi seulement. Retenus :
   (logos redessinés en aplat, cinq notes numérotées reliées au logo, Inter et
   Geist Mono ; la date du paquet Tropicana corrigée en 2009), et le crayon des
   essais est foncé (courbe sur la luminance, feutres gardés). Les marques des
-  planches sont citées dans les crédits.
+  planches sont citées dans les crédits. Les trois planches des logos
+  (dark fantasy, Y2K, punk) sont refaites de la même famille : une ambiance
+  par piste (os, nuit, blanc), quatre notes tirées des siennes, et une bande
+  d'épreuves (négatif, réduit, logo d'origine et ce que la piste en garde) ;
+  sur la fiche, elles passent en bloc `stack` pour être lisibles.
 
 Écartés : le bus explosif (retiré à la demande de Rémi), le concert (photo et logos de tiers, fautes), l'étude de cas
 Vitra (le travail d'une autre designer), le portrait (le visage d'un
