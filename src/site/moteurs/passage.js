@@ -17,6 +17,16 @@ export const take = (slug) => {
   return o && o.s === slug && Date.now() - o.at < FRESH ? o : null;
 };
 
+// Le retour à l'index : la fiche note le projet qu'elle montre, et la liste de l'accueil, si l'on y arrive
+// par « ← Index » (ou un retour arrière qui recharge la page), se pose sur ce projet plutôt qu'en haut.
+const AT = 'ls-at';
+export const shown = (slug) => { try { sessionStorage.setItem(AT, slug); } catch (e) { /* la liste se posera sur le premier */ } };
+export const lastShown = () => {
+  let s = null;
+  try { s = sessionStorage.getItem(AT); sessionStorage.removeItem(AT); } catch (e) { /* idem */ }
+  return s;
+};
+
 // le titre tel qu'il est à l'écran : ses lignes (pour le fantôme du <head>) et la place de chaque lettre
 export const measureTitle = (el) => {
   const cs = getComputedStyle(el), r = el.getBoundingClientRect(), rg = document.createRange();

@@ -201,6 +201,10 @@ body.locked, body.menu-open { overflow: hidden; }
    La section glisse par-dessus le mur, comme la suivante. Chaque image s'y imprime en pavés.
    —————————————————————————————————————————————————————————————— */
 .ls { position: relative; z-index: 4; background: var(--bg); isolation: isolate; }
+/* Avant que liste.js la construise, la section a déjà sa hauteur (celle de setH, 9 projets) : en arrivant sur #ls,
+   le navigateur ne la voit pas grandir d'un coup sous l'écran et ne saute pas au bout de la liste pour compenser. */
+#ls:empty { height: calc(100vh + 8 * 60vh); }
+@media (max-width: 820px), (max-aspect-ratio: 9/10) { #ls:empty { height: calc(100vh + 8 * 55vh); } }
 .ls button { text-align: left; }
 .ls-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--soft); }
 .ls-n { color: var(--soft); }
