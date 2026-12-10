@@ -84,6 +84,13 @@ Mesurée avec un processeur ralenti quatre fois ; le rendu n'a pas changé.
   de gsap, avant que les styles ne soient réécrits.
 - `hd.js` : la hauteur de la page n'est plus relue à chaque défilement.
 
+### Favicon
+
+Le logo replié en carré, comme au défilement : M I au-dessus de R E, lettres
+de 5 × 5 pixels sur une grille de 16 (marge 2, écart 2), papier #f2f2f0 sur
+encre #121212. Dessiné au pixel pour rester net à 16 px : `favicon.svg`
+(`crispEdges`), `favicon.ico` (16, 32, 48) et les PNG de `public/icons`.
+
 ### Règles
 
 - Les moteurs ne savent pas se démonter : on quitte une page par un vrai
