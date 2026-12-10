@@ -68,6 +68,22 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
   Son texte vient de `PROPOS` (`src/lib/identite.ts`) ; sans phrase, il
   ne s'affiche pas. Ses styles sont dans `css/site.css`.
 
+### Fluidité (décembre 2026)
+
+Mesurée avec un processeur ralenti quatre fois ; le rendu n'a pas changé.
+
+- `hdp.js` : la réserve du titre n'est remesurée que si le titre bouge
+  (son entrée, une police qui arrive), et seuls les pavés qui touchent
+  une lettre sont découpés.
+- `liste.js` : une vidéo qui passe n'est redessinée qu'à chaque nouvelle
+  image de la vidéo (`requestVideoFrameCallback`, sinon à chaque tour,
+  comme avant), directement dans la toile visible. Les pavés du tirage
+  ne se calculent que pendant un tirage.
+- `mur.js` : les images du sol sont décodées à part puis envoyées à la
+  carte graphique avant la chute, et sa boucle passe en tête du tour
+  de gsap, avant que les styles ne soient réécrits.
+- `hd.js` : la hauteur de la page n'est plus relue à chaque défilement.
+
 ### Règles
 
 - Les moteurs ne savent pas se démonter : on quitte une page par un vrai

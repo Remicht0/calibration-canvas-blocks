@@ -79,6 +79,8 @@ if (box && !REDUCED) {
     cv.style.width = `${W}px`; cv.style.height = `${H}px`;
     src.forEach(bake);
     resAt = 0;
+    resKey = '';
+    resDirty = true;
   };
 
   // ——— la réserve : sous les lettres du titre, le papier reste nu, comme sur un écran de sérigraphie ———
@@ -89,14 +91,14 @@ if (box && !REDUCED) {
   const tc = mk(1, 1), tx = tc.getContext('2d', { willReadFrequently: true });
   const MSK = mk(1, 1), mx = MSK.getContext('2d');
   const rg = document.createRange();
-  let resAt = 0, resOn = false;
+  let resAt = 0, resOn = false, resKey = '', resCell = null, resDirty = true;
+  // on ne remesure que si quelque chose a bougé dans le titre (son entrée, une entrée rejouée, une police arrivée) :
+  // titre immobile, aucune mesure, donc aucun recalcul de la page pendant que l'image s'imprime
+  new MutationObserver((recs) => { if (recs.some((r) => !cap.contains(r.target))) resDirty = true; })
+    .observe(box, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { resDirty = true; });
   const reserve = () => {
     const fc = Math.ceil(W / F), fr = Math.ceil(H / F);
-    if (tc.width !== fc || tc.height !== fr) { tc.width = MSK.width = fc; tc.height = MSK.height = fr; }
-    tx.setTransform(1, 0, 0, 1, 0, 0);
-    tx.clearRect(0, 0, fc, fr);
-    tx.setTransform(1 / F, 0, 0, 1 / F, 0, 0);
-    tx.textBaseline = 'alphabetic';
     const r = box.getBoundingClientRect(), clips = new Map();
     // le cache de ligne de SplitText (overflow masqué) : une lettre encore cachée dessous ne compte pas
     const clipOf = (e0, root) => {
@@ -106,21 +108,41 @@ if (box && !REDUCED) {
       }
       return null;
     };
+    // d'abord on relève tout (où est chaque lettre, ce qui la cache) ; si rien n'a bougé depuis la dernière fois, le masque est bon
+    const runs = [];
+    let key = `${fc}x${fr}`;
+    const px = (v) => Math.round(v * 4) / 4;
     box.querySelectorAll('.h-left, .h-right').forEach((el) => {
       const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = tw.nextNode(); n; n = tw.nextNode()) {
         const pe = n.parentElement, cs = getComputedStyle(pe), s = n.textContent, cl = clipOf(pe, el);
-        tx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        if (cl) { tx.save(); tx.beginPath(); tx.rect(cl.left - r.left, cl.top - r.top, cl.width, cl.height); tx.clip(); }
+        const run = { font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, cl, ch: [] };
+        key += `|${run.font}`;
+        if (cl) key += `[${px(cl.left - r.left)},${px(cl.top - r.top)},${px(cl.width)},${px(cl.height)}]`;
         for (let i = 0; i < s.length; i++) {
           if (!s[i].trim()) continue;
           rg.setStart(n, i); rg.setEnd(n, i + 1);
           const q = rg.getBoundingClientRect();
-          if (q.width) tx.fillText(s[i], q.left - r.left, q.top - r.top + tx.measureText(s[i]).fontBoundingBoxAscent);
+          if (!q.width) continue;
+          run.ch.push([s[i], q.left - r.left, q.top - r.top]);
+          key += `${s[i]}${px(q.left - r.left)},${px(q.top - r.top)}`;
         }
-        if (cl) tx.restore();
+        runs.push(run);
       }
     });
+    if (key === resKey) return;
+    resKey = key;
+    if (tc.width !== fc || tc.height !== fr) { tc.width = MSK.width = fc; tc.height = MSK.height = fr; }
+    tx.setTransform(1, 0, 0, 1, 0, 0);
+    tx.clearRect(0, 0, fc, fr);
+    tx.setTransform(1 / F, 0, 0, 1 / F, 0, 0);
+    tx.textBaseline = 'alphabetic';
+    for (const { font, cl, ch } of runs) {
+      tx.font = font;
+      if (cl) { tx.save(); tx.beginPath(); tx.rect(cl.left - r.left, cl.top - r.top, cl.width, cl.height); tx.clip(); }
+      for (const [c, x, y] of ch) tx.fillText(c, x, y + tx.measureText(c).fontBoundingBoxAscent);
+      if (cl) tx.restore();
+    }
     // les carrés qu'une lettre touche, puis un carré de marge tout autour
     const d = tx.getImageData(0, 0, fc, fr).data, hit = new Uint8Array(fc * fr), img = mx.createImageData(fc, fr), o = img.data;
     let any = false;
@@ -134,6 +156,13 @@ if (box && !REDUCED) {
     }
     mx.putImageData(img, 0, 0);
     resOn = any;
+    // les pavés de 24 px que la réserve touche : les autres n'ont pas besoin d'être découpés
+    resCell = new Uint8Array(cols * rows);
+    if (any) for (let v = 0; v < fr; v++) for (let u = 0; u < fc; u++) {
+      if (!o[(u + v * fc) * 4 + 3]) continue;
+      const a = Math.floor(u / K), b = Math.floor(v / K);
+      if (a < cols && b < rows) resCell[a + b * cols] = 1;
+    }
   };
 
   // les pavés vivants : clé = colonne + rangée * cols
@@ -203,7 +232,7 @@ if (box && !REDUCED) {
     if (!vis || !W) return;
     if (!locked() && now - lastMove > 2200 && src[cur].ok) ghost(now, dt);
     if (!live.size) resAt = 0;
-    else if (now >= resAt) { reserve(); resAt = now + 100; }
+    else if (resDirty && now >= resAt) { resDirty = false; reserve(); resAt = now + 100; }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     g.imageSmoothingEnabled = false;
@@ -222,7 +251,7 @@ if (box && !REDUCED) {
       const m = CELL / LV[l], x0 = Math.round(c.a * CELL * DPR), y0 = Math.round(c.b * CELL * DPR);
       const w = Math.round((c.a + 1) * CELL * DPR) - x0, h = Math.round((c.b + 1) * CELL * DPR) - y0;
       g.drawImage(o.lv[l], c.a * m, c.b * m, m, m, x0, y0, w, h);
-      drawn.push([c.a, c.b, x0, y0, w, h]);
+      if (resCell && resCell[c.a + c.b * cols]) drawn.push([c.a, c.b, x0, y0, w, h]);
     }
     // puis on retire la réserve : toujours à 6 px, même sous les gros pavés
     if (resOn && drawn.length) {

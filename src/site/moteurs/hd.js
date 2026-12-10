@@ -75,14 +75,18 @@ import { gsap, SplitText } from './gsap.js';
     if (folds() && (y > 60) !== bloc && !overLogo) fold(y > 60);
   };
   // ——— le compteur de lecture : le compteur du chargement reste, et compte la page lue ———
-  let reader = null;
+  let reader = null, maxY = -1;
+  // la hauteur de la page n'est relevée que quand elle change : lue à chaque défilement, elle forçait le navigateur
+  // à refaire la mise en page au milieu du geste
   const readP = () => {
     if (!reader) return;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    reader.set(max > 0 ? Math.round(Math.min(100, Math.max(0, (100 * scrollY) / max))) : 0);
+    if (maxY < 0) maxY = document.documentElement.scrollHeight - innerHeight;
+    reader.set(maxY > 0 ? Math.round(Math.min(100, Math.max(0, (100 * scrollY) / maxY))) : 0);
   };
+  const remax = () => { maxY = -1; readP(); };
+  if (window.ResizeObserver) new ResizeObserver(remax).observe(document.body);
   addEventListener('scroll', readP, { passive: true });
-  addEventListener('resize', readP);
+  addEventListener('resize', remax);
   // ——— le logo au survol : il prend l'autre forme, et la rend en partant ———
   let overLogo = false;
   brand.addEventListener('mouseenter', () => { if (!S.x.h || matchMedia('(hover: none)').matches) return; overLogo = true; fold(!bloc); });
@@ -199,7 +203,7 @@ import { gsap, SplitText } from './gsap.js';
   window.HD = {
     GL, BL, BLOC, LIGNE, pos,
     // à chaque nouvelle entrée : barre visible, logo en ligne, menu fermé
-    reset: () => { hide(false, true); fold(false, true); if (menuOpen) toggleMenu(false, true); lastY = 0; readP(); },
+    reset: () => { hide(false, true); fold(false, true); if (menuOpen) toggleMenu(false, true); lastY = 0; remax(); },
     mountReader: (C) => {
       reader = C;
       $('.rd').appendChild(C.el);

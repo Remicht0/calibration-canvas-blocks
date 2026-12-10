@@ -153,11 +153,24 @@ void main() {
 // l'ombre sous chaque feuille : un rectangle flou, plus large et plus pâle quand la feuille est loin de la surface
 let shTex, shGeo;
 const TEX = {};
+// chaque image est envoyée à la carte graphique dès qu'elle arrive, quand la page n'a rien d'autre à faire :
+// sinon l'envoi se fait au moment où la feuille apparaît, en pleine chute, et la chute accroche
+const UP = [];
+let upOn = false;
+// (une page jamais tout à fait au repos, pendant l'entrée par exemple, en envoie quand même une à chaque fois)
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 120 }) : (f) => setTimeout(() => { const t0 = performance.now(); f({ timeRemaining: () => 8 - (performance.now() - t0) }); }, 60);
+const upload = (dl) => {
+  let n = 0;
+  while (UP.length && (n === 0 || dl.timeRemaining() > 4)) { const t = UP.shift(); if (renderer) renderer.initTexture(t); n++; }
+  if (UP.length) idle(upload); else upOn = false;
+};
+const queue = (t) => { UP.push(t); if (!upOn) { upOn = true; idle(upload); } };
 const tex = (name) => {
   if (!TEX[name]) {
-    TEX[name] = new THREE.TextureLoader().load(T(name));
-    TEX[name].colorSpace = THREE.NoColorSpace;
-    TEX[name].anisotropy = 8;
+    // l'image est décodée à part (sans bloquer la page), puis envoyée
+    const t = TEX[name] = new THREE.TextureLoader().load(T(name), () => { const im = t.image; (im && im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => queue(t)); });
+    t.colorSpace = THREE.NoColorSpace;
+    t.anisotropy = 8;
   }
   return TEX[name];
 };
@@ -660,13 +673,15 @@ if (!FLAT) {
     renderer.domElement.style.visibility = visible ? '' : 'hidden';
     if (visible) bump(); else if (hovered) setHover(null, 0, 0);
   }).observe(secA);
+  // en tête du tour d'horloge, avant que gsap n'écrive ses styles : la mesure de la section se fait sur une page à jour,
+  // sans forcer le navigateur à recalculer les styles au milieu de l'image
   gsap.ticker.add(() => {
     if (!visible || !sheets.length) return;
     const now = performance.now();
     Pt = progress();
     const moving = Math.abs(Pt - P) > 0.0002 || Math.abs(mx - smx) > 0.002 || Math.abs(my - smy) > 0.002;
     if (moving || now - lastAct < 1400) { frame(now); perf(now); } else { lastF = 0; pfLast = 0; }
-  });
+  }, false, true);
 }
 
 // si l'appareil n'arrive pas à suivre, on baisse un peu la résolution plutôt que de saccader
