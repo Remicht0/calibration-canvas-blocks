@@ -19,7 +19,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const sign = () => (Math.random() < 0.5 ? -1 : 1);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-// ——— les images des neuf projets (js/images.js), avec leur format réel (hauteur / largeur) ———
+// ——— les images des douze projets (js/images.js), avec leur format réel (hauteur / largeur) ———
 const IM = (window.MIRE_IMG || []).map(([id, , proj, r]) => [id, proj, r]);
 // ce que la personne a vu au sol la dernière fois (sur son appareil seulement) : on le montre en dernier recours
 const LAST = (() => { try { return new Set(JSON.parse(localStorage.getItem('mire-sol') || '[]')); } catch (e) { return new Set(); } })();

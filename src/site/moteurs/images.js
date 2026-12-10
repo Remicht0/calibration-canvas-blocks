@@ -1,6 +1,7 @@
 // Porté du labo de la refonte (décembre 2026) : voir src/site/README.md.
-// Les images des neuf projets, pour le sol (mur.js), le header (hdp.js) et la pile du chargement (ld.js).
-// Généré par images_build.py : [id, numéro, projet, hauteur / largeur] ; la miniature est img/s/<id>.webp.
+// Les images des douze projets, pour le sol (mur.js), le header (hdp.js) et la pile du chargement (ld.js).
+// Généré par images_build.py (les projets 10 à 12 ajoutés à la main) : [id, numéro, projet, hauteur / largeur] ;
+// la miniature est img/s/<id>.webp.
 // Des images bien différentes : pas deux images de film presque pareilles, pas de prévisus, pas de logotype « moiré ».
 window.MIRE_IMG = [
   ['moire-dragon-3d', '01', 'Moiré', 1.042],
@@ -98,5 +99,28 @@ window.MIRE_IMG = [
   ['langue-des-oiseaux-ramage-maquettes', '09', 'La langue des oiseaux', 0.707],
   ['langue-des-oiseaux-ramage-recherche-logo', '09', 'La langue des oiseaux', 0.707],
   ['langue-des-oiseaux-ramage', '09', 'La langue des oiseaux', 0.707],
+  ['court-metrage-affiche-2', '10', 'Festival du court métrage', 1.415],
+  ['court-metrage-affiche-3', '10', 'Festival du court métrage', 1.415],
+  ['court-metrage-affiche-4', '10', 'Festival du court métrage', 1.415],
+  ['court-metrage-affiche-5', '10', 'Festival du court métrage', 1.414],
+  ['court-metrage-affiche-6', '10', 'Festival du court métrage', 1.414],
+  ['court-metrage-affiche-7', '10', 'Festival du court métrage', 1.415],
+  ['court-metrage-affiche-8', '10', 'Festival du court métrage', 1.414],
+  ['court-metrage-affiche-9', '10', 'Festival du court métrage', 1.415],
+  ['amosia-oeil', '11', 'Amosia', 0.935],
+  ['amosia-iris', '11', 'Amosia', 1.277],
+  ['amosia-branche', '11', 'Amosia', 0.791],
+  ['amosia-simplification', '11', 'Amosia', 0.832],
+  ['amosia-axe-punk', '11', 'Amosia', 0.739],
+  ['amosia-axe-y2k', '11', 'Amosia', 0.743],
+  ['amosia-axe-dark-fantasy', '11', 'Amosia', 0.744],
+  ['bus-explosif-en-feu', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-pow', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-panneau', '12', 'Bus explosif', 1.333],
+  ['bus-explosif-piece-bus', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-piece-flamme', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-piece-fumee', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-piece-pow', '12', 'Bus explosif', 1.0],
+  ['bus-explosif-piece-tas', '12', 'Bus explosif', 1.0],
 ];
-window.MIRE_FINALS = ['moire-embleme', 'dalton-titre', 'microunivers-3d-lieu-ruine', 'poesie-des-formes-poesie-yeux-poster', 'champitheque-tour-plein', 'gnaf-lettrage', 'carte-postale-planche-tram', 'langue-des-oiseaux-plumes', 'bordeaux-detours-logo', 'langue-des-oiseaux-augure-image-cle', 'gnaf-ts-vache-ml', 'moire-dragon-points'];
+window.MIRE_FINALS = ['moire-embleme', 'dalton-titre', 'microunivers-3d-lieu-ruine', 'poesie-des-formes-poesie-yeux-poster', 'champitheque-tour-plein', 'gnaf-lettrage', 'carte-postale-planche-tram', 'langue-des-oiseaux-plumes', 'bordeaux-detours-logo', 'langue-des-oiseaux-augure-image-cle', 'gnaf-ts-vache-ml', 'moire-dragon-points', 'court-metrage-affiche-7', 'amosia-oeil', 'bus-explosif-en-feu'];

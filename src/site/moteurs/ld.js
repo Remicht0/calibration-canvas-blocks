@@ -12,7 +12,7 @@ import { LABO } from './labo.js';
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const T = (n) => `/img/s/${n}.webp`;
 
-  // ——— tes neuf projets et leurs images (js/images.js) ———
+  // ——— tes douze projets et leurs images (js/images.js) ———
   // Moiré : le vrai logo est le tampon bleu ; les logotypes typographiques n'entrent pas dans la pile
   const PROJ = [];
   (window.MIRE_IMG || []).forEach(([id, , t]) => {
