@@ -78,3 +78,16 @@ export const mailtoHref = `mailto:${STUDIO.email}`;
 
 /** Lien d'appel : le numero sans espaces ni ponctuation, indicatif conserve. */
 export const telHref = `tel:${STUDIO.phone.replace(/[^\d+]/g, "")}`;
+
+/** Le bloc « À propos » de l'accueil, entre l'index et la signature.
+    Seulement des faits donnés par Rémi. Un champ vide ne s'affiche pas ;
+    sans phrase, le bloc entier reste caché. */
+export const PROPOS = {
+  /** Une phrase, 15 mots au plus. */
+  phrase: "",
+  formation: "",
+  cherche: "",
+  outils: "",
+  /** Chemin du PDF dans public/, par exemple "/remi-marty-cv.pdf". */
+  cv: "",
+};

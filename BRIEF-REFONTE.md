@@ -180,6 +180,6 @@ Les phrases des projets (une par projet, champ `d` de `src/site/moteurs/fiches.j
 
 Tranché : le lien « Moiré » de la barre et du pied mène à la boutique (moire.supply, nouvel onglet, flèche ↗) ; la fiche du projet reste dans l'index.
 
-À trancher : garder ou non une page À propos.
+Tranché : pas de page À propos, mais un bloc sur l'accueil, entre l'index et la signature (une phrase, formation, ce que Rémi cherche, outils, CV). Il reste caché tant que ses infos ne sont pas remplies dans `PROPOS` (`src/lib/identite.ts`).
 
 Reste à faire : le « go » pour fusionner dans `main` (mise en ligne).

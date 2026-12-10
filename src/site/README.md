@@ -64,6 +64,9 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 - « Moiré » (barre, menu du téléphone, pied) mène à la boutique,
   moire.supply, dans un nouvel onglet. `hd.js` garde l'`aria-label` posé
   sur le lien au lieu de le remplacer par son texte.
+- Ajout : le bloc « À propos » (`#ap`), entre l'index et la signature.
+  Son texte vient de `PROPOS` (`src/lib/identite.ts`) ; sans phrase, il
+  ne s'affiche pas. Ses styles sont dans `css/site.css`.
 
 ### Règles
 

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 import { LaboAccueil, NavAccueil, Pied } from "@/site/chrome";
 import { FICHES } from "@/site/moteurs/fiches.js";
-import { mailtoHref, siteOrigin, STUDIO, titreAccueil } from "@/lib/site";
+import { mailtoHref, PROPOS, siteOrigin, STUDIO, titreAccueil } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   // origine absolue : la liste des projets en donnees structurees l'exige
@@ -95,6 +95,7 @@ function Accueil() {
         <div className="murb-grid" id="murbGrid" />
       </section>
       <section className="ls" id="ls" aria-label="Index des projets" />
+      <Propos />
       <section className="rv" id="rv" aria-labelledby="rvT">
         <div className="rv-pin">
           <p className="rv-top mono">
@@ -122,5 +123,41 @@ function Accueil() {
       <div className="ld" id="ld" aria-hidden="true" />
       <LaboAccueil />
     </>
+  );
+}
+
+/** Qui est derrière les travaux : une phrase, trois repères, le CV. */
+function Propos() {
+  if (!PROPOS.phrase) return null;
+  const reperes = [
+    ["Formation", PROPOS.formation],
+    ["Cherche", PROPOS.cherche],
+    ["Outils", PROPOS.outils],
+  ].filter(([, v]) => v);
+  return (
+    <section className="ap" id="ap" aria-labelledby="apT">
+      <h2 className="ap-k mono" id="apT">
+        À propos
+      </h2>
+      <p className="ap-p">{PROPOS.phrase}</p>
+      <dl className="ap-dl">
+        {reperes.map(([k, v]) => (
+          <div key={k}>
+            <dt className="mono">{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+        {PROPOS.cv && (
+          <div>
+            <dt className="mono">CV</dt>
+            <dd>
+              <a href={PROPOS.cv} download>
+                {"Télécharger le PDF\u00a0↓"}
+              </a>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
   );
 }

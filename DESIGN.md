@@ -56,7 +56,9 @@ Moiré : le bleu du tampon, `#0011ff`.
 
 1. **Accueil** : chargement en pile (une version courte si on revient le
    même jour) → héros « Rémi Marty / Graphiste à Bordeaux » → sol de
-   feuilles en 3D → index défilant → signature MIRE → RÉMI → pied.
+   feuilles en 3D → index défilant → « À propos » (sur le noir de la
+   signature : une phrase, trois repères, le CV) → signature MIRE → RÉMI
+   → pied. « Moiré » dans la barre ouvre la boutique (moire.supply).
 2. **Fiche** (`/projet/<slug>`, neuf fiches) : tête en teinte pleine, le
    fil rouge en trois temps (le sujet, l'idée, la fabrication), puis les
    chapitres **en alterné** (un sur deux en miroir), puis le projet suivant.

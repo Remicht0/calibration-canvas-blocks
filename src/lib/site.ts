@@ -27,6 +27,7 @@ export {
   mailtoHref,
   metier,
   presentation,
+  PROPOS,
   signature,
   STUDIO,
   titreAccueil,
