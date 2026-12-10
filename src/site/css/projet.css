@@ -266,6 +266,11 @@
 
 /* d'une fiche à l'autre : la teinte suivante monte et couvre la page */
 .pj-wipe { position: fixed; inset: 0; z-index: 45; pointer-events: none; clip-path: inset(100% 0 0 0); }
+/* venue de la vue agrandie de l’accueil (passage.js) : la barre et le repère arrivent après le titre */
+html.pj-arr .nav, html.pj-arr .pj-n, html.pj-arr .pj-meta dt { animation: pj-arr .6s .55s both; }
+@keyframes pj-arr { from { opacity: 0; } }
+html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1) both; }
+@keyframes pj-arr-cv { from { clip-path: inset(100% 0 0 0); } }
 
 /* ——— mobile ——— */
 @media (max-width: 820px) {

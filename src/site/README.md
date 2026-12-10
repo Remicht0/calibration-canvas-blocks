@@ -84,6 +84,24 @@ Mesurée avec un processeur ralenti quatre fois ; le rendu n'a pas changé.
   de gsap, avant que les styles ne soient réécrits.
 - `hd.js` : la hauteur de la page n'est plus relue à chaque défilement.
 
+### Le passage de la vue agrandie à la fiche (décembre 2026)
+
+« Voir la fiche », dans la vue agrandie d'un projet (`liste.js`), ne coupe plus :
+la vue part, puis la fiche reprend là où elle s'est arrêtée. Entre les deux
+pages, un vrai chargement ; `moteurs/passage.js` laisse dans `sessionStorage`
+la teinte du projet et la place de chaque lettre du titre, et le script du
+`<head>` de la fiche (`PJ_PRE`, `__root.tsx`) peint la teinte, et le titre, dès
+la première image. `projet.js` les retire en posant la vraie fiche.
+
+La feuille de la vue agrandie monte et couvre l'image ; seul le titre reste.
+Sur la fiche, chaque lettre part de cette place et rejoint le grand titre
+(en vague, sur une ou deux lignes) ; la barre, le repère, les infos et la
+couverture arrivent après. Écartées : la teinte qui monte (comme d'une fiche
+à l'autre) et l'image qui se défait en pavés.
+
+Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
+ordinaire, sans passage.
+
 ### Favicon
 
 Le logo replié en carré, comme au défilement : M I au-dessus de R E, lettres

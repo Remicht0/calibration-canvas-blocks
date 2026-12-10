@@ -9,6 +9,7 @@ import { LABO } from './labo.js';
 // la chute et la photocopie (#pas=3, #pas=4), le papier du rail (#pa=1/2).
 // Le son (coupé par défaut) et la vibration au doigt sont dans liste-fx.js.
 import { cursor } from './tag.js';
+import { leave, measureTitle, prefetch } from './passage.js';
 import { clamp, DPR, mk, ease, sound, sfx, haptic, printText, words, Paper } from './liste-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -603,6 +604,48 @@ const openFiche = (i, fr) => {
   $('.lo-x', el).addEventListener('click', close);
   cv.addEventListener('click', close);
   $('.lo-x', el).focus({ preventScroll: true });
+  // « Voir la fiche » : la vue agrandie part, la fiche la reprend (passage.js)
+  prefetch(FICHE(i));
+  $('.lo-go', el).addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    if (st.done) return;
+    st.done = true;
+    clearTimeout(st.tm);
+    removeEventListener('keydown', key);
+    depart(i, el, cv, big, bg, fg, fr);
+  });
+};
+
+// ——————————————————————————————————————————————————————————————
+// LE DÉPART vers la fiche : la feuille monte et couvre l'image, le titre reste à sa place ;
+// la fiche le reprend là (passage.js) et en recompose le grand titre, lettre à lettre
+// ——————————————————————————————————————————————————————————————
+const EZ = 'cubic-bezier(.7,0,.2,1)';
+const depart = (i, el, cv, big, bg, fg, fr) => {
+  const href = FICHE(i), sheet = $('.lo-sheet', el), t = $('.lo-t', el);
+  const out = (n) => n && n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' });
+  // sous la feuille, de sa couleur : elle semble grandir vers le haut
+  const cover = document.createElement('div');
+  cover.className = 'lo-cover';
+  el.insertBefore(cover, sheet);
+  const top = sheet.getBoundingClientRect().top;
+  cover.animate([{ clipPath: `inset(${top}px 0 0 0)` }, { clipPath: 'inset(0 0 0 0)' }], { duration: 680, easing: EZ, fill: 'forwards' });
+  cv.animate([{ transform: 'none' }, { transform: 'translateY(-9%)' }], { duration: 680, easing: EZ, fill: 'forwards' });
+  ['.lo-d', '.lo-m', '.lo-go', '.lo-x'].forEach((q) => out($(q, el)));
+  setTimeout(() => {
+    leave({ s: SLUG[i], bg, fg, g: measureTitle(t) });
+    // au retour arrière (page gardée en mémoire), on retrouve l'index, la vue fermée
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      big.destroy();
+      el.remove();
+      document.documentElement.classList.remove('ls-lock');
+      FI = null;
+      fr.play();
+    }, { once: true });
+    location.href = href;
+  }, 700);
 };
 
 // ——————————————————————————————————————————————————————————————

@@ -26,6 +26,11 @@ import geistMonoUrl from "@/site/fonts/geist-mono.woff2?url";
    Filet de securite : sans script au bout de 8 s, la page se montre. */
 const LD_PRE = `(function(){var d=document.documentElement;if(/^#(murA|ls|rv|ft)$/.test(location.hash))return;d.classList.add('ld-pre');setTimeout(function(){d.classList.remove('ld-pre')},8000)})();`;
 
+/* Fiche venue de la vue agrandie de l'accueil (moteurs/passage.js) : des la premiere
+   peinture, la teinte du projet, et son titre a la place exacte ou l'accueil l'a laisse ;
+   projet.js les retire en posant la vraie fiche. Filet de securite : 6 s. */
+const PJ_PRE = String.raw`(function(){try{var m=location.pathname.match(/^\/projet\/([^\/?#]+)/);if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var o=JSON.parse(sessionStorage.getItem('pj-passage')||'null'),h=/^#[0-9a-f]{3,8}$/i;if(!o||o.s!==decodeURIComponent(m[1])||Date.now()-o.at>6000||!h.test(o.bg)||!h.test(o.fg))return;var d=document.documentElement,g=o.g,c='html.pj-pre{background:'+o.bg+'}html.pj-pre body{visibility:hidden}';if(g)c+='html.pj-pre::after{content:"'+g.lines.map(function(l){return String(l).replace(/["\\]/g,'')}).join('\\A ')+'";position:fixed;z-index:9;left:'+(+g.x)+'px;top:'+(+g.y)+'px;white-space:pre;font:'+(+g.fw)+' '+(+g.fs)+'px/'+(+g.lh)+'px Geist,system-ui,sans-serif;letter-spacing:'+(+g.ls)+'px;color:'+o.fg+';-webkit-font-smoothing:antialiased}';var s=document.createElement('style');s.id='pj-pre';s.textContent=c;document.head.appendChild(s);d.classList.add('pj-pre');setTimeout(function(){d.classList.remove('pj-pre')},6000)}catch(e){}})();`;
+
 function SimplePage({ titre, texte, lien }: { titre: ReactNode; texte: string; lien: ReactNode }) {
   useEffect(() => {
     // les moteurs ne tournent que dans le navigateur : le rendu serveur ne les embarque pas
@@ -178,6 +183,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         {accueil && <script dangerouslySetInnerHTML={{ __html: LD_PRE }} />}
+        {!accueil && <script dangerouslySetInnerHTML={{ __html: PJ_PRE }} />}
       </head>
       <body className={accueil ? undefined : "pj-page"}>
         {children}

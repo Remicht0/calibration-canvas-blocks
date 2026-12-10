@@ -9,6 +9,7 @@ import { gsap, SplitText } from './gsap.js';
 import { FICHES } from './fiches.js';
 import { EMBLEME } from './embleme.js';
 import { DPR, mk, clamp, printText } from './liste-fx.js';
+import { take } from './passage.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -339,10 +340,39 @@ function wireFigures(root) {
 // ——————————————————————————————————————————————————————————————
 // LA TÊTE : le titre monte lettre à lettre, les infos s'impriment, la couverture s'ouvre
 // ——————————————————————————————————————————————————————————————
-function head(f) {
-  const t = $('.pj-t', main), cv = $('.pj-head .pj-cv .fr', main);
-  if (REDUCED || !window.gsap) return;
-  if (window.SplitText) {
+// arr : ce que la vue agrandie de l'accueil a laissé (passage.js) ; la fiche reprend là où elle s'est arrêtée
+function head(f, arr) {
+  const t = $('.pj-t', main), cv = $('.pj-head .pj-cv .fr', main), root = document.documentElement;
+  // le fond et le titre peints par le <head> (PJ_PRE) s'effacent quand la vraie fiche est posée
+  const unveil = () => { root.classList.remove('pj-pre'); const s = document.getElementById('pj-pre'); if (s) s.remove(); };
+  if (REDUCED || !window.gsap) return unveil();
+  let wait = 0, flown = false;
+  // venue de la vue agrandie : chaque lettre part de sa place là-bas et rejoint le grand titre
+  if (arr && arr.g && window.SplitText) {
+    const sp = new SplitText(t, { type: 'chars', charsClass: 'ch' }), ch = sp.chars.filter((c) => c.textContent.trim());
+    if (ch.length === arr.g.c.length) {
+      // les lettres partent d'en dessous de la tête : elle ne les coupe pas pendant le trajet
+      const hd = $('.pj-head', main);
+      hd.style.overflow = 'visible';
+      hd.style.zIndex = '2';
+      setTimeout(() => { hd.style.overflow = ''; hd.style.zIndex = ''; }, 1800);
+      const rg = document.createRange();
+      ch.forEach((c, k) => {
+        rg.selectNodeContents(c);
+        const n = rg.getBoundingClientRect(), b = c.getBoundingClientRect(), o = arr.g.c[k];
+        gsap.set(c, { transformOrigin: `${n.left - b.left}px ${n.top - b.top}px`, x: o[0] - n.left, y: o[1] - n.top, scale: o[3] / n.height });
+      });
+      gsap.to(ch, { x: 0, y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut', stagger: 0.01, delay: 0.08 });
+      later(() => sp.revert());
+      // la barre, le repère et la couverture arrivent après le titre (projet.css, html.pj-arr)
+      root.classList.add('pj-arr');
+      setTimeout(() => root.classList.remove('pj-arr'), 2600);
+      flown = true;
+      wait = 620;
+    } else sp.revert();
+  }
+  // sinon le titre monte lettre à lettre
+  if (!flown && window.SplitText) {
     const sp = new SplitText(t, { type: 'lines,chars', linesClass: 'lm', charsClass: 'ch' });
     gsap.from(sp.chars, { yPercent: 112, rotation: 14, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.018, delay: 0.05 });
     later(() => sp.revert());
@@ -352,11 +382,12 @@ function head(f) {
   document.fonts.ready.then(() => prs.forEach((el, k) => setTimeout(() => {
     el.style.visibility = '';
     printText(el, f.tint[1], 0.4);
-  }, 260 + k * 70)));
+  }, 260 + wait + k * 70)));
   if (cv) {
-    gsap.fromTo(cv, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut', delay: 0.12 });
-    gsap.fromTo(cv.firstElementChild, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'expo.out', delay: 0.12 });
+    gsap.fromTo(cv, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut', delay: 0.12 + wait / 1000 });
+    gsap.fromTo(cv.firstElementChild, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'expo.out', delay: 0.12 + wait / 1000 });
   }
+  unveil();
 }
 
 // la couverture pleine : elle part des marges et finit bord à bord
@@ -857,14 +888,14 @@ const wipe = document.createElement('div');
 wipe.className = 'pj-wipe';
 document.body.appendChild(wipe);
 
-function mount(f) {
+function mount(f, arr = null) {
   cleanups.forEach((fn) => fn());
   cleanups = []; ticks = [];
   render(f);
   scrollTo(0, 0);
   labSet(f);
   wireFigures(main);
-  head(f);
+  head(f, arr);
   fullCover();
   fold(f);
   $$('[data-b]', main).forEach((el) => { const b = B[+el.dataset.b], w = BLOCK[b.t].wire; if (w) w(el, b); });
@@ -875,7 +906,9 @@ let busy = false;
 const go = () => {
   const f = ficheOf();
   if (main.dataset.slug === f.slug) return;
-  if (REDUCED || !main.dataset.slug || busy) return mount(f);
+  // la première fiche de la visite : venue de la vue agrandie de l'accueil ?
+  if (!main.dataset.slug) return mount(f, take(f.slug));
+  if (REDUCED || busy) return mount(f);
   busy = true;
   wipe.style.background = f.tint[0];
   wipe.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 440, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => {
