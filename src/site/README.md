@@ -172,7 +172,8 @@ Rémi seulement. Retenus :
   planches sont citées dans les crédits. Les trois planches des logos
   (dark fantasy, Y2K, punk) sont refaites chacune dans l'esthétique de sa
   piste, toutes sur fond blanc et sans police manuscrite : un grimoire (A
-  blanc net dans une ogive noire, Cormorant, repères rouges), un bureau Aqua de
+  blanc net dans une ogive noire, Cormorant, cachet de cire rendu en relief :
+  bourrelet, A en relief, reflets), un bureau Aqua de
   l'an 2000 (A en chrome liquide rendu par gonflement du tracé, même rayon de
   tube partout, fenêtres, icônes), un fanzine photocopié (titre en Anton
   tranché en deux, notes tapées en Courier, cercles au feutre rouge).
