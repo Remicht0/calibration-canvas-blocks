@@ -107,6 +107,21 @@ que l'accueil précharge déjà ; noms hachés, gardés un an, la fiche les trou
 dans le cache. Mesuré avec 60 ms de latence : la fiche se pose à ~100 ms au
 lieu de ~225 ms. Rien n'est pris en mode « économie de données ».
 
+### Le retour à l'index (décembre 2026)
+
+« ← Index », sur une fiche, ramène à la liste sur ce projet, pas en haut. La
+fiche note le projet qu'elle montre (`shown`, `passage.js`) ; en arrivant sur
+`/#ls`, la liste s'y pose dès sa construction (`lastShown`, `liste.js`), puis
+`ld.js` lui rend la main une fois les polices chargées (`LS.land`). « Voir la
+fiche » met aussi l'adresse de l'accueil sur `#ls` : un retour arrière qui
+recharge la page revient de même sur le projet.
+
+Ce qui faisait arriver sur « La langue des oiseaux » : la section, vide puis
+construite d'un coup, poussait le navigateur au bout de la liste (il garde à
+l'écran ce qui suit). `#ls:empty` a désormais sa hauteur dans `ld.css`. Et
+l'arrivée dans la section se calait sur le premier ou le dernier projet : elle
+laisse maintenant en place une page déjà posée sur un projet.
+
 Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
 ordinaire, sans passage.
 

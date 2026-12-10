@@ -9,7 +9,7 @@ import { gsap, SplitText } from './gsap.js';
 import { FICHES } from './fiches.js';
 import { EMBLEME } from './embleme.js';
 import { DPR, mk, clamp, printText } from './liste-fx.js';
-import { take } from './passage.js';
+import { shown, take } from './passage.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -893,6 +893,7 @@ function mount(f, arr = null) {
   cleanups = []; ticks = [];
   render(f);
   scrollTo(0, 0);
+  shown(f.slug);
   labSet(f);
   wireFigures(main);
   head(f, arr);

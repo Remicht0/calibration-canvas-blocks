@@ -203,7 +203,8 @@ import { gsap, SplitText } from './gsap.js';
   window.HD = {
     GL, BL, BLOC, LIGNE, pos,
     // à chaque nouvelle entrée : barre visible, logo en ligne, menu fermé
-    reset: () => { hide(false, true); fold(false, true); if (menuOpen) toggleMenu(false, true); lastY = 0; remax(); },
+    // lastY : là où la page est posée (en haut après l'entrée, sur le projet en arrivant par « ← Index »)
+    reset: () => { hide(false, true); fold(false, true); if (menuOpen) toggleMenu(false, true); lastY = Math.max(0, scrollY); remax(); },
     mountReader: (C) => {
       reader = C;
       $('.rd').appendChild(C.el);

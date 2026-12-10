@@ -407,7 +407,8 @@ import { LABO } from './labo.js';
     document.body.classList.remove('locked');
     HD.reset();
     store.set('mire-jour', today());
-    requestAnimationFrame(() => ARRIVE.scrollIntoView());
+    // la liste se pose elle-même (sur le projet qu'on vient de voir) ; les autres sections, par l'ancre
+    requestAnimationFrame(() => { if (!(ARRIVE.id === 'ls' && window.LS && window.LS.land())) ARRIVE.scrollIntoView(); });
   };
   ld.innerHTML = ARRIVE ? '' : '<div class="ld-bg"></div>';
   document.documentElement.classList.remove('ld-pre');

@@ -9,7 +9,7 @@ import { LABO } from './labo.js';
 // la chute et la photocopie (#pas=3, #pas=4), le papier du rail (#pa=1/2).
 // Le son (coupé par défaut) et la vibration au doigt sont dans liste-fx.js.
 import { cursor } from './tag.js';
-import { leave, measureTitle, prefetch } from './passage.js';
+import { lastShown, leave, measureTitle, prefetch } from './passage.js';
 import { clamp, DPR, mk, ease, sound, sfx, haptic, printText, words, Paper } from './liste-fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -607,7 +607,10 @@ const openFiche = (i, fr) => {
   // « Voir la fiche » : la vue agrandie part, la fiche la reprend (passage.js)
   prefetch(FICHE(i));
   $('.lo-go', el).addEventListener('click', (e) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // le retour arrière ramène à la liste, et si la page se recharge, sur ce projet (comme « ← Index »)
+    if (!LABO && location.hash !== '#ls') history.replaceState(history.state, '', '#ls');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     e.preventDefault();
     if (st.done) return;
     st.done = true;
@@ -735,7 +738,8 @@ function stepper(root, sig, anchors) {
     const inn = engaged();
     if (inn && !wasIn && !tw && !touching) {
       const a = anchors(), y = scrollY, k = y - a[0] < a[a.length - 1] - y ? 0 : a.length - 1;
-      if (Math.abs(a[k] - y) > 4) { used = true; last = performance.now(); go(k); }
+      // déjà posé sur un projet (« ← Index » depuis sa fiche, retour arrière) : on y reste
+      if (!a.some((v) => Math.abs(v - y) <= 4)) { used = true; last = performance.now(); go(k); }
     }
     wasIn = inn;
   }, { passive: true, signal: sig });
@@ -835,9 +839,20 @@ function build1(root, sig, keep) {
   document.fonts.ready.then(() => { fit(); moveAr(); onScroll(); });
   fit();
   media(P[0].m[0]);
-  setAct(0);
+  // l'arrivée sur #ls (« ← Index » depuis une fiche) : on se pose tout de suite sur le projet qu'on vient
+  // de voir (sinon le premier), avant que la liste ne s'affiche sur un autre
+  const at = !LABO && location.hash === '#ls' ? Math.max(0, SLUG.indexOf(lastShown())) : -1;
+  if (at >= 0) scrollTo({ top: anchors()[at], behavior: 'instant' });
+  setAct(Math.max(0, at));
   onScroll();
   return {
+    // ld.js nous rend la main une fois la page posée (polices chargées) : on se recale sur ce projet,
+    // et la liste relit sa position (rien ne garantit qu'un événement « scroll » suive)
+    land() {
+      scrollTo({ top: anchors()[Math.max(0, at)], behavior: 'instant' });
+      onScroll();
+      return true;
+    },
     // le labo montre tout de suite le réglage choisi
     demo(k) {
       const i = Math.max(0, act);
@@ -1155,4 +1170,4 @@ setCap();
 build();
 labCtx();
 writeHash();
-window.LS = { P, O, media, Frame, rebuild: build, sound: setSnd };
+window.LS = { P, O, media, Frame, rebuild: build, sound: setSnd, land: () => !!(API && API.land && API.land()) };
