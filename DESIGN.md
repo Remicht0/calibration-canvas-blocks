@@ -51,7 +51,8 @@ Moiré : le bleu du tampon, `#0011ff`.
   la signature s'affiche retournée, rien ne peint sous la souris.
 - Le header imprime les travaux sous la souris **autour** du titre, jamais
   dessous : le papier reste en réserve sous les lettres (comme un écran de
-  sérigraphie), le titre reste noir sur clair quelle que soit l'image.
+  sérigraphie), avec un liseré de 6 px. La réserve suit les lettres, même
+  pendant l'entrée : le titre reste noir sur clair quelle que soit l'image.
 - Son coupé par défaut (le bouton en haut à droite l'allume) ; vibration
   au doigt sur l'index.
 

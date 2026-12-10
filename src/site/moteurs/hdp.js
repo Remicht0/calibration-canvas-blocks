@@ -78,49 +78,62 @@ if (box && !REDUCED) {
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = `${W}px`; cv.style.height = `${H}px`;
     src.forEach(bake);
-    resN = 0; resAt = 0;
+    resAt = 0;
   };
 
   // ——— la réserve : sous les lettres du titre, le papier reste nu, comme sur un écran de sérigraphie ———
-  // Une toile par finesse : un carré est retiré s'il touche une lettre (6 px de marge autour).
-  // L'image s'imprime autour du titre, jamais dessous : il reste noir sur le papier, quelle que soit l'image.
-  let RES = [], resN = 0, resAt = 0;
+  // Le titre est redessiné en tout petit (un point = un carré de 6 px), élargi d'un carré : l'image
+  // s'imprime autour des lettres, jamais dessous, avec un fin liseré de papier, quelle que soit sa finesse.
+  // La mesure suit les lettres (entrée, entrée rejouée, redimensionnement) : refaite tant que l'image s'imprime.
+  const F = LV[LV.length - 1], K = CELL / F;
+  const tc = mk(1, 1), tx = tc.getContext('2d', { willReadFrequently: true });
+  const MSK = mk(1, 1), mx = MSK.getContext('2d');
+  const rg = document.createRange();
+  let resAt = 0, resOn = false;
   const reserve = () => {
-    RES = [];
-    if (!W || !H) return;
-    const r = box.getBoundingClientRect(), t = mk(W, H), x = t.getContext('2d'), rg = document.createRange();
-    x.textBaseline = 'alphabetic';
+    const fc = Math.ceil(W / F), fr = Math.ceil(H / F);
+    if (tc.width !== fc || tc.height !== fr) { tc.width = MSK.width = fc; tc.height = MSK.height = fr; }
+    tx.setTransform(1, 0, 0, 1, 0, 0);
+    tx.clearRect(0, 0, fc, fr);
+    tx.setTransform(1 / F, 0, 0, 1 / F, 0, 0);
+    tx.textBaseline = 'alphabetic';
+    const r = box.getBoundingClientRect(), clips = new Map();
+    // le cache de ligne de SplitText (overflow masqué) : une lettre encore cachée dessous ne compte pas
+    const clipOf = (e0, root) => {
+      for (let e = e0; e && e !== root; e = e.parentElement) {
+        if (!clips.has(e)) clips.set(e, getComputedStyle(e).overflow !== 'visible' ? e.getBoundingClientRect() : null);
+        if (clips.get(e)) return clips.get(e);
+      }
+      return null;
+    };
     box.querySelectorAll('.h-left, .h-right').forEach((el) => {
       const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-        const cs = getComputedStyle(n.parentElement), s = n.textContent;
-        x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const pe = n.parentElement, cs = getComputedStyle(pe), s = n.textContent, cl = clipOf(pe, el);
+        tx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        if (cl) { tx.save(); tx.beginPath(); tx.rect(cl.left - r.left, cl.top - r.top, cl.width, cl.height); tx.clip(); }
         for (let i = 0; i < s.length; i++) {
           if (!s[i].trim()) continue;
           rg.setStart(n, i); rg.setEnd(n, i + 1);
           const q = rg.getBoundingClientRect();
-          if (q.width) x.fillText(s[i], q.left - r.left, q.top - r.top + x.measureText(s[i]).fontBoundingBoxAscent);
+          if (q.width) tx.fillText(s[i], q.left - r.left, q.top - r.top + tx.measureText(s[i]).fontBoundingBoxAscent);
         }
+        if (cl) tx.restore();
       }
     });
-    // les carrés de 6 px qu'une lettre touche, puis un carré de marge tout autour
-    const F = LV[LV.length - 1], fc = Math.ceil(W / F), fr = Math.ceil(H / F);
-    const d = x.getImageData(0, 0, W, H).data, hit = new Uint8Array(fc * fr), on = new Uint8Array(fc * fr);
-    for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) if (d[(yy * W + xx) * 4 + 3] > 40) hit[((xx / F) | 0) + ((yy / F) | 0) * fc] = 1;
-    for (let v = 0; v < fr; v++) for (let u = 0; u < fc; u++) {
+    // les carrés qu'une lettre touche, puis un carré de marge tout autour
+    const d = tx.getImageData(0, 0, fc, fr).data, hit = new Uint8Array(fc * fr), img = mx.createImageData(fc, fr), o = img.data;
+    let any = false;
+    for (let k = 0; k < fc * fr; k++) if (d[k * 4 + 3] > 24) { hit[k] = 1; any = true; }
+    if (any) for (let v = 0; v < fr; v++) for (let u = 0; u < fc; u++) {
       if (!hit[u + v * fc]) continue;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = u + i, b = v + j; if (a >= 0 && b >= 0 && a < fc && b < fr) on[a + b * fc] = 1; }
-    }
-    // chaque finesse retire ses propres carrés : en gros pavés, la réserve est en gros pavés
-    RES = LV.map((p) => {
-      const c = mk(W, H), y = c.getContext('2d'), k = p / F;
-      for (let b = 0; b < Math.ceil(H / p); b++) for (let a = 0; a < Math.ceil(W / p); a++) {
-        let in_ = false;
-        for (let j = 0; j < k && !in_; j++) for (let i = 0; i < k && !in_; i++) { const u = a * k + i, v = b * k + j; if (u < fc && v < fr && on[u + v * fc]) in_ = true; }
-        if (in_) y.fillRect(a * p, b * p, p, p);
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const a = u + i, b = v + j;
+        if (a >= 0 && b >= 0 && a < fc && b < fr) o[(a + b * fc) * 4 + 3] = 255;
       }
-      return c;
-    });
+    }
+    mx.putImageData(img, 0, 0);
+    resOn = any;
   };
 
   // les pavés vivants : clé = colonne + rangée * cols
@@ -188,9 +201,9 @@ if (box && !REDUCED) {
     const dt = Math.min(64, now - prev);
     prev = now;
     if (!vis || !W) return;
-    // la réserve se mesure une fois l'entrée finie, puis une seconde fois quand le titre s'est posé
-    if (!locked() && resN < 2 && now >= resAt) { reserve(); resN++; resAt = now + 1500; }
     if (!locked() && now - lastMove > 2200 && src[cur].ok) ghost(now, dt);
+    if (!live.size) resAt = 0;
+    else if (now >= resAt) { reserve(); resAt = now + 100; }
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     g.imageSmoothingEnabled = false;
@@ -209,12 +222,12 @@ if (box && !REDUCED) {
       const m = CELL / LV[l], x0 = Math.round(c.a * CELL * DPR), y0 = Math.round(c.b * CELL * DPR);
       const w = Math.round((c.a + 1) * CELL * DPR) - x0, h = Math.round((c.b + 1) * CELL * DPR) - y0;
       g.drawImage(o.lv[l], c.a * m, c.b * m, m, m, x0, y0, w, h);
-      drawn.push([c.a, c.b, l, x0, y0, w, h]);
+      drawn.push([c.a, c.b, x0, y0, w, h]);
     }
-    // puis on retire la réserve, pavé par pavé, à la finesse où il en est
-    if (RES.length && drawn.length) {
+    // puis on retire la réserve : toujours à 6 px, même sous les gros pavés
+    if (resOn && drawn.length) {
       g.globalCompositeOperation = 'destination-out';
-      for (const [a, b, l, x0, y0, w, h] of drawn) g.drawImage(RES[l], a * CELL, b * CELL, CELL, CELL, x0, y0, w, h);
+      for (const [a, b, x0, y0, w, h] of drawn) g.drawImage(MSK, a * K, b * K, K, K, x0, y0, w, h);
       g.globalCompositeOperation = 'source-over';
     }
   };
