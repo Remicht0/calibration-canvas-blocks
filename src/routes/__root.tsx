@@ -158,7 +158,7 @@ export const Route = createRootRoute({
         },
         { rel: "canonical", href: `${origin}${path}` },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
+        { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
         { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
         { rel: "manifest", href: "/manifest.webmanifest" },
       ],
