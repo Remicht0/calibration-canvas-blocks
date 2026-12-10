@@ -147,17 +147,27 @@ Rémi seulement. Retenus :
 
 - `court-metrage` (10) : l'affiche animée d'un festival du court métrage,
   huit affiches (l'affiche 1 dépasse les 10 Mo du connecteur et manque),
-  l'animation jouée au défilement (`scrub.mp4`, toutes images clés) et deux
-  storyboards ; la couverture est la planche des huit affiches.
-- `amosia` (11) : la recherche de logotype (trois pistes, la simplification,
-  l'œil qui se fissure, détouré de la planche) et l'échauffement sur quatre
-  marques existantes, marqué comme tel dans les crédits.
+  la grille de l'affiche animée retracée point par point (`grille.svg`, tracé
+  refait d'après l'image, dit dans la légende), l'animation jouée au défilement
+  (`scrub.mp4`, toutes images clés) et deux storyboards ; la couverture est la
+  planche des huit affiches.
+- `amosia` (11) : la refonte du logo d'une marque qui existe (exercice
+  d'école, sans commande). Le fil : l'analyse du logo d'origine (l'œil flou,
+  qui n'est pas de Rémi), les planches thématique, tendances et concurrence
+  (bloc `travel`, qui prend maintenant `unit`, `vh` et le format des images),
+  la simplification, les trois pistes au crayon, les trois logos vectorisés
+  avec leurs planches, le croquis du A puis son fichier (volet `ba`), la
+  construction du A tirée de son fichier .ai (`a.svg` : 614 points d'ancrage ;
+  `a-zoom.webp`, le gros plan avec les poignées, dessiné d'après les mêmes
+  courbes), l'animation en blanc sur noir (`scrub.mp4`, toutes images clés, et
+  `boucle.mp4` pour la couverture et l'index), les mock-ups, puis
+  l'échauffement sur quatre marques (l'analyse, puis la version redessinée).
+  Les marques des planches sont citées dans les crédits.
 
 Écartés : le bus explosif (retiré à la demande de Rémi), le concert (photo et logos de tiers, fautes), l'étude de cas
 Vitra (le travail d'une autre designer), le portrait (le visage d'un
-camarade), la Champithèque (déjà en ligne) et les planches de tendance
-d'Amosia (images d'autres marques). Les fichiers d'un autre compte rangés
-dans ces dossiers ne sont pas repris. Les vignettes des projets 10 et 11
+camarade) et la Champithèque (déjà en ligne). Une partie des fichiers
+d'Amosia vient d'un autre compte de Rémi : reprise à sa demande. Les vignettes des projets 10 et 11
 sont ajoutées à la main à `images.js` (560 px, webp q80).
 
 ### Favicon

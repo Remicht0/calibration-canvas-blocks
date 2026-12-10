@@ -152,9 +152,9 @@ const BLOCK = {
     wire: plume,
   },
   travel: {
-    html: (b, i) => `<div class="travel" data-b="${i}"><div class="travel-pin">
+    html: (b, i) => `<div class="travel" data-b="${i}"${b.vh ? ` style="--h:${b.vh}vh"` : ''}><div class="travel-pin">
       <div class="travel-tr">${b.items.map((f) => fig({ src: f, w: b.w, h: b.h, cap: '' })).join('')}</div>
-      <div class="travel-ui mono"><span>Plan <b class="tv-n">01</b> / ${pad2(b.items.length)}</span><span class="travel-bar"><i></i></span><span>${esc(b.cap || '')}</span></div>
+      <div class="travel-ui mono"><span>${esc(b.unit || 'Plan')} <b class="tv-n">01</b> / ${pad2(b.items.length)}</span><span class="travel-bar"><i></i></span><span>${esc(b.cap || '')}</span></div>
     </div></div>`,
     wire: (el) => travel(el),
   },

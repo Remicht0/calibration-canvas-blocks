@@ -46,7 +46,7 @@ function Accueil() {
     if (!import.meta.env.SSR) void import("@/site/accueil.js");
   }, []);
 
-  const phrase = "Neuf projets en identité, édition, image animée, sérigraphie et appli.";
+  const phrase = "Onze projets en identité, édition, image animée, sérigraphie et appli.";
   return (
     <>
       <NavAccueil />

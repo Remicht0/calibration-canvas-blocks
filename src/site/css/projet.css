@@ -247,10 +247,10 @@
 .cy-n { float: right; margin-left: 1em; font-variant-numeric: tabular-nums; }
 
 /* le travelling (Microunivers) */
-.travel { position: relative; height: 420vh; }
+.travel { position: relative; height: var(--h, 420vh); }
 .travel-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
 .travel-tr { display: flex; gap: 6px; will-change: transform; padding-left: var(--pad); }
-.travel-tr .fg { flex: none; height: 62vh; aspect-ratio: 16 / 9; }
+.travel-tr .fg { flex: none; height: 62vh; aspect-ratio: var(--r, 16 / 9); }
 .travel-tr .fg .fr { height: 100%; }
 .travel-ui { display: flex; justify-content: space-between; padding: 14px var(--pad) 0; color: var(--sf2); }
 .travel-bar { flex: 1; max-width: 240px; height: 2px; background: color-mix(in srgb, var(--fg2) 18%, transparent); margin: auto 0; position: relative; }

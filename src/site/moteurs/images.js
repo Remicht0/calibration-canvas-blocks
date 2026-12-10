@@ -107,12 +107,15 @@ window.MIRE_IMG = [
   ['court-metrage-affiche-7', '10', 'Festival du court métrage', 1.415],
   ['court-metrage-affiche-8', '10', 'Festival du court métrage', 1.414],
   ['court-metrage-affiche-9', '10', 'Festival du court métrage', 1.415],
-  ['amosia-oeil', '11', 'Amosia', 0.935],
-  ['amosia-iris', '11', 'Amosia', 1.277],
-  ['amosia-branche', '11', 'Amosia', 0.791],
+  ['amosia-a', '11', 'Amosia', 1.0],
+  ['amosia-crayon', '11', 'Amosia', 1.0],
+  ['amosia-mockup-tee', '11', 'Amosia', 1.25],
+  ['amosia-mockup-sweat', '11', 'Amosia', 1.231],
+  ['amosia-mockup-jean', '11', 'Amosia', 1.089],
+  ['amosia-analyse-dark-fantasy', '11', 'Amosia', 0.707],
   ['amosia-simplification', '11', 'Amosia', 0.832],
   ['amosia-axe-punk', '11', 'Amosia', 0.739],
   ['amosia-axe-y2k', '11', 'Amosia', 0.743],
   ['amosia-axe-dark-fantasy', '11', 'Amosia', 0.744],
 ];
-window.MIRE_FINALS = ['moire-embleme', 'dalton-titre', 'microunivers-3d-lieu-ruine', 'poesie-des-formes-poesie-yeux-poster', 'champitheque-tour-plein', 'gnaf-lettrage', 'carte-postale-planche-tram', 'langue-des-oiseaux-plumes', 'bordeaux-detours-logo', 'langue-des-oiseaux-augure-image-cle', 'gnaf-ts-vache-ml', 'moire-dragon-points', 'court-metrage-affiche-7', 'amosia-oeil'];
+window.MIRE_FINALS = ['moire-embleme', 'dalton-titre', 'microunivers-3d-lieu-ruine', 'poesie-des-formes-poesie-yeux-poster', 'champitheque-tour-plein', 'gnaf-lettrage', 'carte-postale-planche-tram', 'langue-des-oiseaux-plumes', 'bordeaux-detours-logo', 'langue-des-oiseaux-augure-image-cle', 'gnaf-ts-vache-ml', 'moire-dragon-points', 'court-metrage-affiche-7', 'amosia-mockup-tee'];

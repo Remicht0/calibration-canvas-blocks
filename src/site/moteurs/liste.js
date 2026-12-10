@@ -33,7 +33,7 @@ const P = [
   { n: '09', t: 'La langue des oiseaux', d: 'Le chant des oiseaux écrit en plumes, en lettres et en pas, puis deux applis : Augure, retenue, et Ramage.', k: 'Appli et recherche typographique', y: '2026', c: 'DNMADE 2', r: 0.5625, m: ['p:langue-des-oiseaux/plumes.webp', 'p:langue-des-oiseaux/lettres-marchees.webp', 'p:langue-des-oiseaux/figures-de-sable.webp', 'p:langue-des-oiseaux/ramage.webp'] },
   // décembre 2026 : deux rendus de DNMADE 1 (« v: » = une boucle de vid/, son affiche dans img/t)
   { n: '10', t: 'Festival du court métrage', d: 'Des affiches pour un festival de court métrage à Bordeaux, en trois pistes, puis l’une d’elles mise en mouvement.', k: 'Affiche animée', y: '2026', c: 'DNMADE 1', r: 1.4133, m: ['v:court-metrage', 'p:court-metrage/affiche-7.webp', 'p:court-metrage/affiche-2.webp', 'p:court-metrage/affiche-3.webp', 'p:court-metrage/affiche-5.webp'] },
-  { n: '11', t: 'Amosia', d: 'Le logo d’Amosia, une marque de vêtements dark fantasy : des objets simplifiés pas à pas, trois pistes, puis un œil qui se fissure.', k: 'Logotype', y: '2025', c: 'DNMADE 1', r: 0.9352, m: ['p:amosia/oeil.webp', 'p:amosia/simplification.webp', 'p:amosia/axe-punk.webp', 'p:amosia/tribu-canal.webp'] },
+  { n: '11', t: 'Amosia', d: 'Refaire le logo d’Amosia, une marque de vêtements qui existe : de l’œil d’origine à un A hérissé d’épines, dessiné, vectorisé, animé, porté.', k: 'Refonte de logo', y: '2025', c: 'DNMADE 1', r: 1, m: ['v:amosia', 'p:amosia/a-crayon.webp', 'p:amosia/mockup-tee.webp', 'p:amosia/analyse-dark-fantasy.webp', 'p:amosia/mockup-jean.webp'] },
 ];
 const thumb = (id) => (id.startsWith('p:') ? `/img/p/${id.slice(2)}` : `/img/t/${id.startsWith('v:') ? id.slice(2) + '-poster' : id}.jpg`);
 
