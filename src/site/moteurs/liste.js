@@ -90,6 +90,8 @@ const media = (id) => {
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
     v.innerHTML = `<source src="/vid/${name}.webm" type="video/webm"><source src="/vid/${name}.mp4" type="video/mp4">`;
     v.addEventListener('loadeddata', () => { o.w = v.videoWidth; o.h = v.videoHeight; o.ready = true; o.cbs.splice(0).forEach((f) => f()); }, { once: true });
+    // chaque nouvelle image de la vidéo est comptée : la toile ne se redessine qu'à ce moment-là (24 ou 30 fois par seconde, pas 60)
+    if (v.requestVideoFrameCallback) { const nf = () => { o.nf = (o.nf || 0) + 1; o.nt = performance.now(); v.requestVideoFrameCallback(nf); }; v.requestVideoFrameCallback(nf); }
     o.el = v;
     // en attendant la vidéo, son image d'affiche
     o.poster = image(`/img/t/${name}-poster.jpg`, { ready: false, w: 1, h: 1, el: null, cbs: [] });
@@ -177,8 +179,9 @@ class Frame {
     const dw = s.w * r, dh = s.h * r;
     return [(this.w - dw) * this.ax, (this.h - dh) * this.ay, dw, dh];
   }
-  compose() {
-    const { tg, w, h } = this, W = this.tgt.width, H = this.tgt.height;
+  // into : une autre toile de même taille (la toile visible, pour une vidéo qui passe : une copie de moins)
+  compose(into) {
+    const tg = into || this.tg, W = this.tgt.width, H = this.tgt.height;
     tg.setTransform(1, 0, 0, 1, 0, 0);
     tg.clearRect(0, 0, W, H);
     const s = this.src();
@@ -191,7 +194,14 @@ class Frame {
       tg.drawImage(s.el, x, y, dw, dh);
       this.box = [x / DPR, y / DPR, dw / DPR, dh / DPR];
     }
-    // les pavés, du plus fin au plus gros : chaque taille se calcule à partir de la précédente (moyenne propre)
+    if (!into) this.lvOk = false;
+  }
+  // les pavés, du plus fin au plus gros : chaque taille se calcule à partir de la précédente (moyenne propre).
+  // Seulement quand un tirage en a besoin : une vidéo qui passe sans tirage n'en a pas l'usage.
+  levels() {
+    if (this.lvOk) return;
+    this.lvOk = true;
+    const { w, h } = this, W = this.tgt.width, H = this.tgt.height;
     for (let i = LV.length - 1; i >= 0; i--) {
       const g = this.lg[i], c = this.lv[i];
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -368,6 +378,7 @@ class Frame {
   }
   // les pavés de la nouvelle image, chacun à son étape. q : l'avancée ; k : l'étirement des départs
   pav(q, k = 1, base) {
+    this.levels();
     const g = this.g, B = LV[0], { nx, ny, d } = this.bl;
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (!base) g.drawImage(this.snap, 0, 0);
@@ -385,9 +396,18 @@ class Frame {
     g.imageSmoothingEnabled = true;
   }
   draw(now) {
-    const live = !!(this.cur && this.cur.vid && this.cur.ready);
+    const m = this.cur, live = !!(m && m.vid && m.ready);
+    if (live && !this.tr) {
+      // une vidéo, sans tirage : redessinée à chaque nouvelle image. Si le navigateur ne les compte pas
+      // (ou a cessé de les compter depuis un moment), on redessine à chaque tour, comme avant.
+      const counted = m.nt !== undefined && now - m.nt < 120;
+      // (la toile de travail n'est pas tenue à jour ici : tout tirage commence par la refaire)
+      if (!counted || m.nf !== this.vf || m !== this.vm) { this.vm = m; this.vf = m.nf; this.compose(this.g); }
+      return true;
+    }
+    this.vm = null;
     if (live) this.compose();
-    if (!this.tr) { if (live) this.flat(); return live; }
+    if (!this.tr) return false;
     const T = this.tr, p = (now - T.t0) / 1000 / T.dur;
     if (p >= 1) { this.tr = null; this.flat(); return live; }
     const g = this.g;
@@ -467,7 +487,8 @@ class Cycle {
     this.lt = now;
     if (!this.paused && !FI && this.frame.vis && !document.hidden) this.el += dt;
     const d = this.dwell();
-    if (this.bar && this.bar.children[this.k]) this.bar.children[this.k].firstChild.style.transform = `scaleX(${Math.floor(clamp(this.el / d) * 24) / 24})`;
+    const q = Math.floor(clamp(this.el / d) * 24);
+    if (this.bar && this.bar.children[this.k] && (q !== this.bq || this.k !== this.bk)) { this.bq = q; this.bk = this.k; this.bar.children[this.k].firstChild.style.transform = `scaleX(${q / 24})`; }
     if (this.el >= d) this.go(this.k + 1, true);
     this.raf = requestAnimationFrame(this.tick);
   }
