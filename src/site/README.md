@@ -1,0 +1,85 @@
+# src/site — le labo, en ligne
+
+Le site est le labo de la refonte (une maquette statique en HTML, CSS et
+JavaScript, validée écran par écran en décembre 2026), branché dans
+TanStack Start. Le principe : **le balisage est rendu par React, les
+animations sont faites par les moteurs du labo**, qui tournent une fois la
+page hydratée.
+
+## Ce qu'il y a ici
+
+| Chemin | Rôle |
+|---|---|
+| `chrome.tsx` | la barre du haut, le pied de page, la barre d'essai (cachée) : le balisage du labo, en JSX |
+| `accueil.js`, `fiche.js`, `pied.js` | les points d'entrée : ils importent les moteurs dans l'ordre du labo |
+| `moteurs/` | le code du labo (un fichier par moteur, voir plus bas) |
+| `css/` | les styles du labo (`esq2`, `ld`, `rv`, `projet`) et `site.css`, ce que le site ajoute |
+| `fonts/` | Geist et Geist Mono (SIL Open Font License 1.1), hachées par Vite |
+
+Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
+
+- `/` (`index.tsx`) : `NavAccueil`, le héros, le sol, l'index, la signature,
+  le pied ; puis `import("@/site/accueil.js")`.
+- `/projet/$slug` : `<main id="pj">` vide, que `moteurs/projet.js` remplit
+  d'après l'adresse ; la tête de page (titre, description, carte de partage)
+  vient de `moteurs/fiches.js`.
+- `/mentions-legales`, la page introuvable et la page d'erreur : des pages
+  simples (`css/site.css`).
+- `/atelier`, `/a-propos`, `/contact` : les adresses du premier site,
+  redirigées (301) vers l'accueil.
+
+## Les moteurs
+
+| Fichier | Ce qu'il anime |
+|---|---|
+| `images.js` | la liste des 95 vignettes (`public/img/s`) : sol, barre, pile |
+| `hd.js` | la barre du haut (cascade en crans, logo bloc / ligne, menu du téléphone) |
+| `ld.js` | le chargement en pile et l'arrivée du titre |
+| `mur.js` + `tag.js` | le sol de feuilles en 3D (three.js), l'étiquette au survol |
+| `liste.js` + `liste-fx.js` | l'index des projets, le texte imprimé en pavés, le son |
+| `rv.js` | la signature MIRE → RÉMI |
+| `hdp.js` | les travaux qui s'impriment sous la souris, dans le vide du héros |
+| `ft.js` | l'heure de Bordeaux et les liens du pied |
+| `projet.js` + `fiches.js` + `embleme.js` | les fiches et leurs données |
+| `gsap.js` | GSAP et SplitText depuis npm (le labo les chargeait en scripts) |
+| `labo.js` | `LABO = false` : coupe ce qui ne servait qu'aux essais |
+
+### Ce qui a changé au passage du labo au site
+
+- Les fichiers sont servis depuis la racine : `/img/…`, `/vid/…` (dans
+  `public/`). Seuls les fichiers que le site affiche y sont : 302, aucun
+  écarté (voir `tests/pages.test.mjs`).
+- GSAP, SplitText et three.js viennent de npm (mêmes versions que le labo).
+- `LABO = false` : la barre d'essai reste dans la page mais cachée (les
+  moteurs y accrochent leurs réglages), les réglages ne s'écrivent plus dans
+  l'adresse, et l'entrée ne se rejoue plus à chaque redimensionnement.
+- Arriver sur une ancre (`/#ls` depuis « ← Index », `/#rv` depuis
+  l'ancienne page Contact) saute l'entrée et va droit à la section.
+- Avant la première peinture, un fond uni couvre l'accueil (`html.ld-pre`,
+  posé par le script du `<head>`) : on ne voit jamais le titre avant la pile.
+- Une fiche se lit dans l'adresse (`/projet/<slug>`, plus `#p=<slug>`).
+  D'une fiche à l'autre, le routeur change l'adresse et le titre, puis
+  `projet.js` (`window.PJ.go()`) fait monter la teinte suivante, sans
+  rechargement. Le retour arrière suit le même chemin.
+- « Moiré » (barre, menu du téléphone, pied) mène à la boutique,
+  moire.supply, dans un nouvel onglet. `hd.js` garde l'`aria-label` posé
+  sur le lien au lieu de le remplacer par son texte.
+- Ajout : le bloc « À propos » (`#ap`), entre l'index et la signature.
+  Son texte vient de `PROPOS` (`src/lib/identite.ts`) ; sans phrase, il
+  ne s'affiche pas. Ses styles sont dans `css/site.css`.
+
+### Règles
+
+- Les moteurs ne savent pas se démonter : on quitte une page par un vrai
+  chargement (des `<a>` ordinaires), jamais par le routeur, sauf d'une
+  fiche à l'autre.
+- Le balisage de `chrome.tsx` et des routes est celui du labo : les moteurs
+  le cherchent par ses classes et ses id. Changer une classe, c'est changer
+  le moteur qui la lit.
+- Pas de texte collé à une expression dans le JSX animé
+  (`à {ville}` donne deux nœuds de texte que SplitText découpe mal) :
+  une seule chaîne, `` {`à ${ville}`} ``.
+- `package.json` déclare `src/site/**/*.js` avec effets de bord : sans ça,
+  le build retire les imports des points d'entrée.
+- `src/site/moteurs` est hors ESLint et Prettier : c'est le code du labo,
+  dans son écriture.

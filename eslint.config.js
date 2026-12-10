@@ -6,7 +6,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi", ".claude"] },
+  // src/site/moteurs : le code du labo, porte tel quel (voir src/site/README.md)
+  { ignores: ["dist", ".output", ".vinxi", ".claude", "src/site/moteurs"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

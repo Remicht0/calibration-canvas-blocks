@@ -18,8 +18,8 @@ export const siteOrigin = createIsomorphicFn()
   .server(() => originOf(getRequest()))
   .client(() => configured() ?? window.location.origin);
 
-/** Chemin public de la carte de partage d'un projet, ou de la carte de MIRE. */
-export const ogPath = (slug?: string) => `/og/${slug ?? "mire"}.png`;
+/** Chemin public de la carte de partage d'un projet, ou de celle de l'accueil. */
+export const ogPath = (slug?: string) => `/og/${slug ?? "mire"}.jpg`;
 
 export {
   adresse,
@@ -27,6 +27,7 @@ export {
   mailtoHref,
   metier,
   presentation,
+  PROPOS,
   signature,
   STUDIO,
   titreAccueil,

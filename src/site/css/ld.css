@@ -1,0 +1,367 @@
+.stage-hero { position: relative; height: 100vh; overflow: hidden; }
+body.locked, body.menu-open { overflow: hidden; }
+
+.ld { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.ld-bg { position: absolute; inset: 0; background: var(--bg); }
+.ld-tag { position: absolute; right: var(--pad); bottom: var(--pad); color: var(--soft); }
+
+/* ——— les compteurs ——— */
+.odo-wrap { position: absolute; z-index: 5; left: var(--pad); bottom: var(--pad); overflow: hidden; line-height: 1; --ctr: clamp(56px, 8.4vw, 150px); }
+.odo-wrap.mid { --ctr: clamp(34px, 4.4vw, 76px); }
+.ctr { position: relative; display: flex; font-size: var(--ctr); font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ctr .d { position: relative; display: block; width: .62em; height: 1em; line-height: 1em; text-align: center; overflow: hidden; }
+.ctr .s { display: flex; flex-direction: column; will-change: transform; }
+.ctr .s span { display: block; height: 1em; line-height: 1em; }
+.ctr.scr .d.x { color: var(--soft); }
+/* 6 — la grille : la largeur de chaque chiffre est posée par le script, selon la finesse */
+.ctr.px .pd { position: relative; display: block; height: 1em; top: .135em; }
+.ctr.px i { position: absolute; background: currentColor; transform: scale(0); transition: transform .3s cubic-bezier(.3, 1.25, .5, 1); }
+
+/* la pile */
+.c-sheet { position: absolute; left: 50%; top: 50%; width: min(22vw, 300px); box-shadow: 0 18px 40px rgba(0,0,0,.10); will-change: transform; }
+.c-sheet img { display: block; width: 100%; height: auto; }
+
+/* barre d'essai */
+.lab { position: fixed; z-index: 300; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); background: rgba(18,18,18,.93); color: #cfcfcb; border-radius: 16px; padding: 8px; backdrop-filter: blur(6px); transition: opacity .45s, transform .45s cubic-bezier(.2,.8,.2,1); }
+.lab.hide { opacity: 0; pointer-events: none; transform: translate(-50%, 14px); }
+.lab-cap { font-size: 11px; line-height: 1.5; padding: 2px 8px 8px; color: #8d8d89; }
+.lab-cap b { color: #f2f2f0; font-weight: 400; }
+.lab-rows { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.lab-g { display: flex; align-items: center; gap: 2px; }
+.lab-k { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #6f6f6c; margin: 0 6px 0 6px; }
+.lab button { color: #cfcfcb; padding: 7px 10px; border-radius: 99px; font-family: GeistMono, monospace; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
+.lab button.on { background: #f2f2f0; color: #121212; }
+.lab button:hover:not(.on) { color: #fff; }
+.lab.min .lab-rows > .lab-g:not(:last-child) { display: none; }
+.lab.min .lab-cap { display: none; }
+@media (max-width: 820px) {
+  .c-sheet { width: 50vw; }
+  .ld-tag { display: none; }
+  .lab { bottom: 8px; padding: 6px; border-radius: 14px; }
+  .lab-rows { gap: 4px 8px; }
+  .lab-g { flex-wrap: wrap; }
+  .lab-k { margin: 0 3px; font-size: 9px; }
+  .lab button { padding: 7px 8px; }
+}
+
+/* ——————————————————————————————————————————————————————————————
+   ÉTAPE 2 — LE HEADER
+   —————————————————————————————————————————————————————————————— */
+/* la barre s'inverse toute seule : sombre sur le clair, claire sur le noir et sur les images.
+   Les couleurs ci-dessous sont donc « en négatif » : blanc = encre, noir = transparent. */
+.nav { color: #fff; mix-blend-mode: difference; will-change: transform; }
+.nav .pill { background: #fff; color: #000; }
+
+/* le logo, lettre par lettre */
+.brand { position: relative; display: block; width: 60.4px; height: 13px; line-height: 0; }
+.brand .bl { position: absolute; left: 0; top: 0; width: 13px; height: 13px; overflow: visible; will-change: transform; }
+
+/* le compteur de lecture : le compteur 6a du chargement, en petit, au centre de la barre */
+.rd { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.rd .ctr { font-size: 22px; }
+.rd .ctr.px .pd { top: 0; height: .73em; }
+.nav.no-rd .rd { display: none; }
+
+/* les liens : chaque lettre a son double juste en dessous */
+.lk { display: inline-flex; }
+.lk .c { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; vertical-align: top; }
+.lk .c i { display: block; font-style: normal; transition: transform .55s var(--ease); transition-delay: calc(var(--i) * 22ms); }
+.lk .c i::after { content: attr(data-c); display: block; }
+.nav:not([data-l="1"]) .nav-links a::after { display: none; }
+/* 2 — roulement : fluide */
+.nav[data-l="2"] .nav-links a:hover .c i { transform: translateY(-50%); }
+/* 3 — crans : chaque lettre saute en 3 crans, comme un afficheur */
+.nav[data-l="3"] .nav-links .c i { transition: transform .27s steps(3, jump-end); transition-delay: calc(var(--i) * 38ms); }
+.nav[data-l="3"] .nav-links a:hover .c i { transform: translateY(-50%); }
+/* 4 — trame : un soulignement en pavés qui se pose pavé par pavé */
+.nav[data-l="4"] .nav-links a::after { display: block; height: 2px; bottom: -4px; transform: none; background: linear-gradient(90deg, currentColor 2px, transparent 0) 0 0 / 3px 2px repeat-x; clip-path: inset(0 100% 0 0); transition: clip-path .4s steps(var(--n)); }
+.nav[data-l="4"] .nav-links a:hover::after { clip-path: inset(0 0 0 0); }
+
+/* le bouton « Écrire » */
+.nav .pill { position: relative; }
+.nav .pill:hover span { transform: none; }
+.pill .pl-t, .pill .pl-a { position: relative; z-index: 1; transition: color .25s; }
+.pill .pl-a { display: inline-block; overflow: hidden; }
+.pill .pl-a i { position: relative; display: block; font-style: normal; transition: transform .5s var(--ease); }
+.pill .pl-a i::before { content: '→'; position: absolute; left: -1.4em; }
+.pill::before, .pill .pl-px { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+.pill::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px #fff; pointer-events: none; }
+/* 1 — flèche : elle glisse un peu */
+.nav[data-b="1"] .pill:hover .pl-a i { transform: translateX(4px); }
+.nav[data-b="1"] .pill .pl-a { overflow: visible; }
+.nav[data-b="1"] .pill .pl-a i::before { content: none; }
+/* 2 — remplissage : le bouton se vide par le bas, la flèche sort et revient */
+.nav[data-b="2"] .pill::before { background: #000; transform: translateY(101%); transition: transform .55s var(--ease); }
+.nav[data-b="2"] .pill:hover::before { transform: translateY(0); }
+/* 3 — pavés : le bouton se vide pavé par pavé, en balayage */
+.pill .pl-px { overflow: hidden; display: none; }
+.nav[data-b="3"] .pill .pl-px { display: block; }
+.pill .pl-px i { position: absolute; width: 4px; height: 4px; background: #000; transform: scale(0); transition: transform .18s steps(2, jump-end); }
+.nav[data-b="3"] .pill:hover .pl-px i { transform: scale(1.05); }
+.nav[data-b="2"] .pill:hover .pl-t, .nav[data-b="2"] .pill:hover .pl-a,
+.nav[data-b="3"] .pill:hover .pl-t, .nav[data-b="3"] .pill:hover .pl-a,
+.nav[data-b="4"] .pill:hover .pl-t, .nav[data-b="4"] .pill:hover .pl-a { color: #fff; transition-delay: .12s; }
+.nav[data-b="2"] .pill:hover .pl-a i, .nav[data-b="3"] .pill:hover .pl-a i,
+.nav[data-b="4"] .pill:hover .pl-a i, .nav[data-b="5"] .pill:hover .pl-a i { transform: translateX(1.4em); }
+/* 4 — pavés pleins : chaque pavé est entier ou absent, jamais à moitié */
+.nav[data-b="4"] .pill .pl-px, .nav[data-b="5"] .pill .pl-px { display: block; }
+.nav[data-b="4"] .pill .pl-px i, .nav[data-b="5"] .pill .pl-px i { transition: transform 0s; }
+.nav[data-b="4"] .pill:hover .pl-px i, .nav[data-b="5"] .pill:hover .pl-px i { transform: scale(1.05); }
+/* 5 — pavés qui remplissent : au repos, juste le contour ; au survol, des pavés pleins remplissent le bouton */
+.nav[data-b="5"] .pill { background: #000; color: #fff; }
+.nav[data-b="5"] .pill .pl-px i { background: #fff; }
+.nav[data-b="5"] .pill:hover .pl-t, .nav[data-b="5"] .pill:hover .pl-a { color: #000; transition-delay: .12s; }
+
+/* le menu mobile */
+.nav-menu { display: none; font-size: 13px; padding: 8px 2px; }
+.mm { position: fixed; inset: 0; z-index: 49; display: flex; flex-direction: column; justify-content: flex-end; padding: 90px var(--pad) var(--pad); background: var(--dark); color: #f2f2f0; visibility: hidden; clip-path: inset(0% 0% 100% 0%); }
+.mm-links a { display: block; font-size: 17vw; font-weight: 500; line-height: .95; letter-spacing: -.045em; }
+.mm-foot { display: flex; justify-content: space-between; margin-top: 7vh; color: #8d8d89; }
+@media (max-width: 820px) {
+  .nav { gap: 18px; }
+  .nav-menu { display: block; }
+  /* sur téléphone, le compteur se range juste après le logo, loin du bouton Menu */
+  .rd { justify-content: flex-start; padding-left: calc(var(--pad) + 60.4px + 18px); }
+}
+
+/* contenu provisoire, pour pouvoir défiler */
+.ph { position: relative; padding: 14vh var(--pad) 18vh; }
+.ph-k { color: var(--soft); }
+.ph-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--pad); margin-top: 4vh; }
+.ph-grid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #e2e2df; }
+.ph-dark { position: relative; min-height: 100vh; padding: 22vh var(--pad) var(--pad); background: var(--dark); color: #f2f2f0; display: flex; flex-direction: column; justify-content: space-between; }
+.ph-big { font-size: clamp(44px, 9vw, 160px); font-weight: 500; line-height: .92; letter-spacing: -.045em; }
+.ph-dark .ph-k { color: #8d8d89; padding-bottom: 80px; }
+@media (max-width: 820px) { .ph-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ——————————————————————————————————————————————————————————————
+   ÉTAPE 3 — LE MUR
+   —————————————————————————————————————————————————————————————— */
+
+/* La section est haute ; le texte reste collé à l'écran pendant qu'on descend.
+   La 3D, elle, couvre toute la page : les feuilles passent par-dessus le titre sans être coupées par une case.
+   Le titre reste au-dessus du papier, et la section sombre qui suit glisse par-dessus. */
+.mur { position: relative; height: 340vh; }
+.mur[hidden], .murb[hidden] { display: none; }
+.mur-stage { position: sticky; top: 0; z-index: 2; height: 100vh; overflow: hidden; pointer-events: none; }
+.mur-gl { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ph-dark { z-index: 4; }
+.mur-txt { position: absolute; z-index: 2; right: var(--pad); top: 50%; transform: translateY(-50%); width: min(30vw, 440px); pointer-events: none; }
+.mur-h { font-size: clamp(40px, 5.2vw, 96px); font-weight: 500; line-height: .92; letter-spacing: -.045em; }
+.mur-p { margin-top: 22px; max-width: 28ch; font-size: 14px; color: var(--soft); }
+.mur-k { margin-top: 14px; color: var(--soft); }
+/* 3 : le mur bitmap, à plat */
+.murb { position: relative; padding: 16vh var(--pad) 20vh; }
+.murb-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 7vh; }
+.murb-grid { columns: 6; column-gap: 14px; }
+.mb { break-inside: avoid; margin: 0 0 14px; }
+.mb-im { position: relative; overflow: hidden; }
+.mb-im img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.mb.in2 .mb-im img { opacity: 1; }
+.mb-px i { position: absolute; background: var(--ink); transform: scale(0); transition: transform 0s; transition-delay: var(--d); }
+.mb.in1 .mb-px i { transform: scale(1.02); }
+.mb.in2 .mb-px i { transform: scale(0); }
+/* téléphone, et tablette en hauteur : le texte passe en bas (même règle que le script) */
+@media (max-width: 820px), (max-aspect-ratio: 9/10) {
+  .mur { height: 300vh; }
+  .mur-txt { top: auto; bottom: calc(var(--pad) + 40px); transform: none; left: var(--pad); right: var(--pad); width: auto; }
+  /* le papier s'efface sous le texte, pour qu'il reste lisible */
+  .mur-stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; z-index: 1; pointer-events: none; background: linear-gradient(to top, var(--bg) 45%, rgba(242, 242, 240, 0)); }
+  .mur-h { font-size: min(12vw, 88px); }
+}
+@media (max-width: 820px) {
+  .murb-grid { columns: 3; column-gap: 8px; }
+  .mb { margin-bottom: 8px; }
+  .murb-head { flex-direction: column; align-items: flex-start; }
+}
+
+/* ——————————————————————————————————————————————————————————————
+   L'ÉTIQUETTE AU SURVOL — la pastille noire, dessinée sur une toile (js/tag.js)
+   —————————————————————————————————————————————————————————————— */
+.tg { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; will-change: transform; }
+/* la planche : toutes les variantes en boucle */
+.tgp { position: fixed; inset: 0; z-index: 400; background: var(--bg); overflow-y: auto; padding: 22px var(--pad) 130px; }
+.tgp-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: 22px; }
+.tgp-top h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.tgp-top p { color: var(--soft); flex: 1; }
+.tgp-x { padding: 9px 14px; border-radius: 99px; background: var(--ink); color: var(--bg); }
+.tgp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.tgp-c { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 10px; text-align: left; background: #e9e9e6; border-radius: 8px; padding: 0 16px 16px; border: 1px solid transparent; cursor: pointer; transition: border-color .2s; }
+.tgp-c:hover { border-color: var(--mute); }
+.tgp-c.on { border-color: var(--ink); }
+.tgp-s { grid-column: 1 / -1; display: flex; justify-content: center; overflow: hidden; margin: 0 -16px; }
+.tgp-s canvas { display: block; flex: none; }
+.tgp-n { color: var(--soft); }
+.tgp-c b { font-size: 17px; font-weight: 500; letter-spacing: -.01em; }
+.tgp-d { grid-column: 1 / -1; font-size: 13px; line-height: 1.4; color: var(--soft); }
+@media (max-width: 820px) { .tgp-grid { grid-template-columns: 1fr; } }
+
+/* ——————————————————————————————————————————————————————————————
+   ÉTAPE 4 — LA LISTE DES PROJETS (js/liste.js)
+   La section glisse par-dessus le mur, comme la suivante. Chaque image s'y imprime en pavés.
+   —————————————————————————————————————————————————————————————— */
+.ls { position: relative; z-index: 4; background: var(--bg); isolation: isolate; }
+.ls button { text-align: left; }
+.ls-top { display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--soft); }
+.ls-n { color: var(--soft); }
+.ls-h { font-size: clamp(40px, 5.2vw, 96px); font-weight: 500; line-height: .92; letter-spacing: -.045em; }
+.ls-toast { position: fixed; z-index: 290; left: 50%; bottom: 128px; font-size: 14px; transform: translate(-50%, 10px); background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 99px; opacity: 0; pointer-events: none; white-space: nowrap; transition: opacity .3s, transform .45s var(--ease); }
+.ls-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 1 · l'index qui défile */
+.ls1 { --nf: clamp(28px, 3.5vw, 64px); }
+.ls1 .ls-pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4vw; padding: 84px var(--pad) var(--pad); overflow: hidden; }
+.ls1 .ls-l { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.ls-names { list-style: none; position: relative; padding-left: 1.05em; font-size: var(--nf); }
+.ls-names button { display: block; width: 100%; padding: .015em 0; font-weight: 500; letter-spacing: -.04em; line-height: 1.04; color: var(--mute); white-space: nowrap; transition: color .45s, transform .7s var(--ease); }
+.ls-names button:hover { color: var(--soft); }
+.ls-names li.on button { color: var(--ink); transform: translateX(.16em); }
+.ls-ar { position: absolute; left: 0; top: 0; width: .4em; height: .4em; color: var(--ink); transition: transform .8s var(--ease); }
+.ls-ar svg { display: block; width: 100%; height: 100%; }
+.ls-lede { position: relative; margin: 0 0 auto calc(1.05 * var(--nf)); max-width: 30ch; min-height: 5.4em; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.3; letter-spacing: -.01em; }
+.ls-lede > span { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .7s var(--ease); }
+.ls-lede > span.in { opacity: 1; transform: none; transition-delay: .12s; }
+.ls-lede > span.out { opacity: 0; transform: translateY(-10px); transition-duration: .3s, .5s; }
+.ls-meta { position: relative; height: 20px; overflow: hidden; margin: 20px 0 0 calc(1.05 * var(--nf)); font-size: 14px; color: var(--soft); }
+.ls-meta span { position: absolute; left: 0; top: 0; white-space: nowrap; transform: translateY(110%); transition: transform .65s var(--ease); }
+.ls-meta span.in { transform: none; }
+.ls-meta span.out { transform: translateY(-110%); }
+.ls1 .ls-fig { display: flex; flex-direction: column; min-height: 0; }
+.ls-cv { position: relative; flex: 1; min-height: 0; }
+.ls-cv canvas { position: absolute; left: 0; top: 0; display: block; }
+.ls1 .ls-seg { position: absolute; left: 0; top: 0; transition: transform .7s var(--ease), width .7s var(--ease); }
+/* la barre en segments : une image = un segment ; l'image en cours se remplit par crans */
+.ls-seg { display: flex; gap: 4px; height: 14px; align-items: center; }
+.ls-seg button { position: relative; flex: 1; height: 14px; cursor: pointer; }
+.ls-seg button::before, .ls-seg i { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.ls-seg i { background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.ls-seg button:hover::before { background: color-mix(in srgb, var(--ink) 36%, transparent); }
+.ls-seg.paused button.on i { background: var(--soft); }
+@media (max-width: 820px), (max-aspect-ratio: 9/10) {
+  .ls1 { --nf: clamp(22px, 6.2vw, 34px); }
+  .ls1 .ls-pin { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; padding-top: 70px; }
+  .ls1 .ls-fig { order: 1; }
+  .ls1 .ls-l { order: 2; padding-top: 6px; }
+  .ls-meta { margin-top: 12px; }
+  .ls-lede { display: none; }
+}
+
+/* 2 · la liste au survol */
+.ls2 { padding: 18vh var(--pad) 22vh; }
+.ls2 .ls-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 6vh; }
+.ls2 .ls-head p { color: var(--soft); }
+.ls-rows { list-style: none; border-bottom: 1px solid rgba(18, 18, 18, .14); }
+.ls-row { position: relative; }
+.ls-row::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(18, 18, 18, .16); transform: scaleX(0); transform-origin: left; }
+.ls-row.in::before { animation: lsLine 1.1s var(--ease) var(--d) both; }
+.ls-row > button { display: grid; grid-template-columns: 64px 1fr 22% 64px; align-items: baseline; gap: 16px; width: 100%; padding: clamp(10px, 1.2vw, 20px) 0; }
+.ls-row .ls-t { overflow: hidden; font-size: clamp(28px, 4.2vw, 76px); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; padding-bottom: .06em; margin-bottom: -.06em; }
+.ls-row .ls-t span { display: inline-block; transform: translateY(105%); transition: translate .7s var(--ease), color .35s; }
+.ls-row.in .ls-t span { animation: lsUp 1s var(--ease) var(--d) both; }
+.ls-row .ls-k { font-size: 14px; color: var(--soft); opacity: 0; transition: opacity .8s var(--d); }
+.ls-row.in .ls-k { opacity: 1; }
+.ls-y { text-align: right; color: var(--soft); }
+.ls2.hov .ls-row:not(.on) .ls-t span { color: var(--mute); }
+.ls2.hov .ls-row.on .ls-t span { translate: .2em 0; }
+.ls-float { position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none; transform: translate3d(-9999px, 0, 0); }
+.ls-th { width: 58px; height: 58px; object-fit: cover; align-self: center; background: #e2e2df; }
+.ls2.touch .ls-row > button { grid-template-columns: 34px 1fr 58px; align-items: center; }
+.ls2.touch .ls-k, .ls2.touch .ls-y { display: none; }
+@media (max-width: 820px) {
+  .ls2 .ls-head { flex-direction: column; align-items: flex-start; }
+  .ls-row > button { grid-template-columns: 40px 1fr 48px; }
+  .ls-row .ls-k { display: none; }
+}
+@keyframes lsUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes lsLine { from { transform: scaleX(0); } to { transform: none; } }
+
+/* 3 · le rail */
+.ls3 .ls-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 72px 0 var(--pad); }
+.ls-rail { flex: 1; display: flex; align-items: center; gap: clamp(28px, 4vw, 72px); width: max-content; will-change: transform; }
+.ls-card { flex: none; cursor: pointer; transform-origin: 50% 100%; }
+.ls-im canvas { display: block; }
+.ls-card .ls-seg { margin-top: 10px; opacity: 0; transition: opacity .5s; }
+.ls-card.on .ls-seg { opacity: 1; }
+.ls-card figcaption { display: flex; align-items: baseline; gap: 14px; margin-top: 6px; }
+.ls-card b { font-size: clamp(19px, 1.7vw, 28px); font-weight: 500; letter-spacing: -.03em; white-space: nowrap; color: var(--mute); transition: color .5s; }
+.ls-card.on b { color: var(--ink); }
+.ls-card figcaption span { margin-left: auto; font-size: 14px; color: var(--soft); white-space: nowrap; }
+@media (max-width: 820px), (max-aspect-ratio: 9/10) {
+  .ls-card figcaption { flex-wrap: wrap; gap: 2px 10px; }
+  .ls-card figcaption span { margin-left: 0; width: 100%; }
+}
+
+/* ——————————————————————————————————————————————————————————————
+   ÉTAPE 4 BIS — LES OPTIONS DE LA LISTE (labo)
+   —————————————————————————————————————————————————————————————— */
+/* la teinte du projet : le fond et l'encre de la section glissent d'un projet à l'autre */
+@property --lbg { syntax: '<color>'; inherits: true; initial-value: #f2f2f0; }
+@property --lfg { syntax: '<color>'; inherits: true; initial-value: #121212; }
+.ls {
+  --lbg: #f2f2f0; --lfg: #121212;
+  --ink: var(--lfg);
+  --soft: color-mix(in srgb, var(--lfg) 62%, var(--lbg));
+  --mute: color-mix(in srgb, var(--lfg) 32%, var(--lbg));
+  background: var(--lbg); color: var(--lfg);
+  transition: --lbg .9s var(--ease), --lfg .9s var(--ease);
+}
+.nav { transition: color .6s var(--ease); }
+.nav .pill { transition: background-color .6s var(--ease), color .6s var(--ease); }
+html.ls-lock { overflow: hidden; }
+
+/* le texte imprimé : chaque mot passe sous un pavé d'encre, par crans */
+.ls-lede > span.pr { transform: none; transition: opacity .35s; }
+.pr .w { position: relative; display: inline-block; color: transparent; }
+.pr.in .w { animation: wTxt 0s calc(var(--i) * 55ms + .33s) forwards; }
+.pr .w::after { content: ''; position: absolute; left: -.05em; right: -.05em; top: .12em; bottom: .02em; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.pr.in .w::after { animation: wBlk .5s steps(5) calc(var(--i) * 55ms + .1s) both; }
+@keyframes wBlk { 0% { transform: scaleX(0); transform-origin: left; } 45% { transform: scaleX(1); transform-origin: left; } 55% { transform: scaleX(1); transform-origin: right; } 100% { transform: scaleX(0); transform-origin: right; } }
+@keyframes wTxt { to { color: var(--ink); } }
+
+
+/* le rail en papier : au repos, la page dessine la feuille ; quand elle ondule, c'est la toile */
+.ls-im { position: relative; }
+.ls-paper { position: absolute; pointer-events: none; }
+.ls3.pa2 .ls-im { padding: var(--pm); background: #fbfaf6; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 18px 34px -20px rgba(0, 0, 0, .4); }
+.ls3.pa2 .ls-im.bend { background: transparent; box-shadow: none; }
+.ls3.pa2 .ls-im.bend > canvas:first-child { opacity: 0; }
+
+/* l'ouverture d'une image, en attendant la fiche (étape 7) */
+.ls-open { position: fixed; inset: 0; z-index: 270; color: var(--ffg); }
+.ls-open.out { opacity: 0; transition: opacity .4s; }
+.lo-bg { position: absolute; inset: 0; background: var(--fbg); opacity: 0; }
+.ls-open canvas { position: absolute; left: 0; top: 0; cursor: zoom-out; }
+.lo-x { position: absolute; z-index: 2; right: var(--pad); top: 14px; background: var(--fbg); color: var(--ffg); border-radius: 99px; padding: 8px 14px; font-size: 13px; }
+.lo-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1.15fr 1fr; align-items: end; gap: 10px 4vw; padding: 26px var(--pad) var(--pad); background: var(--fbg); color: var(--ffg); transform: translateY(102%); transition: transform .9s var(--ease); }
+.ls-open.lo-in .lo-sheet { transform: none; }
+.lo-t { grid-row: 1 / span 3; font-size: clamp(40px, 6.4vw, 120px); font-weight: 500; letter-spacing: -.045em; line-height: .92; }
+.lo-d { max-width: 34ch; font-size: clamp(16px, 1.3vw, 22px); line-height: 1.3; }
+.lo-m, .lo-n { font-size: 14px; opacity: .62; }
+.lo-go { opacity: 1; justify-self: start; border-bottom: 1px solid currentColor; }
+.lo-go span { display: inline-block; transition: transform .35s var(--ease); }
+.lo-go:hover span { transform: translateX(.3em); }
+@media (max-width: 820px) {
+  .lo-sheet { grid-template-columns: 1fr; }
+  .lo-t { grid-row: auto; }
+}
+
+/* le bouton son : quatre barres en pixels, à plat quand c'est coupé */
+.snd { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-right: -12px; color: inherit; }
+.snd svg { width: 14px; height: 12px; overflow: visible; }
+.snd rect { fill: currentColor; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.17); }
+.snd[aria-pressed="true"] rect { animation: sndB .8s steps(4) infinite alternate; }
+.snd[aria-pressed="true"] rect:nth-child(2) { animation-delay: -.35s; animation-duration: .6s; }
+.snd[aria-pressed="true"] rect:nth-child(3) { animation-delay: -.6s; animation-duration: .9s; }
+.snd[aria-pressed="true"] rect:nth-child(4) { animation-delay: -.2s; animation-duration: .7s; }
+@keyframes sndB { from { transform: scaleY(.17); } to { transform: scaleY(1); } }
+
+/* le labo : il montre les réglages de ce qui est à l'écran */
+#lab.at-ls .lab-mur, #lab.at-ls #capM, #lab.at-ls #capM + br { display: none; }
+#lab:not(.at-ls) .lab-ls, #lab:not(.at-ls) #capL, #lab:not(.at-ls) #capL + br { display: none; }
+.lab-g[hidden] { display: none; }
+
+/* le header : les travaux s'impriment en pavés sous la souris (js/hdp.js) */
+.hdp { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.h-p0 { grid-column: 1; align-self: end; color: var(--soft, #8d8d89); }
+.h-p0 span { color: var(--ink, #121212); margin-right: .6em; }
+@media (max-width: 820px) { .h-p0 { display: none; } }

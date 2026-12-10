@@ -1,18 +1,17 @@
 /**
- * Campagne complete : fabrique les pieces, construit le site, le sert, joue
+ * Campagne complete : construit le site, le sert, joue
  * les suites, arrete tout — et sort en 0 ou en 1.
  *
  *   bun run test                      tout, de bout en bout
  *   MIRE_PORT=4250 bun run test       sur un autre port
  *   MIRE_BASE=http://... bun run test contre un serveur deja debout
- *   MIRE_SUITES=miroir,clavier        seulement ces suites
+ *   MIRE_SUITES=pages,navigation      seulement ces suites
  *   MIRE_CHROMIUM=/chemin/chromium    un autre navigateur pilote
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { ATELIER, CAPTURES, PORT, RACINE } from "./outils.mjs";
-import { fabriquer } from "./fixtures.mjs";
 import { construire, demarrer } from "./serveur.mjs";
 
 const DOSSIER = path.join(RACINE, "tests");
@@ -37,10 +36,6 @@ if (suites.length === 0) {
 
 fs.rmSync(COMPTEURS, { recursive: true, force: true });
 fs.rmSync(CAPTURES, { recursive: true, force: true });
-
-console.log("[pieces] fabrication des fixtures");
-for (const [nom, chemin] of Object.entries(fabriquer()))
-  console.log(`  ${nom} — ${(fs.statSync(chemin).size / 1024).toFixed(1)} Ko`);
 
 const externe = !!process.env["MIRE_BASE"];
 const base = process.env["MIRE_BASE"] ?? `http://127.0.0.1:${PORT}`;
