@@ -99,6 +99,14 @@ Sur la fiche, chaque lettre part de cette place et rejoint le grand titre
 couverture arrivent après. Écartées : la teinte qui monte (comme d'une fiche
 à l'autre) et l'image qui se défait en pavés.
 
+Dès que la vue agrandie s'ouvre, `prefetch` (`passage.js`) prend d'avance la
+page de la fiche (règles de spéculation, Chrome et Edge) et, partout, les trois
+fichiers qu'elle chargerait ensuite l'un après l'autre : `projet.css`, le
+composant de la route et `fiche.js`. On les suit depuis le module de la route,
+que l'accueil précharge déjà ; noms hachés, gardés un an, la fiche les trouve
+dans le cache. Mesuré avec 60 ms de latence : la fiche se pose à ~100 ms au
+lieu de ~225 ms. Rien n'est pris en mode « économie de données ».
+
 Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
 ordinaire, sans passage.
 
