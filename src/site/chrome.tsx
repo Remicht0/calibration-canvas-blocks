@@ -7,8 +7,24 @@ import { STUDIO, mailtoHref } from "@/lib/site";
 const LOGO_D =
   "M403 3L3 3L3 497L97 497L97 89L203 89L203 497L297 497L297 89L403 89L403 497L497 497L497 3L403 3ZM897 3L1097 3L1097 89L897 89L897 411L1097 411L1097 497L603 497L603 411L803 411L803 89L603 89L603 3L897 3ZM1697 3L1203 3L1203 497L1297 497L1297 293L1503 293L1503 497L1697 497L1697 411L1597 411L1597 293L1697 293L1697 3ZM1603 207L1297 207L1297 89L1603 89L1603 207ZM2297 3L1803 3L1803 497L2297 497L2297 411L1897 411L1897 293L2297 293L2297 207L1897 207L1897 89L2297 89L2297 3Z";
 
-/** « Moiré » dans la barre : la fiche du projet (à trancher : la fiche ou la boutique). */
-export const MOIRE_HREF = "/projet/moire";
+/** « Moiré » dans la barre et le pied : la boutique, dans un nouvel onglet.
+    La fiche du projet reste dans l'index. */
+export const MOIRE_HREF = "https://moire.supply";
+
+/* Un seul nœud texte (« Moiré ↗ », espace insécable) : hd.js et ft.js
+   découpent le texte du lien lettre par lettre. hd.js garde l'aria-label. */
+function LienMoire() {
+  return (
+    <a
+      href={MOIRE_HREF}
+      target="_blank"
+      rel="noopener"
+      aria-label="Moiré, la boutique (nouvel onglet)"
+    >
+      {"Moiré\u00a0↗"}
+    </a>
+  );
+}
 
 function Logo() {
   return (
@@ -28,7 +44,7 @@ export function NavAccueil() {
         </a>
         <nav className="nav-links">
           <a href="#murA">Travaux</a>
-          <a href={MOIRE_HREF}>Moiré</a>
+          <LienMoire />
           <a href={mailtoHref}>Contact</a>
         </nav>
         <button
@@ -61,7 +77,7 @@ export function NavAccueil() {
       <div className="mm" id="mm" aria-hidden="true">
         <nav className="mm-links">
           <a href="#murA">Travaux</a>
-          <a href={MOIRE_HREF}>Moiré</a>
+          <LienMoire />
           <a href={mailtoHref}>Contact</a>
         </nav>
         <div className="mm-foot mono">
@@ -82,7 +98,7 @@ export function NavPage() {
       </a>
       <nav className="nav-links">
         <a href="/#murA">Travaux</a>
-        <a href={MOIRE_HREF}>Moiré</a>
+        <LienMoire />
         <a href={mailtoHref}>Contact</a>
       </nav>
       <a className="pill" href={mailtoHref}>
@@ -110,7 +126,7 @@ export function Pied({ accueil = false }: { accueil?: boolean }) {
       <nav className="ft-n" aria-label="Pied de page">
         <a href={`${p}#murA`}>Travaux</a>
         <a href={`${p}#ls`}>Index</a>
-        <a href={MOIRE_HREF}>Moiré</a>
+        <LienMoire />
         <a href={mailtoHref}>Contact</a>
       </nav>
       <a className="ft-up mono" href="#top">

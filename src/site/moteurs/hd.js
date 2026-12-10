@@ -93,7 +93,7 @@ import { gsap, SplitText } from './gsap.js';
   const links = $$('.nav-links a');
   links.forEach((a) => {
     const txt = a.textContent;
-    a.setAttribute('aria-label', txt);
+    if (!a.hasAttribute('aria-label')) a.setAttribute('aria-label', txt);
     a.innerHTML = `<span class="lk" aria-hidden="true">${[...txt].map((c, i) => {
       const ch = c === ' ' ? ' ' : c;
       return `<span class="c" style="--i:${i}"><i data-c="${ch}">${ch}</i></span>`;
@@ -187,7 +187,10 @@ import { gsap, SplitText } from './gsap.js';
   document.fonts.ready.then(() => {
     measure();
     buildPx();
-    const st = SplitText.create('.mm-links a', { type: 'lines,chars', mask: 'lines' });
+    // SplitText remplace l'aria-label par le texte : on remet celui du lien (Moiré, la boutique)
+    const mmA = $$('.mm-links a'), mmAria = mmA.map((a) => a.getAttribute('aria-label'));
+    const st = SplitText.create(mmA, { type: 'lines,chars', mask: 'lines' });
+    mmA.forEach((a, i) => { if (mmAria[i]) a.setAttribute('aria-label', mmAria[i]); });
     mmLines = st.lines.map((l) => st.chars.filter((c) => l.contains(c)));
     mmChars = st.chars;
   });

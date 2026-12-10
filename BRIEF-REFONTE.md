@@ -178,6 +178,8 @@ Les phrases des projets (une par projet, champ `d` de `src/site/moteurs/fiches.j
 
 **Portage** : fait, sur la branche `claude/epic-clarke-b8ab0o` (rien sur `main`). Le site en ligne est le labo : mêmes moteurs, mêmes styles, mêmes images (seulement les 302 fichiers affichés). L'ancien site (composants, styles, médias, tests) est retiré. `/atelier`, `/a-propos` et `/contact` renvoient à l'accueil (`/contact` sur la signature et l'adresse). Ajouts : une page Mentions légales (lien dans le pied), les cartes de partage aux teintes des fiches, le favicon d'après le M du logo. Le fonctionnement est dans `src/site/README.md`.
 
-À trancher : le lien « Moiré » de la barre (la fiche pour l'instant, ou la boutique) ; garder ou non une page À propos.
+Tranché : le lien « Moiré » de la barre et du pied mène à la boutique (moire.supply, nouvel onglet, flèche ↗) ; la fiche du projet reste dans l'index.
+
+À trancher : garder ou non une page À propos.
 
 Reste à faire : le « go » pour fusionner dans `main` (mise en ligne).

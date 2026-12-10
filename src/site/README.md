@@ -61,6 +61,9 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
   D'une fiche à l'autre, le routeur change l'adresse et le titre, puis
   `projet.js` (`window.PJ.go()`) fait monter la teinte suivante, sans
   rechargement. Le retour arrière suit le même chemin.
+- « Moiré » (barre, menu du téléphone, pied) mène à la boutique,
+  moire.supply, dans un nouvel onglet. `hd.js` garde l'`aria-label` posé
+  sur le lien au lieu de le remplacer par son texte.
 
 ### Règles
 
