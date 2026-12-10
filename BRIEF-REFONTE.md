@@ -182,4 +182,4 @@ Tranché : le lien « Moiré » de la barre et du pied mène à la boutique (moi
 
 Tranché : pas de page À propos, mais un bloc sur l'accueil, entre l'index et la signature (une phrase, formation, ce que Rémi cherche, outils, CV). Il reste caché tant que ses infos ne sont pas remplies dans `PROPOS` (`src/lib/identite.ts`).
 
-Reste à faire : le « go » pour fusionner dans `main` (mise en ligne).
+**Mise en ligne** : « go » donné le 10 décembre 2026, branche fusionnée dans `main`. Cloudflare (Workers Builds) avait perdu l'accès au dépôt depuis octobre : l'app GitHub « Cloudflare Workers and Pages » a été rouverte au dépôt, puis ce commit a relancé le build.
