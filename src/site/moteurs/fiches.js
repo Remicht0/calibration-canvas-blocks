@@ -534,9 +534,9 @@ export const FICHES = [
           I('amosia', 'mockup-jean.webp', 1280, 1395, 'Le jean : une étiquette rouge, le A en bas de jambe', { col: '9 / span 4', mt: '5vh' }),
         ] } },
       { h: 'Avant Amosia : quatre marques, quatre tribus.',
-        p: 'L’échauffement du module : analyser un logo connu, puis le redessiner au feutre pour un autre public.',
+        p: 'L’échauffement du module : analyser un logo connu, puis le redessiner à la main pour un autre public.',
         note: 'Défile : chaque analyse laisse place aux versions redessinées.',
-        b: { t: 'ba', w: 1400, h: 990, la: 'Analyse', lb: 'Redessiné',
+        b: { t: 'ba', w: 1400, h: 990, large: 1, bas: 1, la: 'Analyse', lb: 'Redessiné',
              pairs: [
                { a: '/img/p/amosia/marque-tropicana.webp', b: '/img/p/amosia/tribu-tropicana.webp', cap: 'Tropicana, pour les sportifs' },
                { a: '/img/p/amosia/marque-canal.webp', b: '/img/p/amosia/tribu-canal.webp', cap: 'Canal+, pour les geeks' },
@@ -544,8 +544,8 @@ export const FICHES = [
                { a: '/img/p/amosia/marque-sncf.webp', b: '/img/p/amosia/tribu-sncf.webp', cap: 'La SNCF, pour les rappeurs' },
              ],
              steps: [
-               { m: 'Analyse', txt: 'Le logo existant, annoté à la main : histoire, forme, couleurs.' },
-               { m: 'Feutre', txt: 'Puis redessiné pour une tribu.' },
+               { m: 'Analyse', txt: 'Le logo existant, décortiqué : histoire, forme, symbole, couleur.' },
+               { m: 'À la main', txt: 'Puis redessiné au feutre et au crayon pour une tribu.' },
                { m: 'Quatre fois', txt: 'Sportifs, geeks, punks, rappeurs.' },
              ] } },
     ],

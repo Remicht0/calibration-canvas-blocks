@@ -227,6 +227,12 @@
 .ba-fg figcaption { display: flex; justify-content: space-between; width: min(100%, calc((100vh - 170px) * var(--r))); }
 .ba-pin .st { grid-column: 8 / span 4; }
 .b-ba-flat { display: grid; gap: 6vh; }
+/* planches en paysage à lire : plus large sur grand écran, étiquettes en bas (le titre des planches est en haut à gauche) */
+@media (min-width: 821px) {
+  .ba.large .ba-fg { grid-column: 1 / span 8; }
+  .ba.large .ba-pin .st { grid-column: 9 / span 4; }
+}
+.ba.bas .ba-ln b { top: auto; bottom: 12px; }
 
 /* le vocabulaire : un picto par case ; au survol, son tracé */
 .b-vocab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4vh var(--pad); }

@@ -96,7 +96,7 @@ const BLOCK = {
   ba: {
     html: (b, i) => (REDUCED
       ? `<div class="b-ba-flat">${b.pairs.map((p) => `<div class="b-row">${fig({ src: p.a, w: b.w, h: b.h, cap: `${b.la} : ${p.cap}` })}${fig({ src: p.b, w: b.w, h: b.h, cap: b.lb })}</div>`).join('')}</div>${steps(b.steps, 'flat')}`
-      : `<div class="ba" data-b="${i}" style="--h:${b.vh || 100 * b.pairs.length + 60}vh">
+      : `<div class="ba${b.large ? ' large' : ''}${b.bas ? ' bas' : ''}" data-b="${i}" style="--h:${b.vh || 100 * b.pairs.length + 60}vh">
       <div class="ba-pin">
         <figure class="fg ba-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="ba-fr" style="aspect-ratio:${b.w} / ${b.h}">
           <img class="ba-a" src="${b.pairs[0].a}" alt="${esc(b.la)}"><img class="ba-b" src="${b.pairs[0].b}" alt="${esc(b.lb)}">
