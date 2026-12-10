@@ -1,12 +1,12 @@
 {
-  "name": "MIRE — Graphiste indépendant",
+  "name": "MIRE — Rémi Marty, graphiste à Bordeaux",
   "short_name": "MIRE",
-  "description": "Graphiste indépendant à Bordeaux. Un site construit comme une image de calibration.",
+  "description": "Rémi Marty, graphiste à Bordeaux : identité visuelle, édition, image animée et sérigraphie.",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#000000",
+  "background_color": "#f2f2f0",
+  "theme_color": "#f2f2f0",
   "icons": [
     {
       "src": "/icons/icon-192.png",

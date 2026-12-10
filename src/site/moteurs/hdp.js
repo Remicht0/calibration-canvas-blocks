@@ -1,0 +1,173 @@
+// Porté du labo de la refonte (décembre 2026) : voir src/site/README.md.
+// Le header — « L'image, la couleur, le bitmap. » Le vide du milieu sert de page :
+// sous la souris, les travaux s'impriment en pavés (24, 12, puis 6 px) et se défont de même.
+// Chaque trait imprime un projet ; au trait suivant, le projet d'après. Sans souris (téléphone, ou souris
+// immobile), un curseur fantôme trace lentement au milieu, pour que le header ne soit jamais vide.
+// Le grand reste immobile, le petit bouge en bitmap. Avec « réduire les animations », rien.
+import { DPR, mk } from './liste-fx.js';
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const box = document.querySelector('.stage-hero');
+if (box && !REDUCED) {
+  // les images des neuf projets (js/images.js) : [id, numéro, projet, format]
+  const IMG = (window.MIRE_IMG || []).map(([id, n, t]) => [n, t, id]);
+  const CELL = 24; // le pavé : un pas de la grille, comme dans la liste
+  const LV = [24, 12, 6]; // les trois finesses d'impression
+  const STEP = 70; // ms par cran
+  const LIFE = 1300; // ms entre l'impression et le début du retour en gros pavés
+  const R = 2.2; // rayon de la brosse, en pavés
+
+  const cv = document.createElement('canvas');
+  cv.className = 'hdp';
+  cv.setAttribute('aria-hidden', 'true');
+  box.prepend(cv);
+  const g = cv.getContext('2d');
+  // la légende : le projet en train de s'imprimer, dans la colonne vide du pied du header
+  const cap = box.querySelector('.h-p0') || document.createElement('p');
+
+  let W = 0, H = 0, cols = 0, rows = 0;
+  // pour chaque image, trois petites toiles : l'image posée « en couverture » sur le header, réduite à 1 px par pavé
+  // on ne charge une image qu'au moment où elle approche (la courante et les trois suivantes)
+  const src = IMG.map(([n, t, id]) => ({ n, t, id, img: null, ok: false, lv: [] }));
+  const want = (o) => {
+    if (o.img) return;
+    o.img = new Image();
+    o.img.decoding = 'async';
+    o.img.onload = () => { o.ok = true; bake(o); };
+    o.img.src = `/img/s/${o.id}.webp`;
+  };
+  // l'ordre : tout est mélangé à chaque visite, deux traits de suite ne viennent jamais du même projet,
+  // et aucune image ne revient avant qu'on ait vu toutes les autres
+  const shuffle = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const deal = (prevT) => {
+    const by = {};
+    shuffle(src.map((o, i) => i)).forEach((i) => (by[src[i].t] = by[src[i].t] || []).push(i));
+    const out = [];
+    let last = prevT;
+    while (out.length < src.length) {
+      // un projet tiré au sort, d'autant plus souvent qu'il lui reste d'images (rien ne finit en grappe), jamais deux fois de suite
+      const ks = Object.keys(by).filter((q) => by[q].length && q !== last);
+      let k = ks.length ? null : Object.keys(by).find((q) => by[q].length);
+      if (!k) {
+        let r = Math.random() * ks.reduce((t, q) => t + by[q].length, 0);
+        k = ks.find((q) => (r -= by[q].length) < 0) || ks[ks.length - 1];
+      }
+      out.push(by[k].pop());
+      last = k;
+    }
+    return out;
+  };
+  let ORDER = deal(''), pos = 0;
+  const ahead = () => { for (let i = 0; i < 4; i++) want(src[ORDER[(pos + i) % ORDER.length]]); };
+  const bake = (o) => {
+    if (!o.ok || !W) return;
+    const iw = o.img.naturalWidth, ih = o.img.naturalHeight, s = Math.max(W / iw, H / ih);
+    o.lv = LV.map((p) => {
+      const c = mk(Math.ceil(W / p), Math.ceil(H / p)), x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(o.img, ((W - iw * s) / 2) / p, ((H - ih * s) / 2) / p, (iw * s) / p, (ih * s) / p);
+      return c;
+    });
+  };
+  const size = () => {
+    const r = box.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    // que des pavés entiers, et rien sur le pied du header : pas de pavé coupé au bord (il laissait un trait d'un pixel)
+    const foot = box.querySelector('.h-foot'), fy = foot ? foot.getBoundingClientRect().top - r.top - 16 : H;
+    cols = Math.floor(W / CELL); rows = Math.max(0, Math.floor(Math.min(H, fy) / CELL));
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+    src.forEach(bake);
+  };
+
+  // les pavés vivants : clé = colonne + rangée * cols
+  const live = new Map();
+  let cur = ORDER[0], strokeT = 0, lastMove = -1e9, lastStamp = 0;
+  const setCap = () => { const o = src[cur]; cap.innerHTML = `<span>${o.n}</span> ${o.t}`; };
+  const stamp = (x, y, now) => {
+    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), r = Math.ceil(R);
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      if (i * i + j * j > R * R + 0.3) continue;
+      const a = cx + i, b = cy + j;
+      if (a < 0 || b < 0 || a >= cols || b >= rows) continue;
+      const k = a + b * cols, c = live.get(k), held = now - LV.length * STEP;
+      // un pavé déjà imprimé reste net tant que la brosse repasse ; sinon il (re)naît
+      if (c && c.s === cur) { if (c.t0 < held) c.t0 = held; } else live.set(k, { a, b, s: cur, t0: now });
+    }
+  };
+  // le trait : des tampons tous les 10 px, pour ne pas laisser de trous
+  let px = null, py = null, who = '';
+  const brush = (x, y, now, by) => {
+    if (px === null || now - lastStamp > 400 || by !== who) { px = x; py = y; who = by; }
+    const d = Math.hypot(x - px, y - py), n = Math.max(1, Math.ceil(d / 10));
+    for (let i = 1; i <= n; i++) stamp(px + ((x - px) * i) / n, py + ((y - py) * i) / n, now);
+    px = x; py = y;
+    // un trait = un projet : après une pause, ou après un long trait, on passe au suivant
+    if (now - lastStamp > 650 || now - strokeT > 2600) { if (lastStamp) advance(); strokeT = now; setCap(); }
+    lastStamp = now;
+  };
+
+  // le trait suivant : l'image d'après dans l'ordre (si elle n'est pas encore arrivée, la première prête qui suit)
+  function advance() {
+    for (let tries = 0; tries < 6; tries++) {
+      pos++;
+      if (pos >= ORDER.length) { ORDER = deal(src[cur].t); pos = 0; }
+      if (src[ORDER[pos]].ok || tries === 5) break;
+    }
+    cur = ORDER[pos];
+    ahead();
+  }
+
+  const locked = () => document.body.classList.contains('locked');
+  const onMove = (e) => {
+    if (locked()) return;
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > rows * CELL) return;
+    lastMove = performance.now();
+    brush(x, y, lastMove, 'souris');
+  };
+  addEventListener('pointermove', onMove, { passive: true });
+
+  // le curseur fantôme : une boucle lente au milieu du header
+  let ghostT = Math.random() * 10;
+  const ghost = (now, dt) => {
+    ghostT += dt / 1000;
+    const x = W * (0.5 + 0.3 * Math.sin(ghostT * 0.47)), y = H * (0.52 + 0.2 * Math.sin(ghostT * 0.83 + 1.3));
+    brush(x, y, now, 'fantome');
+  };
+
+  let prev = performance.now(), vis = true;
+  // header hors de l'écran : on efface tout, rien ne reste figé sur la toile
+  const wipe = () => { live.clear(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); };
+  new IntersectionObserver(([en]) => { vis = en.isIntersecting; if (!vis) wipe(); }).observe(box);
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(64, now - prev);
+    prev = now;
+    if (!vis || !W) return;
+    if (!locked() && now - lastMove > 2200 && src[cur].ok) ghost(now, dt);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingEnabled = false;
+    const n = LV.length;
+    for (const [k, c] of live) {
+      const o = src[c.s];
+      if (!o.lv.length) continue;
+      const age = now - c.t0;
+      // impression : 24 → 12 → 6 ; tenue ; retour : 6 → 12 → 24 → plus rien
+      let l;
+      if (age < n * STEP) l = Math.floor(age / STEP);
+      else if (age < n * STEP + LIFE) l = n - 1;
+      else { const back = Math.floor((age - n * STEP - LIFE) / STEP); l = n - 2 - back; }
+      if (l < 0) { if (age > n * STEP + LIFE) live.delete(k); continue; }
+      // calé sur les pixels de l'écran : pas de jour ni de chevauchement entre deux pavés
+      const m = CELL / LV[l], x0 = Math.round(c.a * CELL * DPR), y0 = Math.round(c.b * CELL * DPR);
+      g.drawImage(o.lv[l], c.a * m, c.b * m, m, m, x0, y0, Math.round((c.a + 1) * CELL * DPR) - x0, Math.round((c.b + 1) * CELL * DPR) - y0);
+    }
+  };
+  addEventListener('resize', () => { size(); wipe(); });
+  ahead();
+  size();
+  setCap();
+  requestAnimationFrame(frame);
+}

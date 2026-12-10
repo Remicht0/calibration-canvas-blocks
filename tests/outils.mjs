@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const RACINE = fileURLToPath(new URL("..", import.meta.url));
-/** Pieces fabriquees a la volee (bobine y4m, photo de 48 Mpx). */
+/** Compteurs et pieces laisses par les suites. */
 export const ATELIER = path.join(RACINE, "tests", ".fixtures");
 /** Captures d'ecran laissees derriere pour inspection. */
 export const CAPTURES = path.join(RACINE, "tests", ".captures");
@@ -21,33 +21,12 @@ export const PORT = Number(process.env["MIRE_PORT"] ?? 4288);
 export const BASE = process.env["MIRE_BASE"] ?? `http://127.0.0.1:${PORT}`;
 export const CHROMIUM = process.env["MIRE_CHROMIUM"] ?? "/opt/pw-browsers/chromium";
 
-export const Y4M = path.join(ATELIER, "mire.y4m");
-export const GRANDE_PHOTO = path.join(ATELIER, "grande-photo.png");
-export const DAMIER = path.join(ATELIER, "damier.png");
-/** Photos d'essai (anciennes images de demonstration du gabarit) : matiere pour le miroir. */
-export const photo = (nom) => path.join(RACINE, "tests", "photos", nom);
-
-/** Les projets reels, lus dans la source : les suites n'ecrivent aucun nom de projet en dur. */
+/** Les fiches reelles, lues dans la source : les suites n'ecrivent aucun nom de projet en dur. */
 export const SLUGS = [
   ...fs
-    .readFileSync(path.join(RACINE, "src", "lib", "projects.ts"), "utf8")
-    .matchAll(/slug: "([^"]+)"/g),
+    .readFileSync(path.join(RACINE, "src", "site", "moteurs", "fiches.js"), "utf8")
+    .matchAll(/slug: '([^']+)'/g),
 ].map((m) => m[1]);
-
-/** Arguments Chromium : une camera factice alimentee par la bobine y4m. */
-export const CAMERA_FACTICE = [
-  "--no-sandbox",
-  "--use-fake-device-for-media-stream",
-  "--use-fake-ui-for-media-stream",
-  `--use-file-for-fake-video-capture=${Y4M}`,
-];
-
-/** Camera factice sans bobine : la mire verte tournante de Chromium. */
-export const CAMERA_MIRE = [
-  "--no-sandbox",
-  "--use-fake-device-for-media-stream",
-  "--use-fake-ui-for-media-stream",
-];
 
 export const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -97,56 +76,60 @@ process.on("exit", () => {
 /* Aides de page                                                      */
 /* ------------------------------------------------------------------ */
 
-/** Ouvre une page en gardant trace des erreurs de console. */
+/** Ouvre une page en gardant trace des erreurs de script et des fichiers manquants. */
 export async function nouvellePage(ctx) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   const erreurs = [];
-  page.on("console", (m) => {
-    if (m.type() === "error") erreurs.push(m.text());
-  });
+  const manquants = [];
   page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
+  page.on("console", (m) => {
+    // un fichier manquant est compte a part, avec son adresse
+    if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erreurs.push(m.text());
+  });
+  page.on("response", (r) => {
+    if (r.status() === 404 && r.request().resourceType() !== "document")
+      manquants.push(new URL(r.url()).pathname);
+  });
   page.erreurs = erreurs;
+  page.manquants = manquants;
   return page;
 }
 
-export const miroir = (page) => page.locator('section[data-mire="MIROIR"]');
-
-/** Va sur l'atelier, laisse passer la sequence d'entree, amene le miroir a l'ecran. */
-export async function allerAuMiroir(page, route = "/atelier") {
-  await page.goto(BASE + route, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(2600);
-  await miroir(page).scrollIntoViewIfNeeded();
+/** Defile toute la page par pas, comme une personne : les moteurs suivent le defilement. */
+export async function defiler(page, pas = 0.8) {
+  const h = await page.evaluate(() => innerHeight);
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total + h; y += Math.round(h * pas)) {
+    await page.evaluate((v) => scrollTo(0, v), y);
+    await page.waitForTimeout(45);
+  }
   await page.waitForTimeout(500);
 }
 
-/** Espionne getUserMedia : les pistes restent lisibles apres que React a lache sa reference. */
-export const ESPION = `
-window.__flux = [];
-window.__contraintes = [];
-if (navigator.mediaDevices) {
-  const orig = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-  navigator.mediaDevices.getUserMedia = async (c) => {
-    window.__contraintes.push(JSON.stringify(c));
-    if (window.__delai) await new Promise((r) => setTimeout(r, window.__delai));
-    const s = await orig(c);
-    window.__flux.push(s);
-    return s;
-  };
-}
-window.__delai = 0;
-window.__etats = () => window.__flux.flatMap((s) => s.getTracks().map((t) => t.readyState));
-`;
-
-/** Compte les trames de video reellement peintes dans un canvas. */
-export const COMPTE_TRAMES = `
-window.__draws = 0;
-const od = CanvasRenderingContext2D.prototype.drawImage;
-CanvasRenderingContext2D.prototype.drawImage = function (src, ...rest) {
-  if (src instanceof HTMLVideoElement) window.__draws++;
-  return od.call(this, src, ...rest);
-};
-`;
-
-export const etats = (page) => page.evaluate(() => window.__etats());
-export const trames = (page) => page.evaluate(() => window.__draws);
+/** Ce qui depasse de la largeur de l'ecran (hors elements fixes ou rognes par un parent). */
+export const debordements = (page) =>
+  page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const out = [];
+    const rogne = (el) => {
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const o = getComputedStyle(a);
+        if (/(hidden|clip|auto|scroll)/.test(o.overflowX + o.overflow)) return true;
+      }
+      return false;
+    };
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") continue;
+      if (el.closest('[aria-hidden="true"], .lab, .mm')) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if ((r.right > vw + 1 || r.left < -1) && !rogne(el))
+        out.push(`${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`);
+    }
+    return {
+      page: document.documentElement.scrollWidth - vw,
+      elements: [...new Set(out)].slice(0, 8),
+    };
+  });

@@ -1,0 +1,888 @@
+// Porté du labo de la refonte (décembre 2026) : voir src/site/README.md.
+import { gsap, SplitText } from './gsap.js';
+// Étape 7 — la fiche projet (v2 : on comprend la construction, de A à Z).
+// projet.html#p=<slug>. La tête en teinte pleine (celle de la liste), le titre qui monte lettre à lettre,
+// une couverture qui s'ouvre, le fil rouge en trois temps (le sujet, l'idée, la fabrication), puis les chapitres.
+// Chaque chapitre : un repère, un titre, une explication courte, et un bloc qui montre le travail.
+// Le grand bouge de façon fluide (vidéo pilotée au défilement, construction, avant/après) ;
+// le petit s'imprime en pavés (24, 12, 6 px), comme le header. Sans animation : tout est posé, rien ne colle.
+import { FICHES } from './fiches.js';
+import { EMBLEME } from './embleme.js';
+import { DPR, mk, clamp, printText } from './liste-fx.js';
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const main = $('#pj');
+const LV = [24, 12, 6], STEP = 48;
+const io3 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const pad2 = (n) => String(n).padStart(2, '0');
+const tc = (s) => `${pad2(Math.floor(s / 60))}:${pad2(Math.floor(s % 60))}`;
+const preload = (srcs) => srcs.forEach((s) => { const im = new Image(); im.src = s; });
+
+// ——————————————————————————————————————————————————————————————
+// LE GABARIT
+// ——————————————————————————————————————————————————————————————
+const media = (it) => (it.video
+  ? `<video data-src="${it.src}" muted loop playsinline preload="none" aria-label="${esc(it.cap)}"></video>`
+  : `<img data-src="${it.src}" alt="${esc(it.cap)}" decoding="async">`);
+const fig = (it, cls = '', style = '') => `
+  <figure class="fg ${it.cut ? 'cut' : ''} ${it.big ? 'big' : ''} ${it.px ? 'px' : ''} ${it.w / it.h < 0.75 ? 'tall' : ''} ${it.ph ? 'ph' : ''} ${cls}" style="--r:${(it.w / it.h).toFixed(4)};${style}">
+    <div class="fr wait" style="aspect-ratio:${it.w} / ${it.h}">${media(it)}</div>
+    ${it.cap ? `<figcaption class="mono">${esc(it.cap)}</figcaption>` : ''}
+  </figure>`;
+// la liste des étapes d'un bloc piloté au défilement : un repère, une phrase ; l'étape en cours est pleine
+const steps = (list, cls = '') => `<ol class="st ${cls}">${list.map((s, k) => `
+  <li data-k="${k}"><span class="mono">${esc(s.m || pad2(k + 1))}</span><p>${esc(s.txt)}</p></li>`).join('')}</ol>`;
+
+// Chaque bloc : html(b, i) et, au besoin, wire(el, b) pour l'animer. data-b = son numéro.
+const BLOCK = {
+  row: { html: (b) => `<div class="b-row ${b.wrap ? 'wrap' : ''}">${b.items.map((it) => fig(it)).join('')}</div>` },
+  stack: { html: (b) => `<div class="b-stack">${b.items.map((it) => fig(it)).join('')}</div>` },
+  band: { html: (b) => `<div class="b-band">${fig(b.item, 'pad')}</div>` },
+  wide: { html: (b) => `<div class="b-wide">${fig(b.item)}</div>` },
+  solo: { html: (b) => `<div class="b-solo">${fig(b.item, '', `grid-column:${b.col}`)}</div>` },
+  strip: { html: (b) => `<div class="b-strip" style="--c:${b.cols}">${b.items.map((it) => fig(it)).join('')}</div>` },
+  mosaic: { html: (b) => `<div class="b-mosaic">${b.items.map((it) => fig(it, '', `grid-column:${it.col};margin-top:${it.mt || 0}`)).join('')}</div>` },
+  loops: { html: (b) => `<div class="b-loops" style="--c:${b.items.length}">${b.items.map((it) => fig(it)).join('')}</div>` },
+  float: { html: (b) => `<div class="b-float">${b.items.map((it) => fig(it)).join('')}</div>` },
+  phones: { html: (b) => `<div class="b-phones">${b.items.map((it) => fig(it, 'ph')).join('')}${fig(b.side)}</div>` },
+  stamp: { html: (b, i) => `<div class="b-stamp" data-b="${i}">
+      <div class="stp">
+        <div class="stp-sheet" tabindex="0" role="button" aria-label="La feuille : appuie pour tamponner l’emblème"><canvas></canvas></div>
+        <div class="stp-ui mono"><span>Encre<span class="stp-ink">${'<i></i>'.repeat(9)}</span></span><span><button type="button" class="stp-re">Réencrer</button> · <button type="button" class="stp-cl">Effacer</button></span></div>
+      </div>${fig(b.side)}</div>`, wire: (el) => stamp(el) },
+  // une suite d'images rejouée au défilement (le plongeon, le film en dix images)
+  scrub: {
+    html: (b, i) => (REDUCED
+      ? `<div class="b-strip" style="--c:5">${b.frames.map((f, k) => fig({ src: f, w: b.w, h: b.h, px: b.px, cap: b.steps ? '' : (k ? '' : b.cap) })).join('')}</div>${b.steps ? steps(b.steps, 'flat') : ''}${b.side ? `<div class="b-row" style="margin-top:8vh;width:40%;margin-left:auto">${fig(b.side)}</div>` : ''}`
+      : `<div class="scrub ${b.side ? '' : 'solo'}" data-b="${i}" style="--h:${b.vh || 270}vh">
+      <div class="scrub-pin">
+        <figure class="fg scrub-fr ${b.px ? 'px' : ''}" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><img alt="${esc(b.cap)}" src="${b.frames[0]}"></div>
+          <figcaption class="scrub-ui mono"><span>${esc(b.cap)}</span><span class="scrub-tl">${'<i></i>'.repeat(b.frames.length)}</span><span>${esc(b.unit || 'Image')} <b class="scrub-n">${esc(b.labels ? b.labels[0] : '01')}</b>${b.labels ? '' : ` / ${pad2(b.frames.length)}`}</span></figcaption></figure>
+        ${b.side ? `<div class="scrub-side">${fig(b.side)}</div>` : ''}
+        ${b.steps ? steps(b.steps) : ''}
+      </div></div>`),
+    wire: scrub,
+  },
+  // une vidéo pilotée au défilement : le défilement est la tête de lecture
+  scrubv: {
+    html: (b, i) => (REDUCED
+      ? `<div class="sv flat" data-b="${i}"><figure class="fg sv-fr"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><video src="${b.src}" muted playsinline controls preload="metadata" aria-label="${esc(b.cap)}"></video></div>
+          <figcaption class="mono">${esc(b.cap)}</figcaption></figure>${steps(b.steps, 'flat')}</div>`
+      : `<div class="sv" data-b="${i}" style="--h:${b.vh || 400}vh">
+      <div class="sv-pin">
+        <figure class="fg sv-fr" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><video muted playsinline preload="none" aria-label="${esc(b.cap)}"></video></div>
+          <figcaption class="sv-ui mono"><span>${esc(b.cap)}</span><span class="sv-bar"><i></i>${b.steps.map((s) => `<b style="left:${(100 * s.t / b.dur).toFixed(2)}%"></b>`).join('')}</span><span class="sv-tc">${b.fps ? `Image 01 / ${pad2(Math.round(b.dur * b.fps))}` : `${tc(0)} / ${tc(b.dur)}`}</span></figcaption></figure>
+        ${steps(b.steps)}
+      </div></div>`),
+    wire: scrubv,
+  },
+  // la construction : l'image, puis ses contours, puis ses points (et un gros plan)
+  build: {
+    html: (b, i) => `<div class="bd ${REDUCED ? 'flat' : ''} ${b.svg ? 'has-svg' : ''}" data-b="${i}" data-s="${b.steps[0].s}" style="--h:${b.vh || 80 * (b.steps.length + 1)}vh;--bbg:${b.bg || 'transparent'}">
+      <div class="bd-pin">
+        <figure class="fg bd-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="bd-fr" style="aspect-ratio:${b.w} / ${b.h}">
+          <div class="bd-z"><img class="bd-im" data-src="${b.img}" alt="${esc(b.cap)}">${b.trait ? `<img class="bd-tr" data-src="${b.trait}" alt="">` : ''}${b.svg ? '<div class="bd-svg"></div>' : ''}</div>
+          ${b.zoom ? `<img class="bd-zm" data-src="${b.zoom.src}" alt="">` : ''}
+        </div>
+        <figcaption class="mono"><span>${esc(b.cap)}</span>${b.svg ? `<span class="bd-lg"><i class="sq"></i>point d’ancrage${b.handles ? ' <i class="hd"></i>poignée' : ''}</span>` : ''}</figcaption></figure>
+        ${steps(b.steps)}
+      </div></div>`,
+    wire: build,
+  },
+  // avant / après : la photo, puis la maquette montée par-dessus
+  ba: {
+    html: (b, i) => (REDUCED
+      ? `<div class="b-ba-flat">${b.pairs.map((p) => `<div class="b-row">${fig({ src: p.a, w: b.w, h: b.h, cap: `${b.la} : ${p.cap}` })}${fig({ src: p.b, w: b.w, h: b.h, cap: b.lb })}</div>`).join('')}</div>${steps(b.steps, 'flat')}`
+      : `<div class="ba" data-b="${i}" style="--h:${b.vh || 100 * b.pairs.length + 60}vh">
+      <div class="ba-pin">
+        <figure class="fg ba-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="ba-fr" style="aspect-ratio:${b.w} / ${b.h}">
+          <img class="ba-a" src="${b.pairs[0].a}" alt="${esc(b.la)}"><img class="ba-b" src="${b.pairs[0].b}" alt="${esc(b.lb)}">
+          <span class="ba-ln start"><b class="mono ba-la">${esc(b.la)}</b><b class="mono ba-lb">${esc(b.lb)}</b></span>
+        </div><figcaption class="mono"><span class="ba-cap">${esc(b.pairs[0].cap)}</span><span class="cy-n">01 / ${pad2(b.pairs.length)}</span></figcaption></figure>
+        ${steps(b.steps)}
+      </div></div>`),
+    wire: ba,
+  },
+  // le vocabulaire : chaque picto, détouré ; au survol (ou au toucher), son tracé
+  vocab: {
+    html: (b, i) => `<div class="b-vocab" data-b="${i}">${b.items.map((it) => `
+      <figure class="fg vc" tabindex="0" aria-label="${esc(it.cap)} : forme pleine, puis tracé">
+        <div class="fr wait"><img data-src="${it.a}" alt="${esc(it.cap)}" decoding="async"><img class="vc-b" data-src="${it.b}" alt="" decoding="async"></div>
+        <figcaption class="mono">${esc(it.cap)}</figcaption></figure>`).join('')}</div>`,
+    wire: (el) => vocab(el),
+  },
+  cycle: {
+    html: (b, i) => `<div class="b-cycle ${b.ms ? 'fast' : ''}" data-b="${i}">${b.sets.map((s, k) => `
+      <figure class="fg cy" data-set="${k}" style="--r:${(s.w / s.h).toFixed(4)};${s.col ? `grid-column:${s.col};margin-top:${s.mt || 0}` : ''}">
+        <div class="fr wait" style="aspect-ratio:${s.w} / ${s.h}"><img data-src="${s.frames[0]}" alt="${esc(s.cap)}" decoding="async"></div>
+        <figcaption class="mono">${esc(s.cap)}<span class="cy-n">${pad2(1)} / ${pad2(s.frames.length)}</span></figcaption>
+      </figure>`).join('')}</div>`,
+    wire: cycle,
+  },
+  // le film entier, avec son : il démarre muet à l'écran, le son se met d'un geste ; les étapes servent de chapitres
+  film: {
+    html: (b, i) => `<div class="fm" data-b="${i}">
+      <figure class="fg fm-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fm-fr" style="aspect-ratio:${b.w} / ${b.h}">
+        <video playsinline muted preload="none" poster="${b.poster}" aria-label="${esc(b.cap)}"></video>
+        <button type="button" class="fm-big mono">Lire le film</button></div>
+        <figcaption class="sv-ui fm-ui mono">
+          <button type="button" class="fm-pp">Lire</button>
+          <span class="sv-bar fm-bar" role="slider" tabindex="0" aria-label="Position dans le film" aria-valuemin="0" aria-valuemax="${Math.round(b.dur)}" aria-valuenow="0"><i></i>${b.steps.map((s) => `<b style="left:${(100 * s.t / b.dur).toFixed(2)}%"></b>`).join('')}</span>
+          <span class="sv-tc fm-tc">${tc(0)} / ${tc(Math.round(b.dur))}</span>
+          <button type="button" class="fm-snd" aria-pressed="false">Son coupé</button>
+        </figcaption></figure>
+      <ol class="st fm-st">${b.steps.map((s, k) => `
+        <li data-k="${k}"><button type="button" class="mono" aria-label="Aller à ${tc(s.t)}">${tc(s.t)}</button><p>${esc(s.txt)}</p></li>`).join('')}</ol>
+    </div>`,
+    wire: film,
+  },
+  // un logo et un parcours en quelques temps (Augure)
+  parcours: { html: (b) => `<div class="b-parc ${b.wide ? 'w8' : ''}">${fig(b.item)}${steps(b.steps, 'flat')}</div>` },
+  // la plume : chaque barbe est un instant du chant ; au défilement, elles poussent une à une le long de la tige
+  plume: {
+    html: (b, i) => `<div class="pl ${REDUCED ? 'flat' : ''}" data-b="${i}" style="--h:${b.vh || 320}vh">
+      <div class="pl-pin">
+        <figure class="fg pl-fg"><div class="pl-fr"><canvas aria-label="${esc(b.cap)}" role="img"></canvas></div>
+          <figcaption class="sv-ui mono"><span>${esc(b.cap)}</span><span class="sv-bar"><i></i></span><span class="sv-tc pl-n">Barbe 0 / 0</span></figcaption></figure>
+        ${steps(b.steps, 'row')}
+      </div></div>`,
+    wire: plume,
+  },
+  travel: {
+    html: (b, i) => `<div class="travel" data-b="${i}"><div class="travel-pin">
+      <div class="travel-tr">${b.items.map((f) => fig({ src: f, w: b.w, h: b.h, cap: '' })).join('')}</div>
+      <div class="travel-ui mono"><span>Plan <b class="tv-n">01</b> / ${pad2(b.items.length)}</span><span class="travel-bar"><i></i></span><span>${esc(b.cap || '')}</span></div>
+    </div></div>`,
+    wire: (el) => travel(el),
+  },
+};
+
+const cover = (f) => {
+  const c = f.cover;
+  if (c.t === 'fold') return '';
+  return `<figure class="fg pj-cv" data-place="${c.place}"><div class="fr" style="aspect-ratio:${c.w} / ${c.h}">${c.video
+    ? `<video src="${c.src}" muted loop playsinline autoplay preload="auto" aria-label="${esc(c.cap)}"></video>`
+    : `<img src="${c.src}" alt="${esc(c.cap)}">`}</div><figcaption class="mono">${esc(c.cap)}</figcaption></figure>`;
+};
+
+const FIL = ['Le sujet', 'L’idée', 'La fabrication'];
+let B = []; // les blocs de la fiche en cours, par numéro
+const render = (f) => {
+  const i = FICHES.indexOf(f), nx = FICHES[(i + 1) % FICHES.length];
+  const place = f.cover.t === 'fold' ? 'fold' : f.cover.place;
+  B = [];
+  main.dataset.body = f.body;
+  main.dataset.slug = f.slug;
+  main.style.setProperty('--tbg', f.tint[0]);
+  main.style.setProperty('--tfg', f.tint[1]);
+  main.style.setProperty('--acc', f.acc || f.tint[0]);
+  document.title = `${f.t} — MIRE, Rémi Marty`;
+  main.innerHTML = `
+    <section class="pj-head c-${place}">
+      <p class="pj-n mono"><span>(${f.n}) / ${pad2(FICHES.length)}</span><a href="/#ls">← Index</a></p>
+      ${place === 'droite' ? cover(f) : ''}
+      <h1 class="pj-t">${f.tl}</h1>
+      <div class="pj-meta">
+        <dl><dt class="mono">Type</dt><dd class="pr0">${esc(f.k)}</dd></dl>
+        <dl><dt class="mono">Année</dt><dd class="pr0">${esc(f.y)}</dd></dl>
+        <dl><dt class="mono">Cadre</dt><dd class="pr0">${esc(f.c)}</dd></dl>
+        <p class="pj-d pr0">${esc(f.d)}</p>
+      </div>
+    </section>
+    ${place === 'pleine' ? `<section class="pj-full">${cover(f)}</section>` : ''}
+    ${place === 'fold' ? `<section class="fold"><div class="fold-pin"><div class="fold-st">${f.cover.volets.map((s, k) => `<div class="v"><img src="${s}" alt="Volet ${k + 1}"><i></i></div>`).join('')}</div>
+      <p class="fold-cap mono">${esc(f.cover.cap)}</p><p class="fold-ct mono">Défile : il se déplie</p></div></section>` : ''}
+    ${f.fil ? `<section class="pj-fil"><h2 class="mono">Le fil rouge</h2><ol>${f.fil.map((t, k) => `
+      <li><span class="mono">(${'ABC'[k]}) ${FIL[k]}</span><p class="pr1">${esc(t)}</p></li>`).join('')}</ol></section>` : ''}
+    ${f.ch.map((c, k) => {
+      const n = B.push(c.b) - 1;
+      return `
+    <section class="pj-ch ${k % 2 ? 'alt' : ''}" data-t="${c.b.t}">
+      <header><span class="pj-k mono">(${pad2(k + 1)})</span><h2 class="pj-h">${esc(c.h)}</h2></header>
+      ${c.p || c.note ? `<div class="pj-x">${c.p ? `<p class="pj-p">${esc(c.p)}</p>` : ''}${c.note ? `<p class="pj-note mono">${esc(c.note)}</p>` : ''}</div>` : ''}
+      <div class="pj-b">${BLOCK[c.b.t].html(c.b, n)}</div>
+    </section>`;
+    }).join('')}
+    ${f.credits ? `<section class="pj-cr"><p class="mono">${esc(f.credits)}</p></section>` : '<section class="pj-cr"></section>'}
+    <a class="pj-next" href="/projet/${nx.slug}" style="--nbg:${nx.tint[0]};--nfg:${nx.tint[1]}">
+      <span class="mono"><span>Projet suivant</span><span>(${nx.n})</span></span>
+      <b>${nx.t} <span class="ar">→</span></b>
+    </a>`;
+};
+
+// ——————————————————————————————————————————————————————————————
+// LE MOTEUR : un seul tour de rAF, des « tickers » branchés sur le défilement
+// ——————————————————————————————————————————————————————————————
+let ticks = [], cleanups = [], dirty = true, lastY = -1;
+const onTick = (fn) => ticks.push(fn);
+const later = (fn) => cleanups.push(fn);
+addEventListener('resize', () => { dirty = true; ticks.forEach((t) => t.size && t.size()); });
+const loop = () => {
+  requestAnimationFrame(loop);
+  if (scrollY === lastY && !dirty) return;
+  lastY = scrollY; dirty = false;
+  const vh = innerHeight;
+  for (const t of ticks) t(vh);
+};
+requestAnimationFrame(loop);
+// progression d'une section collante : 0 quand elle touche le haut, 1 quand elle le quitte
+const prog = (el, vh) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - vh)); };
+// une section proche de l'écran (pour ne rien calculer ni charger trop tôt)
+const near = (el, fn, margin = '150% 0px') => {
+  const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin });
+  o.observe(el);
+  later(() => o.disconnect());
+};
+// l'étape en cours d'une liste : pleine ; les autres en retrait
+const stepOn = (ol, k) => {
+  if (!ol || ol._k === k) return;
+  ol._k = k;
+  $$('li', ol).forEach((li, j) => { li.classList.toggle('on', j === k); li.classList.toggle('past', j < k); });
+};
+
+// ——————————————————————————————————————————————————————————————
+// L'IMPRESSION : la petite image arrive en pavés de 24, puis 12, puis 6 px, puis nette
+// ——————————————————————————————————————————————————————————————
+const ready = (el) => new Promise((res) => {
+  if (el.tagName === 'VIDEO') {
+    if (el.readyState >= 2) return res();
+    el.addEventListener('loadeddata', res, { once: true });
+    el.addEventListener('error', res, { once: true });
+  } else {
+    if (el.complete && el.naturalWidth) return (el.decode ? el.decode().catch(() => {}) : Promise.resolve()).then(res);
+    el.addEventListener('load', () => (el.decode ? el.decode().catch(() => {}) : Promise.resolve()).then(res), { once: true });
+    el.addEventListener('error', res, { once: true });
+  }
+});
+const load = (el) => {
+  if (!el || !el.dataset.src || el.getAttribute('src')) return;
+  if (el.tagName === 'VIDEO') el.preload = 'auto';
+  el.src = el.dataset.src;
+};
+const capOf = (fr) => fr.parentElement.querySelector(':scope > figcaption');
+function print(fr, el) {
+  const reveal = () => {
+    fr.classList.remove('wait');
+    if (el.tagName === 'VIDEO' && fr.dataset.vis === '1') el.play().catch(() => {});
+    const cap = capOf(fr);
+    if (cap && !REDUCED && cap.textContent.trim()) printText(cap, getComputedStyle(cap).color, 0.34);
+  };
+  const r = fr.getBoundingClientRect(), W = r.width, H = r.height;
+  const iw = el.naturalWidth || el.videoWidth, ih = el.naturalHeight || el.videoHeight;
+  if (REDUCED || !W || !iw) return reveal();
+  const cs = getComputedStyle(el), fit = cs.objectFit;
+  // l'image peut avoir une marge intérieure (les pictos) : on imprime dans sa boîte de contenu
+  const pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+  const bw = W - 2 * pl, bh = H - 2 * pt;
+  const s = fit === 'contain' ? Math.min(bw / iw, bh / ih) : Math.max(bw / iw, bh / ih);
+  const dw = iw * s, dh = ih * s, dx = pl + (bw - dw) / 2, dy = pt + (bh - dh) / 2;
+  const cv = mk(Math.round(W * DPR), Math.round(H * DPR)), g = cv.getContext('2d');
+  cv.className = 'pv';
+  fr.appendChild(cv);
+  const lv = LV.map((p) => {
+    const c = mk(Math.ceil(W / p), Math.ceil(H / p)), x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(el, dx / p, dy / p, dw / p, dh / p);
+    return [p, c];
+  });
+  let k = 0;
+  const step = () => {
+    if (k >= lv.length) { cv.remove(); return reveal(); }
+    const [p, c] = lv[k++];
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, cv.width, cv.height);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(c, 0, 0, c.width, c.height, 0, 0, Math.round(c.width * p * DPR), Math.round(c.height * p * DPR));
+    if (k === 1) fr.classList.add('inked');
+    setTimeout(step, STEP);
+  };
+  step();
+}
+function wireFigures(root) {
+  const frs = $$('.fr.wait', root);
+  const nearO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    nearO.unobserve(e.target);
+    $$('[data-src]', e.target).forEach(load);
+  }), { rootMargin: '120% 0px' });
+  const see = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    see.unobserve(e.target);
+    const el = e.target.querySelector('img, video');
+    $$('[data-src]', e.target).forEach(load);
+    ready(el).then(() => print(e.target, el));
+  }), { threshold: 0.18 });
+  frs.forEach((fr) => { nearO.observe(fr); see.observe(fr); });
+  // les vidéos jouent à l'écran, s'arrêtent hors de l'écran
+  const play = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target.querySelector('video');
+    if (!v) return;
+    e.target.dataset.vis = e.isIntersecting ? '1' : '0';
+    if (e.isIntersecting && !e.target.classList.contains('wait')) v.play().catch(() => {});
+    else if (!e.isIntersecting) v.pause();
+  }), { threshold: 0.1 });
+  $$('.fr', root).forEach((fr) => { if (fr.querySelector('video[data-src]')) play.observe(fr); });
+  // les textes (fil rouge, explications) s'impriment en entrant
+  const txt = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    txt.unobserve(e.target);
+    e.target.style.visibility = '';
+    printText(e.target, getComputedStyle(e.target).color, 0.38);
+  }), { threshold: 0.5 });
+  if (!REDUCED) $$('.pr1, .pj-p', root).forEach((el) => { el.style.visibility = 'hidden'; txt.observe(el); });
+  later(() => { nearO.disconnect(); see.disconnect(); play.disconnect(); txt.disconnect(); });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LA TÊTE : le titre monte lettre à lettre, les infos s'impriment, la couverture s'ouvre
+// ——————————————————————————————————————————————————————————————
+function head(f) {
+  const t = $('.pj-t', main), cv = $('.pj-head .pj-cv .fr', main);
+  if (REDUCED || !window.gsap) return;
+  if (window.SplitText) {
+    const sp = new SplitText(t, { type: 'lines,chars', linesClass: 'lm', charsClass: 'ch' });
+    gsap.from(sp.chars, { yPercent: 112, rotation: 14, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.018, delay: 0.05 });
+    later(() => sp.revert());
+  }
+  const prs = $$('.pr0', main);
+  prs.forEach((el) => { el.style.visibility = 'hidden'; });
+  document.fonts.ready.then(() => prs.forEach((el, k) => setTimeout(() => {
+    el.style.visibility = '';
+    printText(el, f.tint[1], 0.4);
+  }, 260 + k * 70)));
+  if (cv) {
+    gsap.fromTo(cv, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut', delay: 0.12 });
+    gsap.fromTo(cv.firstElementChild, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'expo.out', delay: 0.12 });
+  }
+}
+
+// la couverture pleine : elle part des marges et finit bord à bord
+function fullCover() {
+  const s = $('.pj-full', main);
+  if (!s) return;
+  const fr = $('.fr', s), v = $('video', s);
+  if (v) { const o = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.05 }); o.observe(s); later(() => o.disconnect()); }
+  if (REDUCED) return;
+  onTick((vh) => {
+    const r = s.getBoundingClientRect(), p = io3(clamp((vh - r.top) / (vh * 0.9)));
+    const m = Math.max(16, Math.min(32, innerWidth * 0.022)) * (1 - p);
+    fr.style.clipPath = `inset(0 ${m.toFixed(1)}px)`;
+    fr.firstElementChild.style.transform = `scale(${(1.08 - 0.08 * p).toFixed(4)})`;
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// CHAMPITHÈQUE : le livret se déplie en zigzag
+// ——————————————————————————————————————————————————————————————
+function fold(f) {
+  const sec = $('.fold', main);
+  if (!sec) return;
+  const st = $('.fold-st', sec), vs = $$('.v', st), sh = $$('.v i', st), ct = $('.fold-ct', sec);
+  const n = vs.length, ratio = f.cover.w / f.cover.h, open = () => Math.cos((innerWidth < 820 ? 55 : 0) * Math.PI / 180);
+  let pw = 0, ph = 0;
+  const size = () => {
+    pw = Math.min((innerWidth * 0.9) / (n * open()), innerHeight * 0.74 * ratio);
+    ph = pw / ratio;
+    st.style.width = `${pw * n}px`; st.style.height = `${ph}px`;
+    vs.forEach((v) => { v.style.width = `${pw}px`; v.style.height = `${ph}px`; });
+  };
+  size();
+  const draw = (p) => {
+    const lo = innerWidth < 820 ? 55 : 0, th = (lo + (1 - p) * (80 - lo)) * (Math.PI / 180), c = Math.cos(th), s = Math.sin(th);
+    const off = (pw * n - n * pw * c) / 2;
+    vs.forEach((v, i) => {
+      const x = off + i * pw * c;
+      v.style.transformOrigin = '0 50%';
+      v.style.transform = i % 2 === 0
+        ? `translate3d(${x}px,0,0) rotateY(${th}rad)`
+        : `translate3d(${x}px,0,${-pw * s}px) rotateY(${-th}rad)`;
+      sh[i].style.opacity = ((i % 2 ? 0.32 : 0.08) * s).toFixed(3);
+    });
+    st.style.transform = `rotateX(${(8 * (1 - p)).toFixed(2)}deg)`;
+    ct.textContent = p > 0.97 ? 'Ouvert : sept volets' : 'Défile : il se déplie';
+  };
+  if (REDUCED) { draw(1); return; }
+  const t = (vh) => draw(io3(clamp(prog(sec, vh) / 0.85)));
+  t.size = size;
+  onTick(t);
+}
+
+// ——————————————————————————————————————————————————————————————
+// UNE SUITE D'IMAGES rejouée au défilement (le plongeon, le film en dix images)
+// ——————————————————————————————————————————————————————————————
+function scrub(sec, b) {
+  if (REDUCED) return;
+  const img = $('.scrub-fr img', sec), tl = $$('.scrub-tl i', sec), num = $('.scrub-n', sec), ol = $('.st', sec);
+  near(sec, () => preload(b.frames));
+  let cur = -1;
+  onTick((vh) => {
+    const k = Math.min(b.frames.length - 1, Math.floor(clamp(prog(sec, vh) / 0.94) * b.frames.length));
+    if (k === cur) return;
+    cur = k;
+    img.src = b.frames[k];
+    tl.forEach((i, j) => i.classList.toggle('on', j <= k));
+    num.textContent = b.labels ? b.labels[k] : pad2(k + 1);
+    if (ol) { let s = 0; b.steps.forEach((st, j) => { if (k >= st.k) s = j; }); stepOn(ol, s); }
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// UNE VIDÉO PILOTÉE AU DÉFILEMENT : toutes les images sont des images clés, on peut sauter n'importe où
+// ——————————————————————————————————————————————————————————————
+function scrubv(sec, b) {
+  if (REDUCED) return;
+  const v = $('video', sec), bar = $('.sv-bar i', sec), out = $('.sv-tc', sec), ol = $('.st', sec);
+  const nF = b.fps ? Math.round(b.dur * b.fps) : 0;
+  let want = 0;
+  const seek = () => {
+    if (v.readyState < 1 || v.seeking) return;
+    const d = v.duration || b.dur, t = Math.min(d - 0.04, want);
+    if (Math.abs(v.currentTime - t) < 0.5 / (b.fps || 20)) return;
+    v.currentTime = t;
+  };
+  v.addEventListener('seeked', seek);
+  v.addEventListener('loadedmetadata', seek);
+  near(sec, () => {
+    v.preload = 'auto';
+    v.src = b.src;
+    // certains navigateurs ne chargent rien tant que la vidéo n'a pas joué : un « play » muet, aussitôt arrêté
+    const pr = v.play();
+    if (pr) pr.then(() => { v.pause(); seek(); }).catch(() => {});
+  });
+  onTick((vh) => {
+    const p = clamp(prog(sec, vh) / 0.96);
+    want = p * b.dur;
+    bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    out.textContent = nF ? `Image ${pad2(Math.min(nF, 1 + Math.floor(p * nF)))} / ${pad2(nF)}` : `${tc(want)} / ${tc(b.dur)}`;
+    let s = 0;
+    b.steps.forEach((st, j) => { if (want >= st.t) s = j; });
+    stepOn(ol, s);
+    seek();
+  });
+  later(() => { v.pause(); v.removeAttribute('src'); v.load(); });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LE FILM ENTIER : muet quand il entre à l'écran (sauf mouvement réduit), en pause quand il sort.
+// Le son, la lecture et la position restent à la main : barre cliquable, flèches, chapitres.
+// ——————————————————————————————————————————————————————————————
+function film(sec, b) {
+  const v = $('video', sec), bar = $('.fm-bar', sec), fill = $('i', bar), out = $('.fm-tc', sec), ol = $('.st', sec);
+  const pp = $('.fm-pp', sec), big = $('.fm-big', sec), snd = $('.fm-snd', sec);
+  let held = false, seen = false, raf = 0;
+  const dur = () => v.duration || b.dur;
+  const arm = () => { if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = b.src; } };
+  const draw = () => {
+    const t = v.currentTime || 0, p = clamp(t / dur());
+    fill.style.transform = `scaleX(${p.toFixed(4)})`;
+    out.textContent = `${tc(t)} / ${tc(Math.round(dur()))}`;
+    bar.setAttribute('aria-valuenow', Math.round(t));
+    let s = 0;
+    b.steps.forEach((st, j) => { if (t >= st.t - 0.05) s = j; });
+    stepOn(ol, s);
+  };
+  const run = () => { draw(); if (!v.paused) raf = requestAnimationFrame(run); };
+  const play = () => { arm(); v.play().catch(() => {}); };
+  const state = () => {
+    const on = !v.paused && !v.ended;
+    sec.classList.toggle('on', on);
+    pp.textContent = on ? 'Pause' : (v.ended ? 'Revoir' : 'Lire');
+    big.textContent = v.ended ? 'Revoir le film' : 'Lire le film';
+  };
+  v.addEventListener('play', () => { state(); cancelAnimationFrame(raf); run(); });
+  v.addEventListener('pause', () => { state(); draw(); });
+  v.addEventListener('ended', () => { held = true; state(); });
+  v.addEventListener('loadedmetadata', draw);
+  const toggle = () => {
+    if (v.paused || v.ended) { held = false; if (v.ended) v.currentTime = 0; play(); } else { held = true; v.pause(); }
+  };
+  pp.addEventListener('click', toggle);
+  big.addEventListener('click', toggle);
+  v.addEventListener('click', toggle);
+  snd.addEventListener('click', () => {
+    v.muted = !v.muted;
+    snd.textContent = v.muted ? 'Son coupé' : 'Son mis';
+    snd.setAttribute('aria-pressed', String(!v.muted));
+    if (!v.muted && v.paused) { held = false; play(); }
+  });
+  // aller à un instant : la barre (clic, glisser), les flèches, les chapitres
+  const go = (t) => {
+    arm();
+    const to = () => { v.currentTime = clamp(t / dur()) * dur(); draw(); };
+    if (v.readyState >= 1) to(); else v.addEventListener('loadedmetadata', to, { once: true });
+  };
+  const at = (e) => { const r = bar.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width) * dur(); };
+  bar.addEventListener('pointerdown', (e) => {
+    bar.setPointerCapture(e.pointerId);
+    go(at(e));
+    const mv = (ev) => go(at(ev));
+    const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); };
+    bar.addEventListener('pointermove', mv);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('keydown', (e) => {
+    const k = { ArrowLeft: -5, ArrowRight: 5, ArrowDown: -5, ArrowUp: 5 }[e.key];
+    if (k) { e.preventDefault(); go((v.currentTime || 0) + k); } else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(dur() - 0.1); }
+  });
+  ol.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    go(b.steps[+li.dataset.k].t);
+    if (v.paused) { held = false; play(); }
+  });
+  near(sec, arm, '80% 0px');
+  // à l'écran : il joue (muet, sauf si le son est mis) ; hors de l'écran : pause
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      if (!REDUCED && !held && (!seen || !v.ended)) play();
+      seen = true;
+    } else if (!v.paused) v.pause();
+  }, { threshold: 0.55 });
+  io.observe($('.fm-fr', sec));
+  draw();
+  state();
+  later(() => { io.disconnect(); cancelAnimationFrame(raf); v.pause(); v.removeAttribute('src'); v.load(); });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LA PLUME : le vrai tracé (2 000 barbes vectorielles), redessiné sur une toile à chaque pas de défilement.
+// La tige pousse, puis les barbes, de la base à la pointe ; sur un écran étroit la vue suit la pousse,
+// et recule à la fin pour montrer la plume entière.
+// ——————————————————————————————————————————————————————————————
+function plume(sec, b) {
+  const fr = $('.pl-fr', sec), cv = $('canvas', sec), cx = cv.getContext('2d');
+  const bar = $('.sv-bar i', sec), out = $('.pl-n', sec), ol = $('.st', sec);
+  let D = null, W = 0, H = 0, dpr = 1, last = -1;
+  const size = () => {
+    if (!D) return;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = fr.clientWidth;
+    H = Math.round(REDUCED ? W * D.h / D.w : Math.min(innerHeight * 0.64, Math.max(1.5 * W * D.h / D.w, innerHeight * 0.42)));
+    fr.style.height = `${H}px`;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+    last = -1;
+  };
+  // un bout de courbe de Bézier, de 0 à g (de Casteljau)
+  const part = (q, g) => {
+    if (g >= 1) return q;
+    const L = (a, c) => a + (c - a) * g;
+    const ax = L(q[0], q[2]), ay = L(q[1], q[3]), bx = L(q[2], q[4]), by = L(q[3], q[5]), cx2 = L(q[4], q[6]), cy2 = L(q[5], q[7]);
+    const dx = L(ax, bx), dy = L(ay, by), ex = L(bx, cx2), ey = L(by, cy2);
+    return [q[0], q[1], ax, ay, dx, dy, L(dx, ex), L(dy, ey)];
+  };
+  const draw = (P) => {
+    if (!D || !W) return;
+    const n = D.b.length, ink = getComputedStyle(fr).color;
+    // les temps : la tige (0 → .08), les barbes (.06 → .86), le recul (.86 → 1)
+    const tg = clamp(P / 0.08), tb = clamp((P - 0.06) / 0.8), tz = REDUCED ? 1 : clamp((P - 0.86) / 0.12);
+    const kFit = Math.min(W / D.w, H / D.h), kZoom = Math.max(kFit, (H * 0.9) / D.h);
+    const ez = tz * tz * (3 - 2 * tz), k = kZoom + (kFit - kZoom) * ez;
+    // la pointe de la pousse : là où naît la dernière barbe
+    const front = tb > 0 ? D.b[Math.min(n - 1, Math.floor(tb * (n - 1)))][0] : D.r[0] + (D.r[D.r.length - 2] - D.r[0]) * tg;
+    const txGrow = clamp(W / 2 - front * k, W - D.w * k, 0) || 0;
+    const txFit = (W - D.w * k) / 2;
+    const tx = (D.w * k <= W) ? txFit : txGrow + (txFit - txGrow) * ez, ty = (H - D.h * k) / 2;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, W, H);
+    cx.setTransform(dpr * k, 0, 0, dpr * k, dpr * tx, dpr * ty);
+    cx.strokeStyle = ink; cx.lineCap = 'round';
+    // la tige
+    const R = D.r, xEnd = R[0] + (R[R.length - 2] - R[0]) * tg;
+    cx.lineWidth = D.rw; cx.beginPath(); cx.moveTo(R[0], R[1]);
+    for (let j = 2; j < R.length; j += 2) {
+      if (R[j] > xEnd) { const f = (xEnd - R[j - 2]) / (R[j] - R[j - 2] || 1); cx.lineTo(R[j - 2] + (R[j] - R[j - 2]) * f, R[j - 1] + (R[j + 1] - R[j - 1]) * f); break; }
+      cx.lineTo(R[j], R[j + 1]);
+    }
+    cx.stroke();
+    // les barbes : chacune pousse depuis la tige, en vague de la base vers la pointe
+    const Wv = 0.05, minW = 0.55 / (dpr * k);
+    let shown = 0;
+    for (let j = 0; j < n; j++) {
+      const u = j / (n - 1), g = clamp((tb - u * (1 - Wv)) / Wv);
+      if (g <= 0) break;
+      const q = part(D.b[j], g);
+      cx.lineWidth = Math.max(minW, D.b[j][8]);
+      cx.beginPath(); cx.moveTo(q[0], q[1]); cx.bezierCurveTo(q[2], q[3], q[4], q[5], q[6], q[7]); cx.stroke();
+      if (g > 0.5) shown++;
+    }
+    bar.style.transform = `scaleX(${P.toFixed(4)})`;
+    out.textContent = `Barbe ${shown.toLocaleString('fr-FR')} / ${n.toLocaleString('fr-FR')}`;
+    let s = 0;
+    b.steps.forEach((st, j) => { if (P >= st.at) s = j; });
+    stepOn(ol, REDUCED ? b.steps.length - 1 : s);
+  };
+  near(sec, () => fetch(b.src).then((r) => r.json()).then((d) => { D = d; size(); dirty = true; if (REDUCED) draw(1); }), '200% 0px');
+  const t = (vh) => {
+    if (!D || REDUCED) return;
+    const P = clamp(prog(sec, vh) / 0.96);
+    if (Math.abs(P - last) < 0.0005) return;
+    last = P;
+    draw(P);
+  };
+  t.size = () => { size(); if (REDUCED) draw(1); };
+  onTick(t);
+}
+
+// ——————————————————————————————————————————————————————————————
+// LA CONSTRUCTION : l'image → ses contours (le tracé se dessine) → ses points d'ancrage → un gros plan
+// ——————————————————————————————————————————————————————————————
+function build(sec, b) {
+  const z = $('.bd-z', sec), box = $('.bd-svg', sec), ol = $('.st', sec);
+  // les points d'ancrage gardent la même taille à l'écran (5 px), quelle que soit l'échelle du dessin
+  const fit = () => {
+    const svg = box && $('svg', box);
+    if (!svg || !box.clientWidth) return;
+    const k = svg.viewBox.baseVal.width / box.clientWidth, s = 5 * k;
+    $$('.a rect', svg).forEach((r) => {
+      if (!r._c) r._c = [+r.getAttribute('x') + +r.getAttribute('width') / 2, +r.getAttribute('y') + +r.getAttribute('height') / 2];
+      r.setAttribute('x', (r._c[0] - s / 2).toFixed(2)); r.setAttribute('y', (r._c[1] - s / 2).toFixed(2));
+      r.setAttribute('width', s.toFixed(2)); r.setAttribute('height', s.toFixed(2));
+    });
+    $$('.h circle', svg).forEach((c) => c.setAttribute('r', (2.2 * k).toFixed(2)));
+  };
+  near(sec, () => {
+    $$('[data-src]', sec).forEach(load);
+    if (box) fetch(b.svg).then((r) => r.text()).then((t) => {
+      box.innerHTML = t;
+      $$('.c path', box).forEach((p) => p.setAttribute('pathLength', '1'));
+      fit();
+    }).catch(() => {});
+  }, '200% 0px');
+  const t0 = () => {};
+  t0.size = fit;
+  onTick(t0);
+  // le gros plan : l'image s'agrandit jusqu'à remplir le cadre avec la zone choisie
+  const zoomT = () => {
+    const [x0, y0, x1, y1] = b.zoom.box, s = 1 / Math.max(x1 - x0, y1 - y0);
+    return `scale(${s.toFixed(4)}) translate(${(-x0 * 100).toFixed(3)}%, ${(-y0 * 100).toFixed(3)}%)`;
+  };
+  const set = (k) => {
+    if (sec._k === k) return;
+    sec._k = k;
+    const s = b.steps[k].s;
+    sec.dataset.s = s;
+    z.style.transform = s === 'zoom' && b.zoom ? zoomT() : '';
+    stepOn(ol, k);
+  };
+  if (REDUCED) { set(b.steps.findIndex((s) => s.s === 'points') >= 0 ? b.steps.findIndex((s) => s.s === 'points') : 0); return; }
+  set(0);
+  onTick((vh) => {
+    const p = clamp(prog(sec, vh) / 0.94);
+    set(Math.min(b.steps.length - 1, Math.floor(p * b.steps.length)));
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// AVANT / APRÈS : le volet glisse au défilement, d'une paire à l'autre
+// ——————————————————————————————————————————————————————————————
+function ba(sec, b) {
+  if (REDUCED) return;
+  const a = $('.ba-a', sec), bb = $('.ba-b', sec), ln = $('.ba-ln', sec), cap = $('.ba-cap', sec), num = $('.cy-n', sec), ol = $('.st', sec);
+  near(sec, () => preload(b.pairs.flatMap((p) => [p.a, p.b])));
+  let cur = 0;
+  onTick((vh) => {
+    const p = clamp(prog(sec, vh)), n = b.pairs.length, x = Math.min(n - 1e-6, p * n), k = Math.floor(x);
+    const w = io3(clamp((x - k - 0.25) / 0.55)); // un temps sur la photo seule, puis le volet
+    if (k !== cur) {
+      cur = k;
+      a.src = b.pairs[k].a; bb.src = b.pairs[k].b;
+      cap.textContent = b.pairs[k].cap;
+      num.textContent = `${pad2(k + 1)} / ${pad2(n)}`;
+    }
+    bb.style.clipPath = `inset(0 ${((1 - w) * 100).toFixed(2)}% 0 0)`;
+    ln.style.left = `${(w * 100).toFixed(2)}%`;
+    ln.classList.toggle('end', w > 0.98);
+    ln.classList.toggle('start', w < 0.02);
+    // les étapes : la première tant que la photo est seule, la deuxième pendant le volet, la troisième ensuite
+    const s = k === 0 ? (w < 0.02 ? 0 : 1) : 2;
+    stepOn(ol, Math.min(b.steps.length - 1, s));
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LE VOCABULAIRE (Champithèque) : au survol ou au toucher, le picto montre son tracé
+// ——————————————————————————————————————————————————————————————
+function vocab(sec) {
+  $$('.vc', sec).forEach((fg) => {
+    const flip = () => fg.classList.toggle('on');
+    fg.addEventListener('click', flip);
+    fg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LE TRAVELLING : une bande d'images, pilotée par le défilement
+// ——————————————————————————————————————————————————————————————
+function travel(sec) {
+  if (REDUCED) return;
+  $$('img', sec).forEach(load);
+  const tr = $('.travel-tr', sec), bar = $('.travel-bar i', sec), num = $('.tv-n', sec), n = $$('.fg', tr).length;
+  onTick((vh) => {
+    const p = prog(sec, vh), max = Math.max(0, tr.scrollWidth - innerWidth + parseFloat(getComputedStyle(tr).paddingLeft));
+    tr.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`;
+    bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    num.textContent = pad2(Math.min(n, 1 + Math.floor(p * n)));
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// LE CYCLE : trois états qui se remplacent en stop motion
+// ——————————————————————————————————————————————————————————————
+function cycle(sec, b) {
+  if (REDUCED) return;
+  $$('.cy', sec).forEach((fg) => {
+    const s = b.sets[+fg.dataset.set], img = $('img', fg), nEl = $('.cy-n', fg);
+    near(fg, () => preload(s.frames));
+    let k = 0, vis = false;
+    const o = new IntersectionObserver(([e]) => { vis = e.isIntersecting; }, { threshold: 0.3 });
+    o.observe(fg);
+    // b.ms : la cadence (la roulette de GNAF tourne vite) ; la seconde série part une demi-image plus tard
+    const ms = b.ms || 820 + +fg.dataset.set * 140;
+    let id = 0;
+    const t0 = setTimeout(() => {
+      id = setInterval(() => {
+        if (!vis || fg.querySelector('.fr.wait')) return;
+        k = (k + 1) % s.frames.length;
+        img.src = s.frames[k];
+        nEl.textContent = `${pad2(k + 1)} / ${pad2(s.frames.length)}`;
+      }, ms);
+    }, b.ms ? +fg.dataset.set * ms / 2 : 0);
+    later(() => { clearTimeout(t0); clearInterval(id); o.disconnect(); });
+  });
+}
+
+// ——————————————————————————————————————————————————————————————
+// MOIRÉ : la feuille où l'on tamponne l'emblème, tel quel : 36 × 30 pavés pleins, en bleu, net.
+// L'encre s'épuise au fil des coups (le bleu pâlit) ; deux coups qui se croisent foncent, comme sur le papier.
+// ——————————————————————————————————————————————————————————————
+function stamp(box) {
+  const sheet = $('.stp-sheet', box), cv = $('canvas', sheet), g = cv.getContext('2d');
+  const pips = $$('.stp-ink i', box), re = $('.stp-re', box), cl = $('.stp-cl', box);
+  const MAX = 9;
+  let left = MAX, W = 0, H = 0, used = false, prints = [];
+  // un pavé = un nombre entier de pixels de l'écran : les bords restent nets
+  const cell = () => Math.max(2, Math.round((Math.min(W * 0.26, 240) * DPR) / EMBLEME.w));
+  const draw = (p) => {
+    const c = cell();
+    const x0 = Math.round(p.x * W * DPR - (EMBLEME.w * c) / 2), y0 = Math.round(p.y * H * DPR - (EMBLEME.h * c) / 2);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = `rgba(0,17,255,${p.a.toFixed(3)})`;
+    for (const [x, y, w] of EMBLEME.runs) g.fillRect(x0 + x * c, y0 + y * c, w * c, c);
+    g.globalCompositeOperation = 'source-over';
+  };
+  const size = () => {
+    const r = sheet.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    g.clearRect(0, 0, cv.width, cv.height);
+    prints.forEach(draw);
+  };
+  const ink = () => {
+    pips.forEach((p, i) => p.classList.toggle('off', i >= left));
+    re.disabled = left === MAX;
+  };
+  const hit = (x, y) => {
+    if (!W) size();
+    if (!W) return;
+    if (left <= 0) { sheet.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 180, easing: 'steps(3)' }); return; }
+    const p = { x, y, a: 0.28 + 0.72 * (left / MAX) };
+    left--;
+    prints.push(p);
+    draw(p);
+    ink();
+    if (!REDUCED) sheet.animate([{ transform: 'scale(.994)' }, { transform: 'none' }], { duration: 140, easing: 'steps(2)' });
+  };
+  sheet.addEventListener('pointerdown', (e) => {
+    used = true;
+    const r = sheet.getBoundingClientRect();
+    hit((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    used = true;
+    hit(0.2 + Math.random() * 0.6, 0.25 + Math.random() * 0.5);
+  });
+  re.addEventListener('click', () => { left = MAX; ink(); });
+  cl.addEventListener('click', () => { prints = []; size(); });
+  const t = () => {};
+  t.size = size;
+  onTick(t);
+  size();
+  ink();
+  if (REDUCED) { hit(0.5, 0.5); return; }
+  // la démo : trois coups quand la feuille arrive, si personne n'a encore tamponné
+  const o = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    size();
+    [[0.3, 0.42], [0.56, 0.58], [0.74, 0.38]].forEach(([x, y], k) => {
+      const id = setTimeout(() => { if (!used || k === 0) hit(x, y); }, 500 + k * 520);
+      later(() => clearTimeout(id));
+    });
+  }, { threshold: 0.6 });
+  o.observe(sheet);
+  later(() => o.disconnect());
+}
+
+// ——————————————————————————————————————————————————————————————
+// LE LABO : une fiche par bouton, et la légende du procédé
+// ——————————————————————————————————————————————————————————————
+const lab = $('#lab'), labP = $('#labP'), capF = $('#capF');
+labP.insertAdjacentHTML('beforeend', FICHES.map((f) => `<button type="button" data-s="${f.slug}" title="${esc(f.t)}">${f.n}</button>`).join(''));
+labP.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) location.href = `/projet/${b.dataset.s}`; });
+$('#fold').addEventListener('click', (e) => {
+  const m = lab.classList.toggle('min');
+  e.currentTarget.textContent = m ? '+ Ouvrir' : '– Réduire';
+});
+// l'ancien choix de mise en page (labo) : on l'oublie
+try { localStorage.removeItem('pj-cmp'); } catch (e) { /* stockage indisponible */ }
+const labSet = (f) => {
+  $$('button', labP).forEach((b) => b.classList.toggle('on', b.dataset.s === f.slug));
+  capF.innerHTML = `<b>Étape 7 · ${esc(f.t)} :</b> ${esc(f.lab || '')}<br>Partout : le fil rouge en trois temps ; les petites images s’impriment en pavés (24, 12, 6 px).`;
+};
+
+// ——————————————————————————————————————————————————————————————
+// LE ROUTAGE : #p=<slug> ; d'une fiche à l'autre, la teinte suivante monte et couvre la page
+// ——————————————————————————————————————————————————————————————
+// la fiche se lit dans l'adresse : /projet/<slug>
+const slugOf = () => decodeURIComponent((location.pathname.match(/^\/projet\/([^/?#]+)/) || [])[1] || '');
+const ficheOf = () => FICHES.find((f) => f.slug === slugOf()) || FICHES[0];
+const wipe = document.createElement('div');
+wipe.className = 'pj-wipe';
+document.body.appendChild(wipe);
+
+function mount(f) {
+  cleanups.forEach((fn) => fn());
+  cleanups = []; ticks = [];
+  render(f);
+  scrollTo(0, 0);
+  labSet(f);
+  wireFigures(main);
+  head(f);
+  fullCover();
+  fold(f);
+  $$('[data-b]', main).forEach((el) => { const b = B[+el.dataset.b], w = BLOCK[b.t].wire; if (w) w(el, b); });
+  dirty = true;
+}
+
+let busy = false;
+const go = () => {
+  const f = ficheOf();
+  if (main.dataset.slug === f.slug) return;
+  if (REDUCED || !main.dataset.slug || busy) return mount(f);
+  busy = true;
+  wipe.style.background = f.tint[0];
+  wipe.animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 440, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => {
+    mount(f);
+    wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 440, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }).finished.then(() => { busy = false; });
+  });
+};
+// d'une fiche à l'autre, c'est le routeur qui change l'adresse, puis appelle go()
+window.PJ = { go };
+go();

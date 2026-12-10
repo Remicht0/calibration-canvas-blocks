@@ -168,7 +168,7 @@ Header, à valider : le vide du milieu sert de page. Sous la souris, les travaux
 
 **Règle Moiré** : le vrai logo est le tampon bleu #0011FF. Jamais « moiré » en typographie : les logotypes typographiques (bleu lisse, bleu tramé, rouge gonflé, tramé) ne représentent pas la marque. Ils sont retirés du loader.
 
-Les phrases des projets (une par projet, dans `src/lib/projects.ts`) sont **validées** telles quelles.
+Les phrases des projets (une par projet, champ `d` de `src/site/moteurs/fiches.js`) sont **validées** telles quelles.
 
 **Fiches projets** (neuf) : faites dans le labo. Les chapitres sont **en alterné** : un sur deux en miroir, le titre passe à droite (retenu contre « décalé » et « escalier », c'est celui qui tient le mieux sur tablette). Vérifiées de 320 à 2560 px ; au-delà de 1920 px, le texte grandit avec la page.
 
@@ -176,4 +176,8 @@ Les phrases des projets (une par projet, dans `src/lib/projects.ts`) sont **vali
 
 **Atelier** : abandonné. Pas de page expérimentale ; la route `/atelier` partira au portage. Le picto de bus ne va nulle part sur le site.
 
-Reste à faire : le portage dans le repo, sur une branche. Rien sur `main` avant le « go ».
+**Portage** : fait, sur la branche `claude/epic-clarke-b8ab0o` (rien sur `main`). Le site en ligne est le labo : mêmes moteurs, mêmes styles, mêmes images (seulement les 302 fichiers affichés). L'ancien site (composants, styles, médias, tests) est retiré. `/atelier`, `/a-propos` et `/contact` renvoient à l'accueil (`/contact` sur la signature et l'adresse). Ajouts : une page Mentions légales (lien dans le pied), les cartes de partage aux teintes des fiches, le favicon d'après le M du logo. Le fonctionnement est dans `src/site/README.md`.
+
+À trancher : le lien « Moiré » de la barre (la fiche pour l'instant, ou la boutique) ; garder ou non une page À propos.
+
+Reste à faire : le « go » pour fusionner dans `main` (mise en ligne).

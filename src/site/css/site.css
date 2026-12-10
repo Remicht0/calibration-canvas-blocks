@@ -1,0 +1,19 @@
+/* Ce que le site ajoute au labo : le cache avant la première peinture,
+   et les pages simples (mentions légales, page introuvable, erreur). */
+
+/* Accueil : tant que le chargement n'a pas pris la main, un fond uni couvre la page
+   (le script du <head> pose html.ld-pre ; ld.js l'enlève dès que sa pile est là). */
+html.ld-pre #ld { background: var(--bg); }
+
+/* ——— pages simples ——— */
+.pg { min-height: 100vh; display: grid; grid-template-rows: 1fr auto; padding: 92px var(--pad) 0; }
+.pg-t { align-self: end; font-weight: 500; font-size: clamp(56px, 11vw, 200px); line-height: .86; letter-spacing: -.05em; margin-bottom: 6vh; }
+.pg-p { font-size: clamp(17px, 1.6vw, 24px); line-height: 1.25; letter-spacing: -.01em; max-width: 34ch; margin-bottom: 4vh; }
+.pg-a { display: inline-block; margin-bottom: 10vh; }
+.pg-dl { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--pad); row-gap: 28px; padding-bottom: 14vh; }
+.pg-dl div { display: grid; gap: 6px; align-content: start; }
+.pg-dl dt { color: var(--soft); }
+.pg-dl dd { font-size: 15px; line-height: 1.35; max-width: 34ch; }
+.pg-dl a { border-bottom: 1px solid currentColor; }
+@media (max-width: 1100px) { .pg-dl { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .pg-dl { grid-template-columns: 1fr; } }

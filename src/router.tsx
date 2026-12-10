@@ -4,6 +4,7 @@ import { routeTree } from "./routeTree.gen";
 export const getRouter = () =>
   createRouter({
     routeTree,
-    scrollRestoration: true,
+    // le defilement appartient aux moteurs (src/site) : le routeur n'y touche pas
+    scrollRestoration: false,
     defaultPreloadStaleTime: 0,
   });

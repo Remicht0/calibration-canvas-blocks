@@ -1,36 +1,28 @@
-/* Page de secours servie quand le rendu serveur echoue : la meme mire que la
-   page d'erreur du routeur (fond noir, encre blanche, blocs cadres), sans
-   aucune dependance. Texte visible en capitales sans accents. */
+/* Page de secours servie quand le rendu serveur echoue : sans aucune
+   dependance (ni police, ni script), dans les couleurs du site. */
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Signal corrompu — MIRE</title>
+    <title>Une erreur — MIRE</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f2f2f0" />
     <style>
-      html, body { margin: 0; background: #000000; color: #ffffff; }
-      body { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 20px; box-sizing: border-box; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; letter-spacing: 0.045em; text-transform: uppercase; line-height: 1.45; }
-      .top { display: flex; justify-content: space-between; }
-      h1 { font-family: "Anton", "Arial Narrow", sans-serif; font-weight: 400; font-size: 18vw; line-height: 0.82; letter-spacing: -0.02em; margin: 0; }
-      p { max-width: 48ch; margin: 40px 0 0; font-size: 14px; line-height: 1.8; letter-spacing: 0.02em; }
-      .actions { display: flex; gap: 40px; flex-wrap: wrap; }
-      a, button { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border: 3px solid #ffffff; background: #000000; color: #ffffff; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: none; cursor: pointer; border-radius: 0; }
-      a:hover, button:hover, a:focus-visible, button:focus-visible { background: #ffffff; color: #000000; outline: none; }
-      .band { height: 20px; border: 3px solid #ffffff; margin-top: 40px; }
+      html, body { margin: 0; background: #f2f2f0; color: #121212; }
+      body { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(16px, 2.2vw, 32px); box-sizing: border-box; font-family: system-ui, sans-serif; font-size: 15px; line-height: 1.35; }
+      .top { font-weight: 800; letter-spacing: -0.02em; }
+      h1 { align-self: end; font-weight: 500; font-size: clamp(56px, 11vw, 200px); line-height: 0.86; letter-spacing: -0.05em; margin: 0 0 6vh; }
+      .actions { display: flex; gap: 22px; flex-wrap: wrap; }
+      a, button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
     </style>
   </head>
   <body>
-    <div class="top"><span>MIRE / DEFAUT DE LECTURE</span><span>ERR</span></div>
-    <div>
-      <h1>SIGNAL<br />CORROMPU</h1>
-      <p>LA PAGE N'A PAS PU ETRE COMPOSEE. RELANCER LA CALIBRATION OU REVENIR A L'INDEX.</p>
-      <div class="band"></div>
-    </div>
+    <div class="top">MIRE</div>
+    <h1>La page n’a pas pu<br />s’afficher.</h1>
     <div class="actions">
-      <button type="button" onclick="location.reload()">RELANCER</button>
-      <a href="/">INDEX</a>
+      <button type="button" onclick="location.reload()">Recharger</button>
+      <a href="/">Accueil</a>
     </div>
   </body>
 </html>`;

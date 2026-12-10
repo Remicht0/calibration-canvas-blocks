@@ -1,0 +1,5 @@
+Polices auto-hebergees (WOFF2, servies depuis /assets/ apres hachage par Vite),
+sous SIL Open Font License 1.1 (https://openfontlicense.org).
+
+Geist        Vercel   https://vercel.com/font
+Geist Mono   Vercel   https://vercel.com/font
