@@ -167,10 +167,13 @@ Rémi seulement. Retenus :
   Geist Mono ; la date du paquet Tropicana corrigée en 2009), et le crayon des
   essais est foncé (courbe sur la luminance, feutres gardés). Les marques des
   planches sont citées dans les crédits. Les trois planches des logos
-  (dark fantasy, Y2K, punk) sont refaites de la même famille : une ambiance
-  par piste (os, nuit, blanc), quatre notes tirées des siennes, et une bande
-  d'épreuves (négatif, réduit, logo d'origine et ce que la piste en garde) ;
-  sur la fiche, elles passent en bloc `stack` pour être lisibles.
+  (dark fantasy, Y2K, punk) sont refaites chacune dans l'esthétique de sa
+  piste : un grimoire (A en os, niche en ogive, sceau de cire), un bureau
+  Aqua de l'an 2000 (A en chrome liquide, fenêtres, icônes), un fanzine
+  photocopié (lettres de rançon, notes tapées et scotchées, feutre rouge).
+  Chacune garde quatre notes tirées des siennes et ses épreuves (négatif,
+  réduit, logo d'origine et ce que la piste en garde) ; sur la fiche, elles
+  passent en bloc `stack` pour être lisibles.
 
 Écartés : le bus explosif (retiré à la demande de Rémi), le concert (photo et logos de tiers, fautes), l'étude de cas
 Vitra (le travail d'une autre designer), le portrait (le visage d'un

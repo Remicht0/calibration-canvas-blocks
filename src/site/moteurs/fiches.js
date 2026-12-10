@@ -488,7 +488,7 @@ export const FICHES = [
           I('amosia', 'axe-punk.webp', 1600, 1183, 'Piste 3 : punk'),
         ] } },
       { h: 'Trois logos, au propre.',
-        p: 'Chaque piste vectorisée, puis expliquée : le tracé, le récit, le public, et ce qu’elle garde du logo d’origine.',
+        p: 'Chaque piste vectorisée, puis expliquée dans son propre univers : un grimoire, un bureau de l’an 2000, un fanzine photocopié.',
         b: { t: 'stack', items: [
           I('amosia', 'analyse-dark-fantasy.webp', 1800, 1273, 'Dark fantasy : un A qui pousse comme une racine'),
           I('amosia', 'analyse-y2k.webp', 1800, 1273, 'Y2K : un A en orbite'),
