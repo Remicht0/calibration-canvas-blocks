@@ -42,11 +42,34 @@ export const measureTitle = (el) => {
   return { x: r.left + parseFloat(cs.paddingLeft), y: r.top + parseFloat(cs.paddingTop), fs, lh, ls, fw: cs.fontWeight, lines, c };
 };
 
-// la fiche suivante se charge pendant que la vue agrandie est ouverte (Chrome, Edge ; ailleurs rien ne change)
+// Ce que la fiche charge après sa page : sa feuille de style, son composant, puis son moteur (fiche.js),
+// l'un après l'autre (~20 Ko, ~0,3 s en ligne). Ces fichiers ont un nom haché et sont gardés un an :
+// pris d'avance, la fiche les trouve dans le cache. On les suit depuis le module de la route, que l'accueil a déjà.
+const ASSET = /\b(?:projet-[\w-]+\.css|projet\._slug-[\w-]+\.js|fiche-[\w-]+\.js)/g;
+const got = new Set();
+const get = (u, deep) => {
+  if (got.has(u)) return;
+  got.add(u);
+  fetch(u)
+    .then((r) => (r.ok ? r.text() : ''))
+    .then((t) => deep && (t.match(ASSET) || []).forEach((n) => get(new URL(n, u).href, n.endsWith('.js') ? deep - 1 : 0)))
+    .catch(() => { /* rien de pris d'avance : la fiche les charge elle-même, comme avant */ });
+};
+let warm = false;
+const warmUp = () => {
+  if (warm || (navigator.connection && navigator.connection.saveData)) return;
+  warm = true;
+  const l = document.querySelector('link[rel="modulepreload"][href*="/projet._slug-"]');
+  if (l) get(l.href, 2);
+};
+
+// la fiche se charge pendant que la vue agrandie est ouverte : la page (Chrome, Edge), et partout ce qu'elle charge ensuite
 const asked = new Set();
 export const prefetch = (url) => {
-  if (asked.has(url) || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+  if (asked.has(url)) return;
   asked.add(url);
+  warmUp();
+  if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
   const s = document.createElement('script');
   s.type = 'speculationrules';
   s.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: [url] }] });
