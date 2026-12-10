@@ -23,7 +23,9 @@
 .pj-d { grid-column: 4; max-width: 34ch; font-size: clamp(16px, 1.25vw, 21px); line-height: 1.3; letter-spacing: -.01em; }
 
 /* couverture « droite » : l'image se cale à droite dans la tête, le titre passe devant à gauche */
-.pj-head.c-droite .pj-cv { position: absolute; right: var(--pad); top: 92px; width: min(34vw, 60vh); z-index: 0; }
+/* la couverture à droite part sous la ligne « (01) / 09 ← Index » (1em, sa hauteur, puis la marge) : l'index reste sur la teinte.
+   Sur un écran bas, elle perd ce qu'elle descend, et finit là où elle finissait. */
+.pj-head.c-droite .pj-cv { position: absolute; right: var(--pad); top: calc(92px + 1em + var(--pad)); width: min(34vw, 60vh - 1em - var(--pad)); z-index: 0; }
 .pj-head.c-droite .pj-t, .pj-head.c-droite .pj-meta, .pj-head.c-droite .pj-n { position: relative; z-index: 1; }
 .pj-head.c-droite .pj-meta { grid-template-columns: repeat(4, 1fr); }
 .pj-cv { margin: 0; }
