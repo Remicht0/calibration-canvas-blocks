@@ -11,6 +11,10 @@ import { DPR, mk, clamp, printText } from './liste-fx.js';
 import { shown, take } from './passage.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// longueur des sections collantes : chaque bloc garde ses proportions, mais on défile 40 % de moins
+// (vh : hauteur prévue du bloc, écran collant compris ; seul le défilement au-delà de cet écran est raccourci)
+const LEN = 0.6;
+const hv = (vh) => Math.round(100 + (vh - 100) * LEN);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const main = $('#pj');
@@ -57,7 +61,7 @@ const BLOCK = {
   scrub: {
     html: (b, i) => (REDUCED
       ? `<div class="b-strip" style="--c:5">${b.frames.map((f, k) => fig({ src: f, w: b.w, h: b.h, px: b.px, cap: b.steps ? '' : (k ? '' : b.cap) })).join('')}</div>${b.steps ? steps(b.steps, 'flat') : ''}${b.side ? `<div class="b-row" style="margin-top:8vh;width:40%;margin-left:auto">${fig(b.side)}</div>` : ''}`
-      : `<div class="scrub ${b.side ? '' : 'solo'}" data-b="${i}" style="--h:${b.vh || 270}vh">
+      : `<div class="scrub ${b.side ? '' : 'solo'}" data-b="${i}" style="--h:${hv(b.vh || 270)}vh">
       <div class="scrub-pin">
         <figure class="fg scrub-fr ${b.px ? 'px' : ''}" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}"><img alt="${esc(b.cap)}" src="${b.frames[0]}"></div>
           <figcaption class="scrub-ui mono"><span>${esc(b.cap)}</span><span class="scrub-tl">${'<i></i>'.repeat(b.frames.length)}</span><span>${esc(b.unit || 'Image')} <b class="scrub-n">${esc(b.labels ? b.labels[0] : '01')}</b>${b.labels ? '' : ` / ${pad2(b.frames.length)}`}</span></figcaption></figure>
@@ -71,7 +75,7 @@ const BLOCK = {
     html: (b, i) => (REDUCED
       ? `<div class="sv flat" data-b="${i}"><figure class="fg sv-fr"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}${b.bg ? `;background:${b.bg}` : ''}"><video src="${b.src}" muted playsinline controls preload="metadata" aria-label="${esc(b.cap)}"></video></div>
           <figcaption class="mono">${esc(b.cap)}</figcaption></figure>${steps(b.steps, 'flat')}</div>`
-      : `<div class="sv" data-b="${i}" style="--h:${b.vh || 400}vh">
+      : `<div class="sv" data-b="${i}" style="--h:${hv(b.vh || 400)}vh">
       <div class="sv-pin">
         <figure class="fg sv-fr" style="--r:${(b.w / b.h).toFixed(4)}"><div class="fr" style="aspect-ratio:${b.w} / ${b.h}${b.bg ? `;background:${b.bg}` : ''}"><video muted playsinline preload="none" aria-label="${esc(b.cap)}"></video></div>
           <figcaption class="sv-ui mono"><span>${esc(b.cap)}</span><span class="sv-bar"><i></i>${b.steps.map((s) => `<b style="left:${(100 * s.t / b.dur).toFixed(2)}%"></b>`).join('')}</span><span class="sv-tc">${b.fps ? `Image 01 / ${pad2(Math.round(b.dur * b.fps))}` : `${tc(0)} / ${tc(b.dur)}`}</span></figcaption></figure>
@@ -81,7 +85,7 @@ const BLOCK = {
   },
   // la construction : l'image, puis ses contours, puis ses points (et un gros plan)
   build: {
-    html: (b, i) => `<div class="bd ${REDUCED ? 'flat' : ''} ${b.svg ? 'has-svg' : ''}" data-b="${i}" data-s="${b.steps[0].s}" style="--h:${b.vh || 80 * (b.steps.length + 1)}vh;--bbg:${b.bg || 'transparent'}">
+    html: (b, i) => `<div class="bd ${REDUCED ? 'flat' : ''} ${b.svg ? 'has-svg' : ''}" data-b="${i}" data-s="${b.steps[0].s}" style="--h:${hv(b.vh || 80 * (b.steps.length + 1))}vh;--bbg:${b.bg || 'transparent'}">
       <div class="bd-pin">
         <figure class="fg bd-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="bd-fr" style="aspect-ratio:${b.w} / ${b.h}">
           <div class="bd-z"><img class="bd-im" data-src="${b.img}" alt="${esc(b.cap)}">${b.trait ? `<img class="bd-tr" data-src="${b.trait}" alt="">` : ''}${b.svg ? '<div class="bd-svg"></div>' : ''}</div>
@@ -96,7 +100,7 @@ const BLOCK = {
   ba: {
     html: (b, i) => (REDUCED
       ? `<div class="b-ba-flat">${b.pairs.map((p) => `<div class="b-row">${fig({ src: p.a, w: b.w, h: b.h, cap: `${b.la} : ${p.cap}` })}${fig({ src: p.b, w: b.w, h: b.h, cap: b.lb })}</div>`).join('')}</div>${steps(b.steps, 'flat')}`
-      : `<div class="ba${b.large ? ' large' : ''}${b.bas ? ' bas' : ''}" data-b="${i}" style="--h:${b.vh || 100 * b.pairs.length + 60}vh">
+      : `<div class="ba${b.large ? ' large' : ''}${b.bas ? ' bas' : ''}" data-b="${i}" style="--h:${hv(b.vh || 100 * b.pairs.length + 60)}vh">
       <div class="ba-pin">
         <figure class="fg ba-fg" style="--r:${(b.w / b.h).toFixed(4)}"><div class="ba-fr" style="aspect-ratio:${b.w} / ${b.h}">
           <img class="ba-a" src="${b.pairs[0].a}" alt="${esc(b.la)}"><img class="ba-b" src="${b.pairs[0].b}" alt="${esc(b.lb)}">
@@ -143,7 +147,7 @@ const BLOCK = {
   parcours: { html: (b) => `<div class="b-parc ${b.wide ? 'w8' : ''}">${fig(b.item)}${steps(b.steps, 'flat')}</div>` },
   // la plume : chaque barbe est un instant du chant ; au défilement, elles poussent une à une le long de la tige
   plume: {
-    html: (b, i) => `<div class="pl ${REDUCED ? 'flat' : ''}" data-b="${i}" style="--h:${b.vh || 320}vh">
+    html: (b, i) => `<div class="pl ${REDUCED ? 'flat' : ''}" data-b="${i}" style="--h:${hv(b.vh || 320)}vh">
       <div class="pl-pin">
         <figure class="fg pl-fg"><div class="pl-fr"><canvas aria-label="${esc(b.cap)}" role="img"></canvas></div>
           <figcaption class="sv-ui mono"><span>${esc(b.cap)}</span><span class="sv-bar"><i></i></span><span class="sv-tc pl-n">Barbe 0 / 0</span></figcaption></figure>
@@ -152,7 +156,7 @@ const BLOCK = {
     wire: plume,
   },
   travel: {
-    html: (b, i) => `<div class="travel" data-b="${i}"${b.vh ? ` style="--h:${b.vh}vh"` : ''}><div class="travel-pin">
+    html: (b, i) => `<div class="travel" data-b="${i}" style="--h:${hv(b.vh || 420)}vh"><div class="travel-pin">
       <div class="travel-tr">${b.items.map((f) => fig({ src: f, w: b.w, h: b.h, cap: '' })).join('')}</div>
       <div class="travel-ui mono"><span>${esc(b.unit || 'Plan')} <b class="tv-n">01</b> / ${pad2(b.items.length)}</span><span class="travel-bar"><i></i></span><span>${esc(b.cap || '')}</span></div>
     </div></div>`,
@@ -193,7 +197,7 @@ const render = (f) => {
       </div>
     </section>
     ${place === 'pleine' ? `<section class="pj-full">${cover(f)}</section>` : ''}
-    ${place === 'fold' ? `<section class="fold"><div class="fold-pin"><div class="fold-st">${f.cover.volets.map((s, k) => `<div class="v"><img src="${s}" alt="Volet ${k + 1}"><i></i></div>`).join('')}</div>
+    ${place === 'fold' ? `<section class="fold" style="--h:${hv(220)}vh"><div class="fold-pin"><div class="fold-st">${f.cover.volets.map((s, k) => `<div class="v"><img src="${s}" alt="Volet ${k + 1}"><i></i></div>`).join('')}</div>
       <p class="fold-cap mono">${esc(f.cover.cap)}</p><p class="fold-ct mono">Défile : il se déplie</p></div></section>` : ''}
     ${f.fil ? `<section class="pj-fil"><h2 class="mono">Le fil rouge</h2><ol>${f.fil.map((t, k) => `
       <li><span class="mono">(${'ABC'[k]}) ${FIL[k]}</span><p class="pr1">${esc(t)}</p></li>`).join('')}</ol></section>` : ''}
@@ -220,16 +224,26 @@ let ticks = [], cleanups = [], dirty = true, lastY = -1;
 const onTick = (fn) => ticks.push(fn);
 const later = (fn) => cleanups.push(fn);
 addEventListener('resize', () => { dirty = true; ticks.forEach((t) => t.size && t.size()); });
-const loop = () => {
+// Les animations suivent un défilement amorti (sy), pas le défilement brut : un cran de molette
+// devient un glissé de ~0,3 s au lieu d'un saut. Un grand saut (ancre, changement de fiche) est suivi d'un coup.
+// off : l'écart entre le défilement réel et l'amorti, à ajouter aux positions mesurées à l'écran.
+const TAU = 90; // ms
+let sy = -1, off = 0, lastT = 0;
+const loop = (now) => {
   requestAnimationFrame(loop);
-  if (scrollY === lastY && !dirty) return;
-  lastY = scrollY; dirty = false;
+  const y = scrollY, dt = Math.min(64, now - lastT || 16);
+  lastT = now;
+  if (y === lastY && sy === y && !dirty) return;
+  const d = y - sy;
+  sy = REDUCED || sy < 0 || Math.abs(d) < 0.5 || Math.abs(d) > innerHeight * 2.5 ? y : sy + d * (1 - Math.exp(-dt / TAU));
+  off = y - sy;
+  lastY = y; dirty = false;
   const vh = innerHeight;
   for (const t of ticks) t(vh);
 };
 requestAnimationFrame(loop);
 // progression d'une section collante : 0 quand elle touche le haut, 1 quand elle le quitte
-const prog = (el, vh) => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - vh)); };
+const prog = (el, vh) => { const r = el.getBoundingClientRect(); return clamp(-(r.top + off) / Math.max(1, r.height - vh)); };
 // une section proche de l'écran (pour ne rien calculer ni charger trop tôt)
 const near = (el, fn, margin = '150% 0px') => {
   const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: margin });
@@ -417,7 +431,7 @@ function fullCover() {
   if (REDUCED) return;
   let lastP = -1;
   const t = (vh) => {
-    const r = s.getBoundingClientRect(), p = io3(clamp((vh - r.top) / (vh * 0.9)));
+    const r = s.getBoundingClientRect(), p = io3(clamp((vh - r.top - off) / (vh * 0.9)));
     if (p === lastP) return;
     lastP = p;
     const m = Math.max(16, Math.min(32, innerWidth * 0.022)) * (1 - p);

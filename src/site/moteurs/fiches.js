@@ -181,7 +181,7 @@ export const FICHES = [
       { h: 'Le générique, au rythme du défilement.',
         p: 'Trois couleurs seulement : le noir du fond, le rouge de la menace, le jaune des Dalton.',
         note: 'Défile : tu tiens la tête de lecture. Remonte pour revenir en arrière.',
-        b: { t: 'scrubv', src: '/img/p/dalton/scrub.mp4', w: 854, h: 480, dur: 37.47, vh: 520, cap: 'Le générique',
+        b: { t: 'scrubv', src: '/img/p/dalton/scrub.mp4', w: 854, h: 480, dur: 37.47, vh: 400, cap: 'Le générique',
              steps: [
                { t: 0, m: '00:00', txt: 'Le titre se construit, puis un trait rouge le tranche.' },
                { t: 4, m: '00:04', txt: 'Deux Dalton derrière les chaînes, dans un rond jaune.' },
@@ -457,7 +457,7 @@ export const FICHES = [
       { h: 'Les planches.',
         p: 'Le projet présenté en sept planches, chacune dans la couleur de sa piste.',
         note: 'Défile : les planches passent comme un film.',
-        b: { t: 'travel', unit: 'Planche', vh: 520, w: 1800, h: 1273, cap: 'Appuyer sur lecture',
+        b: { t: 'travel', unit: 'Planche', vh: 460, w: 1800, h: 1273, cap: 'Appuyer sur lecture',
              items: ['1-couverture', '2-remplissage', '3-geometrie', '4-yeux', '5-grille', '6-animation', '7-storyboards'].map((k) => `/img/p/court-metrage/planche-${k}.webp`) } },
     ],
   },

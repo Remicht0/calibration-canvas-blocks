@@ -40,7 +40,7 @@
 .pj-full .pj-cv figcaption { padding: 0 var(--pad); }
 
 /* ——— le livret qui se déplie (Champithèque) ——— */
-.fold { position: relative; height: 220vh; background: var(--tbg); color: var(--tfg); }
+.fold { position: relative; height: var(--h, 172vh); background: var(--tbg); color: var(--tfg); }
 .fold-pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; perspective: 2600px; }
 .fold-st { position: relative; transform-style: preserve-3d; }
 .fold-st .v { position: absolute; left: 0; top: 0; transform-style: preserve-3d; will-change: transform; background: #ffffff; }
