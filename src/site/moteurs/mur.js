@@ -656,13 +656,20 @@ if (!FLAT) {
   scene.matrixWorldAutoUpdate = false;
   cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 60);
   GL = renderer.getContext();
+  // l'ombre est floutée à la main : Safari ignore le flou des dessins (filter), et l'ombre y sortait en rectangle net.
+  // Un carré noir de 68 px au centre d'une image de 128, flou gaussien de 14 px, calculé point par point
   shTex = (() => {
+    const N = 128, A = 30, B = 98, S = 14 * Math.SQRT2;
+    // erf (Abramowitz et Stegun 7.1.26, à 1,5e-7 près)
+    const erf = (x) => { const s = Math.sign(x), t = 1 / (1 + 0.3275911 * Math.abs(x)); return s * (1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
+    const f = new Float32Array(N);
+    for (let i = 0; i < N; i++) f[i] = 0.5 * (erf((B - i - 0.5) / S) - erf((A - i - 0.5) / S));
     const c = document.createElement('canvas');
-    c.width = c.height = 128;
+    c.width = c.height = N;
     const g = c.getContext('2d');
-    g.filter = 'blur(14px)';
-    g.fillStyle = '#000';
-    g.fillRect(30, 30, 68, 68);
+    const im = g.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) im.data[(y * N + x) * 4 + 3] = Math.round(255 * f[x] * f[y]);
+    g.putImageData(im, 0, 0);
     return new THREE.CanvasTexture(c);
   })();
   shGeo = new THREE.PlaneGeometry(1, 1);
