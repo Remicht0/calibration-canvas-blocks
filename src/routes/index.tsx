@@ -5,6 +5,9 @@ import { LaboAccueil, NavAccueil, Pied } from "@/site/chrome";
 import { FICHES } from "@/site/moteurs/fiches.js";
 import { mailtoHref, PROPOS, siteOrigin, STUDIO, titreAccueil } from "@/lib/site";
 
+// l'index : les projets, sans les pages qui leur sont rattachees
+const PROJETS = FICHES.filter((f) => !f.sous);
+
 export const Route = createFileRoute("/")({
   // origine absolue : la liste des projets en donnees structurees l'exige
   loader: () => ({ origin: siteOrigin() }),
@@ -18,8 +21,8 @@ export const Route = createFileRoute("/")({
                 "@context": "https://schema.org",
                 "@type": "ItemList",
                 name: "Travaux choisis",
-                numberOfItems: FICHES.length,
-                itemListElement: FICHES.map((f, i) => ({
+                numberOfItems: PROJETS.length,
+                itemListElement: PROJETS.map((f, i) => ({
                   "@type": "ListItem",
                   position: i + 1,
                   item: {
