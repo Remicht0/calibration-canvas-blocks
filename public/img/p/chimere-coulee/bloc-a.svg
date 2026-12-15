@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-140 -800 750 1100"><style>.g{stroke:#000;stroke-opacity:.18;stroke-width:2.5}.c{fill:none;stroke:var(--accent,#FF0000);stroke-linejoin:round}.f{fill:var(--accent,#FF0000)}.l{fill:var(--encre,#000)}</style>
+<g data-g="guides"><line class="g" x1="-140.0" x2="610.0" y1="0" y2="0" data-ligne="base"/><line class="g" x1="-140.0" x2="610.0" y1="-500" y2="-500" data-ligne="x"/><line class="g" x1="-140.0" x2="610.0" y1="-750" y2="-750" data-ligne="ascendante"/><line class="g" x1="-140.0" x2="610.0" y1="250" y2="250" data-ligne="descendante"/></g>
+<rect data-g="bloc" class="f" x="0.0" y="-500.0" width="470.0" height="500.0"/>
+<path data-g="lettre" class="l" d="M321 -500L165 -500C73.87 -500 0 -426.13 0 -335L0 -165C0 -73.87 73.87 0 165 0L470 0L470 -500L369 -500L369 -300L321 -300L321 -500ZM229 -350L229 -150C229 -136.75 218.25 -126 205 -126C191.75 -126 181 -136.75 181 -150L181 -350C181 -363.25 191.75 -374 205 -374C218.25 -374 229 -363.25 229 -350Z"/>
+</svg>

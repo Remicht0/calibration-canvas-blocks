@@ -9,6 +9,8 @@ import { gsap, SplitText } from './gsap.js';
 import { FICHES } from './fiches.js';
 import { DPR, mk, clamp, printText } from './liste-fx.js';
 import { shown, take } from './passage.js';
+import { blocsCigarette, quad } from './cigarette.js';
+import { blocsTypos, titreTypos } from './typos.js';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // longueur des sections collantes : chaque bloc garde ses proportions, mais on défile 40 % de moins
@@ -167,16 +169,21 @@ const BLOCK = {
 const cover = (f) => {
   const c = f.cover;
   if (c.t === 'fold') return '';
+  if (c.t === 'quad' || c.t === 'none') return '';
   return `<figure class="fg pj-cv" data-place="${c.place}"><div class="fr" style="aspect-ratio:${c.w} / ${c.h}">${c.video
     ? `<video src="${c.src}" muted loop playsinline autoplay preload="auto" aria-label="${esc(c.cap)}"></video>`
     : `<img src="${c.src}" alt="${esc(c.cap)}">`}</div><figcaption class="mono">${esc(c.cap)}</figcaption></figure>`;
 };
 
 const FIL = ['Le sujet', 'L’idée', 'La fabrication'];
+// une page « sous » une autre (Chimère & Coulée, sous « just one / a cigarette ») ne compte pas comme un projet
+const MAIN = FICHES.filter((x) => !x.sous);
 let B = []; // les blocs de la fiche en cours, par numéro
 const render = (f) => {
-  const i = FICHES.indexOf(f), nx = FICHES[(i + 1) % FICHES.length];
+  const i = MAIN.indexOf(f.sous ? FICHES.find((x) => x.slug === f.sous) : f), nx = MAIN[(i + 1) % MAIN.length];
   const place = f.cover.t === 'fold' ? 'fold' : f.cover.place;
+  // les trois infos de la tête : type, année, cadre (ou, pour une page à part, ses propres libellés)
+  const ml = f.ml || ['Type', 'Année', 'Cadre'];
   B = [];
   main.dataset.body = f.body;
   main.dataset.slug = f.slug;
@@ -186,17 +193,16 @@ const render = (f) => {
   document.title = `${f.t} — MIRE, Rémi Marty`;
   main.innerHTML = `
     <section class="pj-head c-${place}">
-      <p class="pj-n mono"><span>(${f.n}) / ${pad2(FICHES.length)}</span><a href="/#ls">← Index</a></p>
+      <p class="pj-n mono"><span>(${f.n}) / ${pad2(MAIN.length)}</span><a href="/#ls">← Index</a></p>
       ${place === 'droite' ? cover(f) : ''}
-      <h1 class="pj-t">${f.tl}</h1>
+      <h1 class="pj-t">${place === 'typos' ? titreTypos(esc) : f.tl}</h1>
       <div class="pj-meta">
-        <dl><dt class="mono">Type</dt><dd class="pr0">${esc(f.k)}</dd></dl>
-        <dl><dt class="mono">Année</dt><dd class="pr0">${esc(f.y)}</dd></dl>
-        <dl><dt class="mono">Cadre</dt><dd class="pr0">${esc(f.c)}</dd></dl>
+        ${(f.mv || [f.k, f.y, f.c]).map((v, k) => `<dl><dt class="mono">${ml[k]}</dt><dd class="pr0">${esc(v)}</dd></dl>`).join('')}
         <p class="pj-d pr0">${esc(f.d)}</p>
       </div>
     </section>
     ${place === 'pleine' ? `<section class="pj-full">${cover(f)}</section>` : ''}
+    ${place === 'quad' ? quad(esc) : ''}
     ${place === 'fold' ? `<section class="fold" style="--h:${hv(220)}vh"><div class="fold-pin"><div class="fold-st">${f.cover.volets.map((s, k) => `<div class="v"><img src="${s}" alt="Volet ${k + 1}"><i></i></div>`).join('')}</div>
       <p class="fold-cap mono">${esc(f.cover.cap)}</p><p class="fold-ct mono">Défile : il se déplie</p></div></section>` : ''}
     ${f.fil ? `<section class="pj-fil"><h2 class="mono">Le fil rouge</h2><ol>${f.fil.map((t, k) => `
@@ -204,8 +210,8 @@ const render = (f) => {
     ${f.ch.map((c, k) => {
       const n = B.push(c.b) - 1;
       return `
-    <section class="pj-ch ${k % 2 ? 'alt' : ''}" data-t="${c.b.t}">
-      <header><span class="pj-k mono">(${pad2(k + 1)})</span><h2 class="pj-h">${esc(c.h)}</h2></header>
+    <section class="pj-ch ${k % 2 ? 'alt' : ''}" data-t="${c.b.t}"${c.id ? ` id="${c.id}"` : ''}>
+      <header>${c.k === '' ? '' : `<span class="pj-k mono">${esc(c.k ?? `(${pad2(k + 1)})`)}</span>`}<h2 class="pj-h">${esc(c.h)}</h2></header>
       ${c.p || c.note ? `<div class="pj-x">${c.p ? `<p class="pj-p">${esc(c.p)}</p>` : ''}${c.note ? `<p class="pj-note mono">${esc(c.note)}</p>` : ''}</div>` : ''}
       <div class="pj-b">${BLOCK[c.b.t].html(c.b, n)}</div>
     </section>`;
@@ -267,6 +273,13 @@ const canSeek = (v, t) => {
   for (let i = 0; i < s.length; i++) if (t >= s.start(i) - 0.01 && t <= s.end(i) + 0.01) return true;
   return false;
 };
+// la série « just one / a cigarette » : ses blocs (le RAW, l'atelier, les lettres), dans cigarette.js
+const CG = blocsCigarette({ $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, gsap, stepOn: (ol, k) => stepOn(ol, k), setText: (el, t) => setText(el, t) });
+Object.assign(BLOCK, CG.blocks);
+// sa page « Chimère & Coulée » : les typos en vraies polices, dans typos.js
+const TP = blocsTypos({ $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, gsap, stepOn: (ol, k) => stepOn(ol, k), setText: (el, t) => setText(el, t) });
+Object.assign(BLOCK, TP.blocks);
+
 // l'étape en cours d'une liste : pleine ; les autres en retrait
 // un texte n'est réécrit que s'il change (une écriture inutile oblige le navigateur à refaire la mise en page)
 const setText = (el, s) => { if (el && el._t !== s) { el._t = s; el.textContent = s; } };
@@ -991,7 +1004,7 @@ function stamp(box) {
 // LE LABO : une fiche par bouton, et la légende du procédé
 // ——————————————————————————————————————————————————————————————
 const lab = $('#lab'), labP = $('#labP'), capF = $('#capF');
-labP.insertAdjacentHTML('beforeend', FICHES.map((f) => `<button type="button" data-s="${f.slug}" title="${esc(f.t)}">${f.n}</button>`).join(''));
+labP.insertAdjacentHTML('beforeend', MAIN.map((f) => `<button type="button" data-s="${f.slug}" title="${esc(f.t)}">${f.n}</button>`).join(''));
 labP.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) location.href = `/projet/${b.dataset.s}`; });
 $('#fold').addEventListener('click', (e) => {
   const m = lab.classList.toggle('min');
@@ -1025,6 +1038,8 @@ function mount(f, arr = null) {
   head(f, arr);
   fullCover();
   fold(f);
+  if (f.cover.t === 'quad') CG.wireQuad(main);
+  if (f.cover.place === 'typos') TP.wireTitle(main);
   $$('[data-b]', main).forEach((el) => { const b = B[+el.dataset.b], w = BLOCK[b.t].wire; if (w) w(el, b); });
   dirty = true;
 }
