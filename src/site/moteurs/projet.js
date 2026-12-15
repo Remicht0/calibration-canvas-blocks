@@ -180,7 +180,7 @@ const FIL = ['Le sujet', 'L’idée', 'La fabrication'];
 const MAIN = FICHES.filter((x) => !x.sous);
 let B = []; // les blocs de la fiche en cours, par numéro
 const render = (f) => {
-  const i = MAIN.indexOf(f.sous ? FICHES.find((x) => x.slug === f.sous) : f), nx = MAIN[(i + 1) % MAIN.length];
+  const up = f.sous ? FICHES.find((x) => x.slug === f.sous) : null, i = MAIN.indexOf(up || f), nx = MAIN[(i + 1) % MAIN.length];
   const place = f.cover.t === 'fold' ? 'fold' : f.cover.place;
   // les trois infos de la tête : type, année, cadre (ou, pour une page à part, ses propres libellés)
   const ml = f.ml || ['Type', 'Année', 'Cadre'];
@@ -193,9 +193,9 @@ const render = (f) => {
   document.title = `${f.t} — MIRE, Rémi Marty`;
   main.innerHTML = `
     <section class="pj-head c-${place}">
-      <p class="pj-n mono"><span>(${f.n}) / ${pad2(MAIN.length)}</span><a href="/#ls">← Index</a></p>
+      <p class="pj-n mono"><span>(${f.n}) / ${pad2(MAIN.length)}</span>${up ? `<a href="/projet/${up.slug}">← ${esc(up.t)}</a>` : '<a href="/#ls">← Index</a>'}</p>
       ${place === 'droite' ? cover(f) : ''}
-      <h1 class="pj-t">${place === 'typos' ? titreTypos(esc) : f.tl}</h1>
+      <h1 class="pj-t">${place === 'typos' ? titreTypos() : f.tl}</h1>
       <div class="pj-meta">
         ${(f.mv || [f.k, f.y, f.c]).map((v, k) => `<dl><dt class="mono">${ml[k]}</dt><dd class="pr0">${esc(v)}</dd></dl>`).join('')}
         <p class="pj-d pr0">${esc(f.d)}</p>
@@ -216,6 +216,8 @@ const render = (f) => {
       <div class="pj-b">${BLOCK[c.b.t].html(c.b, n)}</div>
     </section>`;
     }).join('')}
+    ${f.lien ? `<section class="pj-up${f.lien.back ? ' back' : ''}" id="${f.lien.back ? 'retour' : 'typos'}"><a href="${f.lien.href}${f.lien.back ? '#typos' : ''}">
+      <span class="mono">${esc(f.lien.k)}</span><b>${f.lien.back ? '<span class="ar">←</span> ' : ''}${esc(f.lien.t)}${f.lien.back ? '' : ' <span class="ar">→</span>'}</b></a></section>` : ''}
     ${f.credits ? `<section class="pj-cr"><p class="mono">${esc(f.credits)}</p></section>` : '<section class="pj-cr"></section>'}
     <a class="pj-next" href="/projet/${nx.slug}" style="--nbg:${nx.tint[0]};--nfg:${nx.tint[1]}">
       <span class="mono"><span>Projet suivant</span><span>(${nx.n})</span></span>
@@ -393,7 +395,9 @@ function head(f, arr) {
   if (REDUCED || !window.gsap) return unveil();
   let wait = 0, flown = false;
   // venue de la vue agrandie : chaque lettre part de sa place là-bas et rejoint le grand titre
-  if (arr && arr.g && window.SplitText) {
+  // la page des typos : son titre est dessiné (des SVG), typos.js le fait monter
+  const svgT = f.cover.place === 'typos';
+  if (arr && arr.g && window.SplitText && !svgT) {
     const sp = new SplitText(t, { type: 'chars', charsClass: 'ch' }), ch = sp.chars.filter((c) => c.textContent.trim());
     if (ch.length === arr.g.c.length) {
       // les lettres partent d'en dessous de la tête : elle ne les coupe pas pendant le trajet
@@ -417,7 +421,7 @@ function head(f, arr) {
     } else sp.revert();
   }
   // sinon le titre monte lettre à lettre
-  if (!flown && window.SplitText) {
+  if (!flown && window.SplitText && !svgT) {
     const sp = new SplitText(t, { type: 'lines,chars', linesClass: 'lm', charsClass: 'ch' });
     gsap.from(sp.chars, { yPercent: 112, rotation: 14, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.018, delay: 0.05 });
     later(() => sp.revert());
@@ -1038,10 +1042,21 @@ function mount(f, arr = null) {
   head(f, arr);
   fullCover();
   fold(f);
-  if (f.cover.t === 'quad') CG.wireQuad(main);
   if (f.cover.place === 'typos') TP.wireTitle(main);
   $$('[data-b]', main).forEach((el) => { const b = B[+el.dataset.b], w = BLOCK[b.t].wire; if (w) w(el, b); });
   dirty = true;
+  // une ancre (le retour d'une page rattachée) : on y va d'un coup, une fois la page posée
+  const id = decodeURIComponent(location.hash.slice(1)), to = id && document.getElementById(id);
+  if (to && main.contains(to)) {
+    // la page bouge encore (images, lettres chargées au-dessus) : l'ancre reste en haut tant qu'on n'a pas touché au défilement
+    const pin = () => scrollTo(0, to.getBoundingClientRect().top + scrollY);
+    const EV = ['wheel', 'touchstart', 'keydown', 'pointerdown'], ro = new ResizeObserver(pin);
+    const stop = () => { ro.disconnect(); clearTimeout(t); EV.forEach((e) => removeEventListener(e, stop)); };
+    const t = setTimeout(stop, 2500);
+    EV.forEach((e) => addEventListener(e, stop, { passive: true }));
+    requestAnimationFrame(() => { pin(); ro.observe(main); });
+    cleanups.push(stop);
+  }
 }
 
 let busy = false;

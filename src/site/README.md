@@ -8,13 +8,13 @@ page hydratée.
 
 ## Ce qu'il y a ici
 
-| Chemin | Rôle |
-|---|---|
-| `chrome.tsx` | la barre du haut, le pied de page, la barre d'essai (cachée) : le balisage du labo, en JSX |
-| `accueil.js`, `fiche.js`, `pied.js` | les points d'entrée : ils importent les moteurs dans l'ordre du labo |
-| `moteurs/` | le code du labo (un fichier par moteur, voir plus bas) |
-| `css/` | les styles du labo (`esq2`, `ld`, `rv`, `projet`) et `site.css`, ce que le site ajoute |
-| `fonts/` | Geist et Geist Mono (SIL Open Font License 1.1), hachées par Vite |
+| Chemin                              | Rôle                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `chrome.tsx`                        | la barre du haut, le pied de page, la barre d'essai (cachée) : le balisage du labo, en JSX |
+| `accueil.js`, `fiche.js`, `pied.js` | les points d'entrée : ils importent les moteurs dans l'ordre du labo                       |
+| `moteurs/`                          | le code du labo (un fichier par moteur, voir plus bas)                                     |
+| `css/`                              | les styles du labo (`esq2`, `ld`, `rv`, `projet`) et `site.css`, ce que le site ajoute     |
+| `fonts/`                            | Geist et Geist Mono (SIL Open Font License 1.1), hachées par Vite                          |
 
 Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 
@@ -30,21 +30,21 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 
 ## Les moteurs
 
-| Fichier | Ce qu'il anime |
-|---|---|
-| `images.js` | la liste des 110 vignettes (`public/img/s`) : sol, barre, pile |
-| `hd.js` | la barre du haut (cascade en crans, logo bloc / ligne, menu du téléphone) |
-| `ld.js` | le chargement en pile et l'arrivée du titre |
-| `mur.js` + `tag.js` | le sol de feuilles en 3D (three.js), l'étiquette au survol |
-| `liste.js` + `liste-fx.js` | l'index des projets, le texte imprimé en pavés, le son |
-| `rv.js` | la signature MIRE → RÉMI |
-| `hdp.js` | les travaux qui s'impriment sous la souris, dans le vide du héros |
-| `ft.js` | l'heure de Bordeaux et les liens du pied |
-| `projet.js` + `fiches.js` | les fiches et leurs données |
-| `cigarette.js` + `cigarette-data.js` | « just one / a cigarette » : les quatre affiches, le RAW, l'atelier façon Photoshop, les lettres |
-| `typos.js` + `typos-data.js` | « Chimère & Coulée » : le titre, les styles, les constructions, le moteur, le testeur |
-| `gsap.js` | GSAP et SplitText depuis npm (le labo les chargeait en scripts) |
-| `labo.js` | `LABO = false` : coupe ce qui ne servait qu'aux essais |
+| Fichier                                         | Ce qu'il anime                                                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `images.js`                                     | la liste des 110 vignettes (`public/img/s`) : sol, barre, pile                                             |
+| `hd.js`                                         | la barre du haut (cascade en crans, logo bloc / ligne, menu du téléphone)                                  |
+| `ld.js`                                         | le chargement en pile et l'arrivée du titre                                                                |
+| `mur.js` + `tag.js`                             | le sol de feuilles en 3D (three.js), l'étiquette au survol                                                 |
+| `liste.js` + `liste-fx.js`                      | l'index des projets, le texte imprimé en pavés, le son                                                     |
+| `rv.js`                                         | la signature MIRE → RÉMI                                                                                   |
+| `hdp.js`                                        | les travaux qui s'impriment sous la souris, dans le vide du héros                                          |
+| `ft.js`                                         | l'heure de Bordeaux et les liens du pied                                                                   |
+| `projet.js` + `fiches.js`                       | les fiches et leurs données                                                                                |
+| `cigarette.js` + `cigarette-data.js`            | « just one / a cigarette » : les quatre affiches, une affiche calque par calque, les dégradés, les lettres |
+| `typos.js` + `typos-data.js` + `typos-titre.js` | « Chimère & Coulée » : le titre, les styles net et brut, la plume, le moteur, les écritures                |
+| `gsap.js`                                       | GSAP et SplitText depuis npm (le labo les chargeait en scripts)                                            |
+| `labo.js`                                       | `LABO = false` : coupe ce qui ne servait qu'aux essais                                                     |
 
 ### Ce qui a changé au passage du labo au site
 
@@ -189,30 +189,40 @@ camarade) et la Champithèque (déjà en ligne). Une partie des fichiers
 d'Amosia vient d'un autre compte de Rémi : reprise à sa demande. Les vignettes des projets 10 et 11
 sont ajoutées à la main à `images.js` (560 px, webp q80).
 
-### just one / a cigarette et Chimère & Coulée (décembre 2026)
+### just one / a cigarette et Chimère & Coulée (décembre 2026, refaites)
 
-D'après le brief de Rémi et ses fichiers (images, calques, JSON, polices,
-SVG) ; les planches de référence donnaient le récit, pas la DA.
+D'après les fichiers de Rémi (images, calques, JSON, polices, SVG). La
+première version (atelier façon Photoshop, RAW au clic, 26 polices) a été
+refusée : trop longue, des clics, des lettres qui arrivaient en retard. Les
+deux pages reprennent le vocabulaire des autres fiches (étapes, section
+collante, ligne rouge qui balaie, impression en pavés) et rien ne se clique.
 
-- `just-one-a-cigarette` (12) : l'ouverture (les quatre affiches, chacune
-  mène à sa section), le RAW (un balayage rouge du raw à l'affiche), puis un
-  atelier par affiche en six étapes, du détourage à la fusion des calques :
-  calques, courbe de transfert de dégradé, phrase tapée, lettres éclatées
-  depuis leur place dans la phrase (boîte de transformation au survol),
-  texture en mode Écran, Historique cliquable. Au bureau le défilement fait
-  avancer les étapes ; au téléphone, on touche ou on glisse. Puis « Une
-  lettre, une typo » : les 51 signes avec leur style.
-- `chimere-coulee` : une page rattachée (`sous: 'just-one-a-cigarette'`),
-  hors de l'index et du compteur, reliée dans les deux sens (« la
-  construction des typos → », « ← retour aux affiches » vers
-  `#une-lettre-une-typo`). Les 26 polices sont de vrais fichiers
-  (`public/fonts/chimere-coulee`, déclarés dans `projet.css`) ; une police
-  ne se charge qu'à l'usage. Le titre de l'ouverture prend des familles
-  `T-…`, les mêmes polices réduites à ses lettres
-  (`public/fonts/chimere-coulee/titre`, 45 Ko au lieu de 260), seules
-  préchargées par la route (`pre` dans la fiche).
+- `just-one-a-cigarette` (12) : les quatre affiches une seule fois, le fil
+  rouge, puis trois chapitres. « Une affiche, calque par calque » : une
+  section collante en six temps (sélection qui se dessine, ligne rouge qui
+  passe la photo au dégradé, phrase tapée, lettres qui quittent la phrase
+  pour leur place, texture en mode Écran, affiche finale). « Quatre photos,
+  quatre dégradés » : la ligne rouge descend sur chaque photo au défilement.
+  « Une lettre, une typo » : les 51 signes, en Geist (le RAW) puis chacun
+  dans sa police, un par un ; Chimère en encre, Coulée en rouge. Sur grand
+  écran chaque phrase tient sur une ligne (`--u` réglé par `fit`).
+- `chimere-coulee` : page rattachée (`sous`), hors de l'index et du
+  compteur ; un bandeau la relie à la série (`lien` dans la fiche, retour
+  vers `#typos`). Le titre est dessiné : une police par lettre, et l'une
+  ou l'autre change de police toutes les 1,3 s. Puis les huit styles
+  (net, puis brut sous la ligne rouge au défilement), une plume qui
+  construit quatre lettres (tracé, appuis, tranche ou coupes, puis brut),
+  le moteur de Coulée (squelette, tremblé, cercles, fondu en direct,
+  points) et les sept écritures qui s'écrivent en entrant à l'écran. Les
+  versions liées ne sont plus montrées.
+- Aucune police à charger : `glyphes.py` (hors dépôt) tire les lettres des
+  polices en vectoriel, hauteur d'x = 100 : `typos-titre.js` (le titre),
+  `img/p/chimere-coulee/titre.json` (chaque lettre du titre dans les 13
+  polices), `mots/*.svg` (les mots des styles et des écritures),
+  `brut-*.svg` (le brut des lettres construites, calé sur leur dessin),
+  `img/p/just-one-a-cigarette/lettres.json` (les 51 signes).
 - Les données (`cigarette-data.js`, `typos-data.js`) sont tirées des JSON
-  du brief ; les SVG de construction gardent leurs `id` en `data-g`.
+  de Rémi ; les SVG de construction gardent leurs `id` en `data-g`.
 - Vignettes du projet 12 : les quatre affiches (`img/s/cigarette-*.webp`).
 
 ### Favicon
@@ -232,7 +242,7 @@ encre #121212. Dessiné au pixel pour rester net à 16 px : `favicon.svg`
   le moteur qui la lit.
 - Pas de texte collé à une expression dans le JSX animé
   (`à {ville}` donne deux nœuds de texte que SplitText découpe mal) :
-  une seule chaîne, `` {`à ${ville}`} ``.
+  une seule chaîne, ``{`à ${ville}`}``.
 - `package.json` déclare `src/site/**/*.js` avec effets de bord : sans ça,
   le build retire les imports des points d'entrée.
 - `src/site/moteurs` est hors ESLint et Prettier : c'est le code du labo,

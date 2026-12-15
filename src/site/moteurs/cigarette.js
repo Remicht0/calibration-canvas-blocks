@@ -1,450 +1,229 @@
-// « just one / a cigarette » (décembre 2026) : les blocs propres à la série, branchés dans projet.js.
-// L'ouverture (les 4 affiches, cliquables), le RAW qui bascule vers l'affiche sous la ligne de scan,
-// l'atelier (la logique de Photoshop redessinée en blocs : canevas, outils, Calques, Historique),
-// et les 51 signes. Les données viennent des fichiers de Rémi : cigarette-data.js.
-// Desktop : l'atelier colle à l'écran et le défilement fait avancer les étapes.
-// Téléphone, tablette, sans animation : on avance par l'Historique (tap) ou d'un glissé sur le canevas.
-import { AFFICHES, SERIE } from './cigarette-data.js';
+// « just one / a cigarette » (décembre 2026, refait) : les blocs propres à la série, branchés dans projet.js.
+// Le vocabulaire des autres fiches : la couverture (les quatre affiches, une seule fois), une affiche refaite
+// calque par calque au défilement (comme les constructions de Dalton ou d'Amosia), les quatre photos qui
+// prennent leur dégradé sous la ligne rouge, et les 51 lettres, qui passent de Geist (le RAW) à leur typo.
+// Aucun clic n'est nécessaire : tout se montre au défilement. Les données : cigarette-data.js (les fichiers
+// Photoshop de Rémi) ; les lettres en vectoriel : lettres.json (tiré des polices par glyphes.py).
+import { AFFICHES } from './cigarette-data.js';
 
 export const CIG = '/img/p/just-one-a-cigarette';
-export const TYPOS = '/projet/chimere-coulee';
 const dirOf = (a) => `${CIG}/${a.dir}`;
 const pc = (v, t) => `${((100 * v) / t).toFixed(3)}%`;
 const box = (b, W, H) => `left:${pc(b[0], W)};top:${pc(b[1], H)};width:${pc(b[2] - b[0], W)};height:${pc(b[3] - b[1], H)}`;
-
-// les outils, dessinés en blocs sur 16 × 16 (pas d'icônes d'Adobe)
-const TOOLS = [
-  ['sel', 'Sélection d’objet', 'M1 1h4v1H1zM7 1h2v1H7zM11 1h4v1h-4zM1 14h4v1H1zM7 14h2v1H7zM11 14h4v1h-4zM1 2h1v3H1zM1 7h1v2H1zM1 11h1v3H1zM14 2h1v3h-1zM14 7h1v2h-1zM14 11h1v3h-1zM5 5h6v6H5z'],
-  ['pin', 'Pinceau', 'M12 1h3v3h-3zM10 3h3v3h-3zM8 5h3v3H8zM2 8h6v6H2z'],
-  ['deg', 'Dégradé', 'M1 3h14v1H1zM1 12h14v1H1zM1 4h1v8H1zM14 4h1v8h-1zM2 4h4v8H2zM6 5h3v6H6zM9 6h2v4H9zM11 7h2v2h-2z'],
-  ['txt', 'Texte', 'M2 2h12v3h-2V4H9v9h2v1H5v-1h2V4H4v1H2z'],
-  ['main', 'Main', 'M3 7h2v4H3zM5 3h2v7H5zM7 2h2v8H7zM9 3h2v7H9zM11 5h2v6h-2zM4 10h9v4H4z'],
-  ['zoom', 'Zoom', 'M3 1h6v2H3zM1 3h2v6H1zM9 3h2v6H9zM3 9h6v2H3zM10 10h2v2h-2zM12 12h3v3h-3z'],
-];
-const TOOL_OF = ['main', 'sel', 'deg', 'txt', 'txt', 'main', 'main'];
-const HISTO = ['Ouvrir', 'Sélection d’objet', 'Courbe de transfert de dégradé', 'Texte', 'Une lettre, une typo', 'Texture : Écran', 'Fusionner les calques'];
-// le calque sélectionné à chaque étape, et le mode affiché en tête du panneau Calques
-const SEL_OF = ['fond', 'photo', 'deg', 'phrase', 'grp', 'tex', 'fin'];
-const MODE_OF = ['Normal', 'Normal', 'Normal', 'Normal', 'Transfert', 'Écran', 'Normal'];
-const MODES = ['Normal', 'Fondu', 'Obscurcir', 'Produit', 'Éclaircir', 'Écran', 'Incrustation'];
-// l'œil, en pixels (11 × 7)
-const EYE = '<svg viewBox="0 0 11 7" aria-hidden="true"><path d="M2 0h7v1H2zM1 1h1v1H1zM9 1h1v1H9zM0 2h1v3H0zM10 2h1v3h-1zM4 2h3v3H4zM1 5h1v1H1zM9 5h1v1H9zM2 6h7v1H2z"/></svg>';
 const gradCss = (arr) => `linear-gradient(90deg, ${arr.map(([p, c]) => `${c} ${(p * 100).toFixed(2)}%`).join(', ')})`;
-const finale = (a) => `${dirOf(a)}/finale-s.webp`;
+// le nom du style, sans la famille ni la version (la famille se lit à la couleur)
+const style = (f) => f.replace(/^(Chimere|Coulee)-/, '').replace(/(Brut|Liee)$/, '')
+  .replace('Epine', 'Épine').replace('BrodeeLisse', 'Brodée lisse').replace('Brodee', 'Brodée').replace('Rongee', 'Rongée');
+const io3 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
-// ——— l'ouverture : les 4 affiches ; un clic descend à leur atelier ———
+// ——— la couverture : les quatre affiches, une fois ; elles s'impriment en pavés comme les autres images ———
 export const quad = (esc) => `<section class="pj-quad" aria-label="Les quatre affiches">${AFFICHES.map((a) => `
-  <a class="fg qd" href="#affiche-${a.id}" style="--r:${(a.W / a.H).toFixed(4)}">
-    <span class="fr wait" style="aspect-ratio:${a.W} / ${a.H}"><img data-src="${finale(a)}" alt="${esc(a.alt)}" decoding="async"></span>
-    <span class="mono qd-c"><span>${esc(a.titre)}</span><span aria-hidden="true">↓</span></span>
-  </a>`).join('')}</section>`;
+  <figure class="fg qd" style="--r:${(a.W / a.H).toFixed(4)}">
+    <div class="fr wait" style="aspect-ratio:${a.W} / ${a.H}"><img data-src="${dirOf(a)}/finale-s.webp" alt="${esc(a.alt)}" decoding="async"></div>
+    <figcaption class="mono">${esc(a.titre)}</figcaption>
+  </figure>`).join('')}</section>`;
+
+// ——— l'affiche refaite : six temps, du fichier de Rémi ———
+// [début, fin] de chaque temps dans le défilement de la section collante
+const PH = [0, 0.15, 0.33, 0.47, 0.72, 0.87, 1];
+const ETAPES = (a) => [
+  ['La photo', 'Le bras, détouré à la sélection d’objet, sans retouche.'],
+  ['Le dégradé', `Une courbe de dégradé remplace chaque gris par une couleur : ici « ${a.degrade.nom.split(' — ').pop()} ».`],
+  ['La phrase', `Tapée en une ligne, en ${a.phrase.n}.`],
+  ['Éclatée', `Chaque lettre devient un calque, avec sa typo : ${a.lettres.length} lettres, ${a.styles} styles.`],
+  ['La texture', 'Un grain posé en mode Écran : il blanchit le fond et use les lettres.'],
+  ['L’affiche', 'Les calques fusionnés : l’affiche finale, en A4.'],
+];
 
 export function blocsCigarette(K) {
-  const { $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, gsap, stepOn, setText } = K;
+  const { $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, stepOn, setText } = K;
 
-  // ——— la descente vers une affiche (l'ouverture, et le retour depuis la page des typos) ———
-  const toAnchor = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
-  };
-  const wireQuad = (root) => {
-    const on = (e) => {
-      const a = e.target.closest('a.qd');
-      if (!a) return;
-      e.preventDefault();
-      toAnchor(a.getAttribute('href').slice(1));
-    };
-    root.addEventListener('click', on);
-    later(() => root.removeEventListener('click', on));
-    // venue de la page des typos : /projet/just-one-a-cigarette#une-lettre-une-typo
-    if (location.hash.length > 1) {
-      const id = decodeURIComponent(location.hash.slice(1));
-      setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start' }); }, 60);
-    }
-  };
-
-  // ——————————————————————————————————————————————————————————————
-  // LE RAW : le même fichier avant la matière ; au passage, la ligne de scan rouge descend et l'affiche arrive dessous
-  // ——————————————————————————————————————————————————————————————
-  const raw = {
-    html: (b, i) => `<div class="b-raw" data-b="${i}">${AFFICHES.map((a) => `
-      <figure class="fg rw" style="--r:${(a.W / a.H).toFixed(4)}">
-        <button type="button" class="fr wait rw-fr" style="aspect-ratio:${a.W} / ${a.H}" aria-pressed="false" aria-label="${esc(a.titre)} : voir le raw ou l’affiche">
-          <img data-src="${dirOf(a)}/raw-s.webp" alt="${esc(a.titre)}, le raw : fond gris du PSD, photo brute, lettres remises en Geist" decoding="async">
-          <img class="rw-fin" data-src="${finale(a)}" alt="" decoding="async"><i class="rw-scan" aria-hidden="true"></i>
-        </button>
-        <figcaption class="mono"><span>${esc(a.titre)}</span><span class="rw-st">raw</span></figcaption>
-      </figure>`).join('')}</div>`,
-    wire: (el) => {
-      const figs = $$('.rw', el);
-      const set = (f, on, anim) => {
-        const fin = $('.rw-fin', f), sc = $('.rw-scan', f), btn = $('.rw-fr', f);
-        f._on = on;
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        setText($('.rw-st', f), on ? 'affiche' : 'raw');
-        gsap.killTweensOf([fin, sc]);
-        if (!anim || REDUCED) {
-          gsap.set(fin, { clipPath: on ? 'inset(0% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' });
-          gsap.set(sc, { autoAlpha: 0 });
-          return null;
-        }
-        const st = { p: on ? 0 : 1 };
-        return gsap.timeline()
-          .set(sc, { autoAlpha: 1 })
-          .to(st, { p: on ? 1 : 0, duration: 1.05, ease: 'steps(21)', onUpdate: () => {
-            fin.style.clipPath = `inset(0% 0% ${((1 - st.p) * 100).toFixed(2)}% 0%)`;
-            sc.style.transform = `translateY(${(st.p * 100).toFixed(2)}%)`;
-          } })
-          .set(sc, { autoAlpha: 0 });
-      };
-      figs.forEach((f) => set(f, false, false));
-      el.addEventListener('click', (e) => {
-        const f = e.target.closest('.rw');
-        if (f && !$('.rw-fr', f).classList.contains('wait')) set(f, !f._on, true);
+  const affiche = {
+    html: (b, i) => {
+      const a = AFFICHES[b.a || 0], W = a.W, H = a.H, d = dirOf(a), et = ETAPES(a);
+      return `<div class="af ${REDUCED ? 'flat' : ''}" data-b="${i}" style="--h:${hv(540)}vh">
+      <div class="af-pin">
+        <figure class="fg af-fg" style="--r:${(W / H).toFixed(4)}">
+          <div class="af-fr" style="aspect-ratio:${W} / ${H}" role="img" aria-label="${esc(a.titre)}, refaite calque par calque">
+            <img class="af-ph" src="${d}/calques/photo.webp" style="${box(a.photo, W, H)}" alt="" loading="lazy" decoding="async">
+            <img class="af-dg" src="${d}/calques/photo-degrade.webp" style="${box(a.photo, W, H)}" alt="" loading="lazy" decoding="async">
+            <svg class="af-sel" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${a.sel}" pathLength="1"/></svg>
+            <i class="af-scan" style="left:${pc(a.photo[0] - 40, W)};width:${pc(a.photo[2] - a.photo[0] + 80, W)}"></i>
+            <img class="af-phr" src="${d}/calques/phrase.webp" style="${box(a.phrase.b, W, H)}" alt="" loading="lazy" decoding="async">
+            <i class="af-car" style="top:${pc(a.phrase.b[1] - 6, H)};height:${pc(a.phrase.b[3] - a.phrase.b[1] + 12, H)}"></i>
+            ${a.lettres.map((l) => `<img class="af-l" src="${d}/calques/lettres/${l.src}" style="${box(l.b, W, H)}" alt="" loading="lazy" decoding="async">`).join('')}
+            <img class="af-tx" src="${d}/calques/texture.webp" style="${box(a.texture.b, W, H)}" alt="" loading="lazy" decoding="async">
+            <img class="af-fin" src="${d}/finale.webp" alt="${esc(a.alt)}" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="mono"><span class="af-cap">${esc(a.titre)} · 01 / 06</span>
+            <span class="af-g"><i style="background:${gradCss(a.degrade.arrets)}"></i>${esc(a.degrade.nom)}</span></figcaption>
+        </figure>
+        <ol class="st ${REDUCED ? 'flat' : ''}">${et.map(([t, x], k) => `<li data-k="${k}"><span class="mono">${pad2(k + 1)}</span><p><b>${esc(t)}.</b> ${esc(x)}</p></li>`).join('')}</ol>
+      </div></div>`;
+    },
+    wire: (sec, b) => {
+      const a = AFFICHES[b.a || 0], W = a.W, H = a.H;
+      const dg = $('.af-dg', sec), sel = $('.af-sel', sec), selP = $('.af-sel path', sec), scan = $('.af-scan', sec);
+      const phr = $('.af-phr', sec), car = $('.af-car', sec), tx = $('.af-tx', sec), fin = $('.af-fin', sec);
+      const ls = $$('.af-l', sec), ol = $('.st', sec), cap = $('.af-cap', sec), g = $('.af-g', sec), fg = $('.af-fg', sec);
+      near(sec, () => $$('img', sec).forEach((im) => { im.loading = 'eager'; }), '160% 0px');
+      // chaque lettre part de sa place dans la phrase (à la taille de la phrase), et rejoint la sienne
+      const from = a.lettres.map((l) => {
+        const fw = l.b[2] - l.b[0], fh = l.b[3] - l.b[1], ow = l.o[2] - l.o[0], oh = l.o[3] - l.o[1];
+        const s = Math.min(ow / fw, oh / fh);
+        return { s, x: (((l.o[0] + l.o[2]) / 2 - (l.b[0] + l.b[2]) / 2) / fw) * 100, y: (((l.o[1] + l.o[3]) / 2 - (l.b[1] + l.b[3]) / 2) / fh) * 100 };
       });
-      if (REDUCED) return;
-      // au passage : une affiche après l'autre, une fois les quatre raw imprimés
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        const go = () => {
-          if ($$('.rw-fr.wait', el).length) return setTimeout(go, 200);
-          figs.forEach((f, k) => setTimeout(() => { if (!f._on) set(f, true, true); }, 700 + k * 420));
-        };
-        go();
-      }, { threshold: 0.55 });
-      io.observe(el);
-      later(() => io.disconnect());
+      const ph = [(a.photo[1]) / H, (a.photo[3]) / H];
+      const pb = a.phrase.b;
+      const n = ls.length, STG = 0.5 / Math.max(1, n - 1);
+      const render = (p) => {
+        const k = Math.max(0, PH.findIndex((v, j) => p < PH[j + 1] || j === PH.length - 2));
+        const u = (j) => clamp((p - PH[j]) / (PH[j + 1] - PH[j]));
+        stepOn(ol, k);
+        setText(cap, `${a.titre} · ${pad2(k + 1)} / 06`);
+        fg.dataset.k = k;
+        // 1. la sélection : le contour se dessine autour du bras, puis s'efface
+        selP.style.strokeDashoffset = (1 - clamp(u(0) / 0.85)).toFixed(4);
+        sel.style.opacity = (1 - clamp(u(1) / 0.25)).toFixed(3);
+        // 2. le dégradé : la ligne rouge descend sur la photo, la couleur au-dessus d'elle
+        const u1 = io3(clamp(u(1) / 0.9));
+        dg.style.clipPath = `inset(0 0 ${((1 - u1) * 100).toFixed(2)}% 0)`;
+        const y = ph[0] + (ph[1] - ph[0]) * u1;
+        scan.style.top = `${(Math.min(y, 1) * 100).toFixed(2)}%`;
+        scan.style.opacity = u(1) > 0 && u(1) < 1 && y < 1 ? 1 : 0;
+        // 3. la phrase se tape, le curseur texte la suit
+        const u2 = clamp(u(2) / 0.8);
+        phr.style.clipPath = `inset(-10% ${((1 - u2) * 100).toFixed(2)}% -10% 0)`;
+        car.style.left = pc(pb[0] + (pb[2] - pb[0]) * u2 + 4, W);
+        car.style.opacity = u(2) > 0 && u(2) < 1 ? 1 : 0;
+        // 4. éclatée : chaque lettre quitte la phrase et prend sa place, l'une après l'autre
+        const u3 = u(3);
+        phr.style.opacity = (1 - clamp(u3 / 0.3)).toFixed(3);
+        ls.forEach((l, j) => {
+          const q = io3(clamp((u3 - j * STG) / 0.5)), f = from[j];
+          if (l._q === q) return;
+          l._q = q;
+          l.style.opacity = u3 > 0 ? 1 : 0;
+          l.style.transform = q >= 1 ? '' : `translate(${(f.x * (1 - q)).toFixed(2)}%, ${(f.y * (1 - q)).toFixed(2)}%) scale(${(f.s + (1 - f.s) * q).toFixed(4)})`;
+        });
+        // 5. la texture, en Écran ; 6. l'affiche finale (le fichier fusionné)
+        tx.style.opacity = clamp(u(4) / 0.8).toFixed(3);
+        fin.style.opacity = clamp(u(5) / 0.6).toFixed(3);
+      };
+      if (REDUCED) { render(1); g.classList.add('on'); return; }
+      let last = -1;
+      onTick((vh) => {
+        const p = Math.round(prog(sec, vh) * 2000) / 2000;
+        if (p === last) return;
+        last = p;
+        render(p);
+      });
     },
   };
 
-  // ——————————————————————————————————————————————————————————————
-  // L'ATELIER : un espace de travail façon Photoshop, redessiné en blocs
-  // ——————————————————————————————————————————————————————————————
-  const layersHtml = (a) => {
-    const W = a.W, H = a.H, D = dirOf(a);
-    return `<i class="ly ly-fond"></i>
-      <img class="ly ly-photo" data-src="${D}/calques/photo.webp" alt="" style="${box(a.photo, W, H)}">
-      <img class="ly ly-deg" data-src="${D}/calques/photo-degrade.webp" alt="" style="${box(a.photo, W, H)}">
-      <img class="ly ly-phrase" data-src="${D}/calques/phrase.webp" alt="" style="${box(a.phrase.b, W, H)}">
-      ${a.lettres.map((l, j) => `<img class="ly ly-l" data-l="${j}" data-src="${D}/calques/lettres/${l.src}" alt="" style="${box(l.b, W, H)}">`).join('')}
-      <img class="ly ly-avant" data-src="${D}/etapes/05a-avant-texture.webp" alt="">
-      <img class="ly ly-tex" data-src="${D}/calques/texture.webp" alt="" style="${box(a.texture.b, W, H)}">
-      <img class="ly ly-fin" data-src="${D}/finale.webp" alt="">
-      <svg class="at-sel" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-        <g class="at-rect">${['w', 'k'].map((c) => `<rect class="${c}" x="${a.photo[0]}" y="${a.photo[1]}" width="${a.photo[2] - a.photo[0]}" height="${a.photo[3] - a.photo[1]}"/>`).join('')}</g>
-        <g class="at-ants"><path class="w" d="${a.sel}"/><path class="k" d="${a.sel}"/></g>
-      </svg>
-      <i class="at-scan" aria-hidden="true" style="left:${pc(a.photo[0], W)};width:${pc(a.photo[2] - a.photo[0], W)}"></i><i class="at-caret" aria-hidden="true"></i>
-      <div class="at-tb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="mono"></span></div>`;
-  };
-  // dans le fichier, les calques du groupe sont listés avant lui : à l'écran, le groupe passe en tête de ses calques
-  const ordre = (a) => { const kids = a.calques.filter((c) => c.in); return a.calques.filter((c) => !c.in).flatMap((c) => (c.ty === 'groupe' ? [c, ...kids] : [c])); };
-  const rowsHtml = (a) => ordre(a).map((c, j) => {
-    const ty = c.ty === 'texte' ? '<b class="at-ty">T</b>' : c.ty === 'groupe' ? '<b class="at-ty at-chev"></b>' : c.k === 'deg' ? '<b class="at-ty at-adj"></b>' : '<b class="at-ty at-px"></b>';
-    const mode = [c.ecr ? 'écrêté' : '', c.mode || ''].filter(Boolean).join(' · ');
-    const dead = c.cache && c.k !== 'phrase';
-    return `<li data-k="${c.k}"${c.in ? ' data-in' : ''}${j === 0 ? ' data-top' : ''}>
-      <button type="button" class="at-eye"${dead ? ' disabled' : ''} aria-pressed="false" aria-label="Œil : ${esc(c.nom)}">${EYE}</button>
-      ${c.ty === 'groupe' ? `<button type="button" class="at-ln at-gr" aria-expanded="false">${ty}${esc(c.nom)}</button>` : `<span class="at-ln">${ty}${esc(c.nom)}</span>`}
-      ${mode ? `<span class="at-lm mono">${esc(mode)}</span>` : ''}
-    </li>`;
-  }).join('');
-
-  const atelierHtml = (b, i) => {
-    const a = AFFICHES[b.a];
-    return `<div class="at" data-b="${i}" style="--h:${hv(b.vh || 640)}vh;--r:${(a.W / a.H).toFixed(4)}">
-      <div class="at-pin">
-        <ol class="at-st">${a.etapes.map((e) => `
-          <li data-k="${e.n}"><span class="mono">${pad2(e.n)}</span><p>${esc(e.t)}<span class="mono">${esc(e.d)}</span></p></li>`).join('')}</ol>
-        <div class="at-tools" role="group" aria-label="Outils">${TOOLS.map(([k, n, d]) => `<span class="at-tl" data-t="${k}" title="${n}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg><span class="sr">${n}</span></span>`).join('')}</div>
-        <div class="at-doc">
-          <p class="at-tab mono"><span>${esc(a.psd)} @ 50 %</span><span class="at-xy">X — · Y —</span></p>
-          <div class="at-cv" role="img" aria-label="${esc(a.alt)}" style="aspect-ratio:${a.W} / ${a.H}">${layersHtml(a)}</div>
-          <div class="at-nav"><button type="button" class="at-pv mono" aria-label="Étape précédente">←</button><p class="at-cap mono" aria-live="polite"></p><button type="button" class="at-nx mono" aria-label="Étape suivante">→</button></div>
+  // ——— les quatre photos : la ligne rouge descend, le dégradé prend la place des gris ———
+  const degrades = {
+    html: (b, i) => `<div class="dg" data-b="${i}">${AFFICHES.map((a) => {
+      const pw = a.photo[2] - a.photo[0], ph = a.photo[3] - a.photo[1], d = dirOf(a);
+      return `<figure class="fg dg-i" style="--r:${(pw / ph).toFixed(4)}">
+        <div class="dg-fr" style="aspect-ratio:${pw} / ${ph}">
+          <img class="dg-a" src="${d}/calques/photo-s.webp" alt="${esc(a.titre)} : la photo détourée" loading="lazy" decoding="async">
+          <img class="dg-b" src="${d}/calques/photo-degrade-s.webp" alt="${esc(a.titre)} : la photo après le dégradé ${esc(a.degrade.nom)}" loading="lazy" decoding="async">
+          <i class="dg-scan"></i>
         </div>
-        <div class="at-pan">
-          <section class="at-p at-ctx"><h3 class="mono"></h3><div class="at-ctxb"></div></section>
-          <section class="at-p at-cal"><h3 class="mono">Calques</h3>
-            <div class="at-mode mono"><span class="at-menu"><span class="at-modev">Normal</span><ul class="at-modes" hidden>${MODES.map((m) => `<li>${m}</li>`).join('')}</ul></span><span>Opacité 100 %</span></div>
-            <ul class="at-rows">${rowsHtml(a)}</ul></section>
-          <section class="at-p at-his"><h3 class="mono">Historique</h3><ol>${HISTO.map((h, k) => `<li><button type="button" data-k="${k}">${h}</button></li>`).join('')}</ol></section>
-        </div>
-      </div></div>`;
-  };
-
-  function atelier(sec, b) {
-    const a = AFFICHES[b.a], W = a.W, H = a.H, n = a.lettres.length;
-    const cv = $('.at-cv', sec);
-    const L = { fond: $('.ly-fond', cv), photo: $('.ly-photo', cv), deg: $('.ly-deg', cv), phrase: $('.ly-phrase', cv), avant: $('.ly-avant', cv), tex: $('.ly-tex', cv), fin: $('.ly-fin', cv) };
-    const LS = $$('.ly-l', cv);
-    const rect = $('.at-rect', cv), ants = $('.at-ants', cv), scan = $('.at-scan', cv), caret = $('.at-caret', cv), tb = $('.at-tb', cv);
-    const ctxH = $('.at-ctx h3', sec), ctxB = $('.at-ctxb', sec), modeV = $('.at-modev', sec), modes = $('.at-modes', sec);
-    const rowsUl = $('.at-rows', sec), rows = $$('.at-rows > li', sec), grpBtn = $('.at-gr', sec);
-    const his = $$('.at-his li', sec), st = $('.at-st', sec), tools = $$('.at-tl', sec), cap = $('.at-cap', sec), xy = $('.at-xy', sec);
-    const mq = matchMedia('(min-width: 1101px) and (min-height: 600px)'), small = matchMedia('(max-width: 820px)');
-    let scrollMode = false, cur = -1, tl = null, ov = {}, grpOpen = null, seen = false;
-
-    // les images de l'affiche : chargées à l'approche
-    near(sec, () => $$('[data-src]', cv).forEach((im) => { im.src = im.dataset.src; }));
-
-    // ——— l'état d'une étape, posé d'un coup ———
-    const FROM = { fond: 0, photo: 1, deg: 2, phrase: 3, grp: 4, tex: 5, fin: 6 };
-    const inPlay = (key, k) => (key[0] === 'L' ? k >= 4 : k >= FROM[key] && !(key === 'phrase' && k > 3));
-    const vis = (key, k) => (key in ov ? ov[key] : inPlay(key, k));
-    const UNDER = ['fond', 'photo', 'deg', 'phrase', 'grp', ...a.lettres.map((_, j) => `L${j}`)];
-    const show = (el, on) => { el.style.opacity = on ? '1' : '0'; el.style.visibility = on ? 'visible' : 'hidden'; };
-    const trueBox = (l) => {
-      // une lettre à sa place dans la phrase en ligne : sa case, au centre, sans la déformer
-      const [x0, y0, x1, y1] = l.b, [o0, p0, o1, p1] = l.o, w = x1 - x0, h = y1 - y0;
-      const s = Math.min((o1 - o0) / w, (p1 - p0) / h);
-      const tx = o0 + ((o1 - o0) - s * w) / 2 - x0, ty = p0 + ((p1 - p0) - s * h) / 2 - y0;
-      return { xPercent: (100 * tx) / w, yPercent: (100 * ty) / h, scale: s, transformOrigin: '0 0' };
-    };
-
-    const ctx = (k) => {
-      const e = a.etapes[k - 1];
-      if (k === 0) { setText(ctxH, 'Document'); ctxB.innerHTML = `<p>${esc(a.psd)}</p><p class="mono">${2 * W} × ${2 * H} px · affiché à 50 %</p>`; }
-      else if (k === 1) { setText(ctxH, 'Sélection d’objet'); ctxB.innerHTML = `<p>${esc(e.d)}</p>`; }
-      else if (k === 2) {
-        setText(ctxH, 'Propriétés');
-        ctxB.innerHTML = `<p class="mono">Courbe de transfert de dégradé</p><div class="at-grad"><i style="background:${gradCss(a.degrade.arrets)}"></i>${a.degrade.arrets.map(([p, c]) => `<b style="left:${(p * 100).toFixed(2)}%;background:${c}"></b>`).join('')}</div><p>${esc(a.degrade.nom)}</p>`;
-      } else if (k === 3) { setText(ctxH, 'Caractère'); ctxB.innerHTML = `<p class="at-font">${esc(a.phrase.n)}</p><p class="mono">« ${esc(a.phrase.t)} » · une ligne</p>`; }
-      else if (k === 4) { setText(ctxH, 'Caractère'); ctxB.innerHTML = `<p class="at-font">${a.styles} styles</p><p class="mono">${esc(e.d)}</p>`; }
-      else if (k === 5) { setText(ctxH, 'Objet dynamique'); ctxB.innerHTML = `<p>${esc(a.texture.nom)}</p><p class="mono">Mode de fusion : Écran · Opacité 100 %</p>`; }
-      else { setText(ctxH, 'Fusionner les calques'); ctxB.innerHTML = `<p>${esc(e.d)}</p>`; }
-    };
-    const panels = (k) => {
-      tools.forEach((t) => t.classList.toggle('on', t.dataset.t === TOOL_OF[k]));
-      his.forEach((li, j) => { li.classList.toggle('on', j === k); li.classList.toggle('fut', j > k); });
-      stepOn(st, k - 1);
-      setText(cap, k === 0 ? `00 ouvrir — ${a.psd}` : `${pad2(k)} ${a.etapes[k - 1].t} — ${a.etapes[k - 1].d}`);
-      ctx(k);
-      modes.hidden = true;
-      setText(modeV, MODE_OF[k]);
-      const open = grpOpen ?? (k >= 4 && !small.matches);
-      grpBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-      rowsUl.classList.toggle('merged', k >= 6);
-      rows.forEach((li) => {
-        const key = li.dataset.k, eye = $('.at-eye', li);
-        const lit = !eye.disabled && (key[0] === 'L' ? vis('grp', k) && vis(key, k) : vis(key, k));
-        eye.classList.toggle('on', lit);
-        eye.setAttribute('aria-pressed', lit ? 'true' : 'false');
-        li.classList.toggle('dim', !inPlay(key, k) && !(key in ov));
-        li.classList.toggle('sel', key === SEL_OF[k] && (k < 6 ? true : li.hasAttribute('data-top')));
-        li.hidden = (li.hasAttribute('data-in') && !open) || (k >= 6 && !li.hasAttribute('data-top'));
+        <div class="dg-bar" aria-hidden="true"><i class="dg-gr"></i><i class="dg-c" style="background:${gradCss(a.degrade.arrets)}"></i></div>
+        <figcaption class="mono"><span>${esc(a.titre)}</span><span>${esc(a.degrade.nom)}</span></figcaption>
+      </figure>`;
+    }).join('')}</div>`,
+    wire: (root) => {
+      if (REDUCED) return;
+      const its = $$('.dg-i', root).map((f) => ({ b: $('.dg-b', f), s: $('.dg-scan', f), c: $('.dg-c', f), u: -1 }));
+      onTick((vh) => {
+        const r = root.getBoundingClientRect();
+        if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) return;
+        const base = (vh * 0.95 - r.top) / (vh * 0.6);
+        its.forEach((it, k) => {
+          const u = Math.round(io3(clamp((base - k * 0.13) / 0.6)) * 1000) / 1000;
+          if (u === it.u) return;
+          it.u = u;
+          it.b.style.clipPath = `inset(0 0 ${((1 - u) * 100).toFixed(1)}% 0)`;
+          it.s.style.top = `${(u * 100).toFixed(1)}%`;
+          it.s.style.opacity = u > 0.005 && u < 0.995 ? 1 : 0;
+          it.c.style.clipPath = `inset(0 ${((1 - u) * 100).toFixed(1)}% 0 0)`;
+        });
       });
-      gsap.set(rows, { clearProps: 'transform,opacity' });
-      if (rowsUl.scrollHeight > rowsUl.clientHeight + 1) {
-        const sel = rows.find((li) => li.classList.contains('sel') && !li.hidden);
-        if (sel) rowsUl.scrollTop = Math.max(0, sel.offsetTop - rowsUl.offsetTop - 2 * sel.offsetHeight);
-      } else rowsUl.scrollTop = 0;
-    };
-    const canvas = (k) => {
-      const flat = k >= 5 && !UNDER.some((x) => x in ov);
-      show(L.fond, vis('fond', k) && !flat);
-      const ph = vis('photo', k) && !flat;
-      show(L.photo, ph);
-      show(L.deg, ph && vis('deg', k));
-      L.deg.style.clipPath = 'inset(0% 0% 0% 0%)';
-      show(L.phrase, vis('phrase', k) && !flat);
-      L.phrase.style.clipPath = 'inset(0% 0% 0% 0%)';
-      gsap.set(LS, { clearProps: 'transform' });
-      LS.forEach((im, j) => show(im, !flat && vis('grp', k) && vis(`L${j}`, k)));
-      show(L.avant, flat);
-      show(L.tex, vis('tex', k));
-      L.tex.style.mixBlendMode = k >= 5 ? 'screen' : 'normal';
-      show(L.fin, vis('fin', k));
-      rect.style.visibility = 'hidden';
-      ants.style.visibility = k === 1 ? 'visible' : 'hidden';
-      scan.style.visibility = 'hidden';
-      caret.style.visibility = 'hidden';
-    };
-    const apply = (k) => { canvas(k); panels(k); };
-
-    // ——— le passage d'une étape à la suivante, animé ———
-    const play = (k) => {
-      const T = gsap.timeline({ onComplete: () => { if (tl === T) tl = null; } });
-      if (k === 1) {
-        show(L.photo, false);
-        ants.style.visibility = 'hidden';
-        T.set(rect, { visibility: 'visible' })
-          .set(rect, { visibility: 'hidden' }, 0.75)
-          .set(ants, { visibility: 'visible' }, 0.75)
-          .to(L.photo, { autoAlpha: 1, duration: 0.42, ease: 'steps(5)' }, 0.95);
-      } else if (k === 2) {
-        const y0 = a.photo[1] / H, y1 = a.photo[3] / H, s = { p: 0 };
-        L.deg.style.clipPath = 'inset(0% 0% 100% 0%)';
-        show(L.deg, true);
-        const stops = $$('.at-grad b', ctxB), bar = $('.at-grad', ctxB);
-        const bw = bar ? bar.getBoundingClientRect().width : 0;
-        if (bw) T.fromTo(stops, { x: (j) => -bw * a.degrade.arrets[j][0] }, { x: 0, duration: 1.1, ease: 'power3.out' }, 0);
-        T.set(scan, { visibility: 'visible' }, 0)
-          .to(s, { p: 1, duration: 1.35, ease: 'none', onUpdate: () => {
-            L.deg.style.clipPath = `inset(0% 0% ${((1 - s.p) * 100).toFixed(2)}% 0%)`;
-            scan.style.transform = `translateY(${((y0 + (y1 - y0) * s.p) * 100).toFixed(2)}%)`;
-          } }, 0)
-          .set(scan, { visibility: 'hidden' })
-          .set(ants, { visibility: 'hidden' });
-      } else if (k === 3) {
-        // la phrase tapée : le masque s'ouvre case après case, le curseur suit
-        const [x0, , x1] = a.phrase.b, w = x1 - x0;
-        L.phrase.style.clipPath = 'inset(0% 100% 0% 0%)';
-        show(L.phrase, true);
-        const ends = a.lettres.map((l) => clamp((l.o[2] - x0) / w)).sort((p, q) => p - q);
-        ends.push(1);
-        T.set(caret, { visibility: 'visible', left: pc(x0, W), top: pc(a.phrase.b[1], H), height: pc(a.phrase.b[3] - a.phrase.b[1], H) }, 0);
-        ends.forEach((p, j) => T.call(() => {
-          L.phrase.style.clipPath = `inset(0% ${((1 - p) * 100).toFixed(2)}% 0% 0%)`;
-          caret.style.left = pc(x0 + p * w, W);
-        }, null, 0.15 + j * 0.075));
-        T.set(caret, { visibility: 'hidden' }, 0.15 + ends.length * 0.075 + 0.5);
-      } else if (k === 4) {
-        // l'éclatement : chaque lettre part de sa case dans la phrase et rejoint sa place
-        const font = $('.at-font', ctxB);
-        LS.forEach((im, j) => { show(im, true); im.style.opacity = '0'; gsap.set(im, trueBox(a.lettres[j])); });
-        T.to(L.phrase, { autoAlpha: 0, duration: 0.3, ease: 'steps(3)' }, 0.1)
-          .to(LS, { opacity: 1, duration: 0.01, stagger: 0 }, 0.1);
-        LS.forEach((im, j) => T.to(im, {
-          xPercent: 0, yPercent: 0, scale: 1, duration: 0.7, ease: 'expo.inOut',
-          onStart: () => { if (font) font.textContent = a.lettres[j].n; },
-        }, 0.45 + j * 0.075));
-        T.call(() => { if (font) font.textContent = `${a.styles} styles`; }, null, 0.45 + n * 0.075 + 0.7);
-      } else if (k === 5) {
-        // la texture se pose en Normal, puis le menu passe à Écran
-        show(L.avant, false); show(L.tex, false);
-        L.tex.style.mixBlendMode = 'normal';
-        modeV.textContent = 'Normal';
-        T.to(L.avant, { autoAlpha: 1, duration: 0.3, ease: 'steps(3)' }, 0)
-          .to(L.tex, { autoAlpha: 1, duration: 0.36, ease: 'steps(4)' }, 0.35)
-          .call(() => { modes.hidden = false; $$('li', modes).forEach((li) => li.classList.toggle('on', li.textContent === 'Normal')); }, null, 1.1)
-          .call(() => $$('li', modes).forEach((li) => li.classList.toggle('on', li.textContent === 'Écran')), null, 1.55)
-          .call(() => { modes.hidden = true; modeV.textContent = 'Écran'; L.tex.style.mixBlendMode = 'screen'; }, null, 1.9);
-      } else if (k === 6) {
-        // les calques se fusionnent : la liste se replie sur « Calque 1 », puis l'affiche
-        rowsUl.classList.remove('merged');
-        rows.forEach((li) => { li.hidden = li.hasAttribute('data-in') && grpOpen === false; });
-        const rest = rows.filter((li) => !li.hidden && !li.hasAttribute('data-top'));
-        show(L.fin, false);
-        const top = rows[0].getBoundingClientRect().top;
-        T.to(rest, { y: (j) => top - rest[j].getBoundingClientRect().top, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.012 }, 0)
-          .call(() => { rowsUl.classList.add('merged'); rest.forEach((li) => { li.hidden = true; }); gsap.set(rest, { clearProps: 'transform,opacity' }); }, null, 0.45 + rest.length * 0.012)
-          .to(L.fin, { autoAlpha: 1, duration: 0.7, ease: 'power1.inOut' }, 0.5);
-      }
-      return T;
-    };
-
-    const go = (k, animate = true) => {
-      k = Math.max(0, Math.min(6, k));
-      if (k === cur) return;
-      if (tl) { tl.kill(); tl = null; }
-      const prev = cur;
-      cur = k; ov = {}; grpOpen = null; tb.style.visibility = 'hidden';
-      if (animate && !REDUCED && k === prev + 1 && k > 0) {
-        canvas(prev);
-        panels(k);
-        tl = play(k);
-      } else apply(k);
-    };
-
-    // ——— le défilement (desktop) ou le tap (téléphone, tablette, sans animation) ———
-    const setMode = () => {
-      scrollMode = !REDUCED && mq.matches;
-      sec.classList.toggle('scroll', scrollMode);
-    };
-    setMode();
-    mq.addEventListener('change', setMode);
-    later(() => mq.removeEventListener('change', setMode));
-    onTick((vh) => {
-      if (!scrollMode) return;
-      const p = clamp(prog(sec, vh));
-      go(Math.min(6, Math.floor(p * 7)));
-    });
-    const jump = (k) => {
-      if (!scrollMode) return go(k, k === cur + 1);
-      const r = sec.getBoundingClientRect(), y = scrollY + r.top + ((k + 0.5) / 7) * (sec.offsetHeight - innerHeight);
-      scrollTo({ top: Math.round(y), behavior: 'instant' });
-    };
-    sec.addEventListener('click', (e) => {
-      const h = e.target.closest('.at-his button');
-      if (h) return jump(+h.dataset.k);
-      if (e.target.closest('.at-nx')) return jump(cur + 1);
-      if (e.target.closest('.at-pv')) return jump(cur - 1);
-      const g = e.target.closest('.at-gr');
-      if (g) { grpOpen = !(grpOpen ?? (cur >= 4 && !small.matches)); panels(cur); return; }
-      const eye = e.target.closest('.at-eye');
-      if (eye && !eye.disabled) {
-        // un vrai jouet : l'œil masque ou affiche le calque sur le canevas
-        if (tl) { tl.progress(1); tl.kill(); tl = null; }
-        const key = eye.closest('li').dataset.k;
-        const now = key[0] === 'L' ? vis('grp', cur) && vis(key, cur) : vis(key, cur);
-        ov[key] = !now;
-        if (key[0] === 'L' && !now && !vis('grp', cur)) ov.grp = true;
-        canvas(cur); panels(cur);
-      }
-    });
-
-    // un glissé sur le canevas : étape suivante ou précédente (hors défilement)
-    let x0 = null, y0 = null;
-    cv.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; });
-    cv.addEventListener('pointerup', (e) => {
-      if (x0 === null || scrollMode) return;
-      const dx = e.clientX - x0, dy = e.clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) jump(cur + (dx < 0 ? 1 : -1));
-    });
-
-    // l'info : X / Y en px du canevas ; sur une lettre, sa boîte de transformation et son style
-    const hit = (x, y) => {
-      if (cur < 4 || !vis('grp', cur)) return -1;
-      for (let j = n - 1; j >= 0; j--) {
-        const l = a.lettres[j];
-        if (!vis(`L${j}`, cur)) continue;
-        if (x >= l.b[0] && x <= l.b[2] && y >= l.b[1] && y <= l.b[3]) return j;
-      }
-      return -1;
-    };
-    const info = (e) => {
-      const r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
-      setText(xy, `X ${Math.round(x)} · Y ${Math.round(y)}`);
-      const j = hit(x, y);
-      if (j < 0 || (tl && cur === 4)) { tb.style.visibility = 'hidden'; return; }
-      const l = a.lettres[j];
-      tb.setAttribute('style', `${box(l.b, W, H)};visibility:visible`);
-      setText($('span', tb), l.n);
-    };
-    cv.addEventListener('pointermove', info);
-    cv.addEventListener('pointerleave', () => { setText(xy, 'X — · Y —'); tb.style.visibility = 'hidden'; });
-
-    // départ : l'affiche finie sans animation ; sinon « Ouvrir », puis, à l'écran, la première étape en tap
-    if (REDUCED) apply(6);
-    else {
-      apply(0);
-      cur = 0;
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting || seen || scrollMode) return;
-        seen = true;
-        io.disconnect();
-        setTimeout(() => { if (cur === 0) go(1); }, 500);
-      }, { threshold: 0.6 });
-      io.observe(cv);
-      later(() => io.disconnect());
-    }
-    later(() => { if (tl) tl.kill(); });
-  }
-
-  // ——————————————————————————————————————————————————————————————
-  // UNE LETTRE, UNE TYPO : les 51 signes, affiche par affiche, et le chemin vers la page des typos
-  // ——————————————————————————————————————————————————————————————
-  const lettres = {
-    html: () => `<div class="b-let">${AFFICHES.map((a) => `
-      <div class="lt-g"><p class="mono lt-h"><span>${esc(a.titre)}</span><span>${a.lettres.length} signes · ${a.styles} styles</span></p>
-        <ol class="lt-row">${a.lettres.map((l) => `
-          <li class="fg lt"><span class="fr wait" style="aspect-ratio:1"><img data-src="${dirOf(a)}/calques/lettres/${l.src}" alt="${esc(l.c)}, en ${esc(l.n)}" decoding="async"></span><span class="mono lt-n">${esc(l.n)}</span></li>`).join('')}</ol></div>`).join('')}
-      <p class="lt-tot">${esc(SERIE.total.note)}</p>
-      <a class="lt-go" href="${TYPOS}">${esc(SERIE.textes.bouton_vers_typos.replace(/\s*→\s*$/, ''))} <span class="ar">→</span></a>
-    </div>`,
+    },
   };
 
-  return { blocks: { raw, atelier: { html: atelierHtml, wire: atelier }, lettres }, wireQuad };
+  // ——— une lettre, une typo : les 51 signes, en Geist (comme dans le RAW), puis chacun dans sa police ———
+  // unités : hauteur d'x = 100 (comme lettres.json) ; --u (CSS) donne la hauteur d'x en pixels
+  const GEIST = 100 / 0.53; // corps de Geist pour une hauteur d'x de 100
+  const lettres = {
+    html: (b, i) => {
+      const all = AFFICHES.flatMap((a) => a.lettres), nK = all.filter((l) => l.f.startsWith('Coulee')).length;
+      return `<div class="lt" data-b="${i}">
+        <p class="lt-lg mono"><span><i></i>Chimère · ${all.length - nK} lettres</span><span class="cl"><i></i>Coulée · ${nK} lettres</span><span class="lt-h">Dans le RAW, tout est en Geist. Dans l’affiche, chaque lettre a sa typo.</span></p>
+        ${AFFICHES.map((a, k) => {
+          let j = 0;
+          const cells = [...a.titre].map((ch) => {
+            if (ch === ' ') return '<li class="lt-sp" aria-hidden="true"></li>';
+            const l = a.lettres[j++];
+            return `<li class="lt-c ${l.f.startsWith('Coulee') ? 'cl' : ''}"><svg class="lt-g" viewBox="0 -160 120 222" style="--w:1.2;--h:2.22" aria-hidden="true">
+              <text class="lt-ge" x="60" y="0" text-anchor="middle" font-size="${GEIST.toFixed(1)}">${esc(ch)}</text><path class="lt-p"/></svg>
+              <span class="mono lt-n">${esc(style(l.f))}</span></li>`;
+          }).join('');
+          return `<div class="lt-ph"><p class="mono lt-t">${pad2(k + 1)} · ${esc(a.titre)}</p><ol class="lt-row" aria-label="« ${esc(a.titre)} », une typo par lettre">${cells}</ol></div>`;
+        }).join('')}
+      </div>`;
+    },
+    wire: (root) => {
+      let data = null;
+      const load = () => data || (data = fetch(`${CIG}/lettres.json`).then((r) => r.json()));
+      const rows = $$('.lt-row', root);
+      // la lettre de sa police ; même échelle partout, la boîte suit les jambages (la Brodée descend loin)
+      const fill = (row, L) => {
+        const y0 = Math.min(-150, ...L.map((g) => g.b[1])) - 6, y1 = Math.max(56, ...L.map((g) => g.b[3])) + 6;
+        $$('.lt-c', row).forEach((c, j) => {
+          const g = L[j], sv = $('.lt-g', c);
+          if (!g) return;
+          const x0 = Math.min(0, g.b[0]) - 6, x1 = Math.max(g.w, g.b[2]) + 6, w = Math.max(x1 - x0, 100), vx = x0 - (w - (x1 - x0)) / 2;
+          sv.setAttribute('viewBox', `${vx.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${(y1 - y0).toFixed(1)}`);
+          sv.style.setProperty('--w', (w / 100).toFixed(3));
+          sv.style.setProperty('--h', ((y1 - y0) / 100).toFixed(3));
+          $('.lt-ge', sv).setAttribute('x', (vx + w / 2).toFixed(1));
+          $('.lt-p', sv).setAttribute('d', g.d);
+        });
+      };
+      // sur grand écran, chaque phrase tient sur une ligne : la hauteur d'x (--u) se règle sur la plus longue
+      const fit = () => {
+        const W = root.clientWidth;
+        if (W < 760 || !rows.every((r) => r._ok)) { root.style.removeProperty('--u'); return; }
+        const m = parseFloat(getComputedStyle($('.lt-c', root)).minWidth) || 80;
+        const sp = $('.lt-sp', root), spW = sp ? sp.getBoundingClientRect().width : 35;
+        const need = (u) => Math.max(...rows.map((r) => $$('.lt-c', r).reduce((a, c) => a + Math.max(m, u * parseFloat($('.lt-g', c).style.getPropertyValue('--w'))), 0) + $$('.lt-sp', r).length * spW));
+        let u = 52;
+        while (u > 22 && need(u) > W) u -= 1;
+        root.style.setProperty('--u', `${u}px`);
+      };
+      addEventListener('resize', fit);
+      later(() => removeEventListener('resize', fit));
+      const show = (row, k, anim) => load().then((L) => {
+        if (!row._ok) { fill(row, L[k]); row._ok = 1; row.classList.add('ok'); fit(); }
+        if (!anim) { row.classList.add('on'); return; }
+        $$('.lt-c', row).forEach((c, j) => setTimeout(() => c.classList.add('on'), 160 + j * 75));
+      }).catch(() => {});
+      // les boîtes sont posées dès que le fichier arrive, avant que la rangée soit à l'écran
+      near(root, () => load().then((L) => { rows.forEach((r, k) => { if (!r._ok) { fill(r, L[k]); r._ok = 1; r.classList.add('ok'); } }); fit(); }).catch(() => {}), '120% 0px');
+      if (REDUCED) { near(root, () => rows.forEach((r, k) => show(r, k, false))); return; }
+      const o = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        o.unobserve(e.target);
+        show(e.target, rows.indexOf(e.target), true);
+      }), { threshold: 0.6 });
+      rows.forEach((r) => o.observe(r));
+      later(() => o.disconnect());
+    },
+  };
+
+  return { blocks: { affiche, degrades, lettres } };
 }

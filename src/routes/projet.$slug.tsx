@@ -21,19 +21,10 @@ export const Route = createFileRoute("/projet/$slug")({
     return { fiche, origin: siteOrigin() };
   },
   head: ({ loaderData }) => {
-    const links: Array<Record<string, string>> = [{ rel: "stylesheet", href: projetCss }];
+    const links = [{ rel: "stylesheet", href: projetCss }];
     // fiche inconnue (notFound) : le titre de la racine, « Page introuvable », s'applique
     if (!loaderData) return { links };
     const { fiche: f, origin } = loaderData;
-    // les polices visibles dès l'ouverture (la page des typos) : chargées avec la page
-    for (const p of f.pre ?? [])
-      links.push({
-        rel: "preload",
-        href: `/fonts/chimere-coulee/titre/${p}.woff2`,
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      });
     // le meme titre que celui que projet.js pose en changeant de fiche
     const t = `${f.t} — ${STUDIO.name}, ${STUDIO.legalName}`;
     const url = `${origin}/projet/${f.slug}`;

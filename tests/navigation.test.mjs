@@ -99,7 +99,7 @@ test("d'une fiche a l'autre, sans rechargement ; le retour suit", async () => {
   conclure();
 });
 
-test("une page rattachee : l'aller, le retour a l'ancre, ses polices", async () => {
+test("une page rattachee : l'aller, le retour a l'ancre, ses lettres", async () => {
   const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await nouvellePage(ctx);
   for (const s of SOUS) {
@@ -111,17 +111,19 @@ test("une page rattachee : l'aller, le retour a l'ancre, ses polices", async () 
     const parent = chemin.replace("/projet/", "");
     verifie(`${s} : un retour vers son projet`, PROJETS.includes(parent) && !!ancre, retour ?? "");
     await defiler(page);
-    // la page ne charge une police qu'a l'usage (un brut au clic, un tirage du testeur) :
-    // on les demande toutes, chacune doit arriver
-    const polices = await page.evaluate(async () => {
-      const faces = [];
+    // plus aucune police maison a charger : le titre et les lettres sont en vectoriel
+    const vect = await page.evaluate(() => {
+      let faces = 0;
       document.fonts.forEach((f) => {
-        if (/^"?(Chimere|Coulee)/.test(f.family)) faces.push(f);
+        if (/^"?(Chimere|Coulee)/.test(f.family)) faces++;
       });
-      await Promise.allSettled(faces.map((f) => f.load()));
-      return faces.filter((f) => f.status === "loaded").length;
+      const titre = [...document.querySelectorAll("#pj .pj-t svg.tt path")].filter(
+        (p) => (p.getAttribute("d") ?? "").length > 20,
+      ).length;
+      return { faces, titre };
     });
-    verifie(`${s} : les 26 polices se chargent`, polices === 26, String(polices));
+    verifie(`${s} : aucune police a charger`, vect.faces === 0, String(vect.faces));
+    verifie(`${s} : le titre en vectoriel`, vect.titre >= 12, String(vect.titre));
     await page.click(`#pj a[href="${retour}"]`);
     await page.waitForTimeout(2500);
     verifie(`${s} → ${parent} : l'adresse`, page.url().endsWith(retour ?? "?"), page.url());

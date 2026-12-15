@@ -561,38 +561,47 @@ export const FICHES = [
     credits: 'Amosia est une marque qui existe : cette refonte est un exercice d’école, sans commande. Les marques des planches (univers, concurrence, échauffement) appartiennent à leurs propriétaires. Animé dans After Effects.',
   },
   {
-    // la série d'affiches : l'atelier Photoshop refait calque par calque (cigarette.js)
+    // la série d'affiches : une affiche refaite calque par calque, les quatre dégradés, les 51 lettres (cigarette.js)
     slug: 'just-one-a-cigarette', n: '12', t: 'just one / a cigarette', tl: 'just one /<br>a cigarette',
     k: 'Série d’affiches', y: 'Décembre 2026', c: 'A4 · Photoshop',
     ml: ['Série', 'Format', 'Date'], mv: ['4 affiches', 'A4 · Photoshop', 'Décembre 2026'],
     d: TX.ouverture,
     tint: ['#dedede', '#121212'], body: 'clair', acc: '#ff0000',
-    lab: 'les quatre affiches, le RAW, puis l’atelier Photoshop de chaque affiche, calque par calque, et les 51 lettres.',
+    lab: 'refaite : les quatre affiches une fois, puis une affiche qui se monte calque par calque au défilement, les quatre dégradés, et les 51 lettres qui passent de Geist à leur typo.',
     cover: { t: 'quad', place: 'quad' },
-    ch: [
-      { h: 'RAW', k: '', p: TX.raw, b: { t: 'raw' } },
-      ...AFFICHES.map((a, k) => ({ h: a.titre, k: '', id: `affiche-${a.id}`, p: k === 0 ? TX.decomposition : '', b: { t: 'atelier', a: k } })),
-      { h: 'Une lettre, une typo', k: '', id: 'une-lettre-une-typo', p: TX.une_lettre_une_typo, b: { t: 'lettres' } },
+    fil: [
+      'Quatre phrases qu’on dit autour d’une cigarette. Une affiche par phrase.',
+      'Une image par phrase, et des lettres qui ne tiennent pas en place : chacune dans une typo différente.',
+      'Dans Photoshop : la photo détourée, recolorée par un dégradé, la phrase éclatée en calques, une texture par-dessus.',
     ],
+    ch: [
+      { h: 'Une affiche, calque par calque.', p: `Le fichier de « ${AFFICHES[0].titre} », rejoué dans l’ordre : six étapes, de la photo brute à l’affiche.`, b: { t: 'affiche', a: 0 } },
+      { h: 'Quatre photos, quatre dégradés.', p: 'La photo garde ses valeurs, le dégradé les traduit en couleurs : trois dégradés thermiques, un chrome.', b: { t: 'degrades' } },
+      { h: 'Une lettre, une typo.', p: TX.une_lettre_une_typo, b: { t: 'lettres' } },
+    ],
+    lien: { href: '/projet/chimere-coulee', k: 'Les typos de la série', t: 'Chimère & Coulée' },
     credits: 'Texture des quatre affiches : Texturelabs, Grunge 301 XL.',
   },
   {
-    // la page sous la série : la construction des deux familles de typos (typos.js)
+    // la page sous la série : la construction des deux familles de typos (typos.js), lettres en vectoriel
     slug: 'chimere-coulee', sous: 'just-one-a-cigarette', n: '12', t: 'Chimère & Coulée', tl: 'chimère &amp; coulée',
-    k: 'Deux familles de typos', y: 'Décembre 2026', c: '26 polices',
+    k: 'Deux familles de typos', y: 'Décembre 2026', c: '15 polices',
     ml: ['Chimère', 'Coulée', 'Fichiers'], mv: TYPOS.bref,
     d: TYPOS.chapeau,
     tint: ['#f2f2f0', '#121212'], body: 'clair', acc: '#ff0000',
-    lab: 'les deux familles de typos de la série : les huit règles de Chimère, les lettres construites, le moteur de Coulée, et un testeur.',
+    lab: 'refaite : le titre change de typo lettre à lettre, les huit styles passent de net à brut au défilement, une plume construit quatre lettres, puis le moteur de Coulée et ses sept écritures. Plus aucune police à charger : tout est en vectoriel.',
     cover: { t: 'none', place: 'typos' },
-    pre: TYPOS.pre,
-    ch: [
-      { h: 'Chimère, huit règles', k: '', p: TYPOS.reference, b: { t: 'styles' } },
-      { h: 'Construire une lettre', k: '', p: TYPOS.construction, b: { t: 'construction' } },
-      { h: 'Net, brut, liée', k: '', p: TYPOS.tirages, b: { t: 'tirages' } },
-      { h: 'Le moteur de Coulée', k: '', p: TYPOS.moteur, b: { t: 'moteur' } },
-      { h: 'Sept écritures', k: '', p: TYPOS.ecritures, b: { t: 'ecritures' } },
-      { h: 'Une lettre, une typo', k: '', p: '', b: { t: 'testeur' } },
+    fil: [
+      'Les lettres des quatre affiches : deux familles de typos dessinées pour la série.',
+      'Chimère tire huit gothiques des mots d’une phrase ; Coulée fait couler le même squelette à l’encre.',
+      'Chaque règle redessine l’alphabet entier, exporté en .otf, puis composé lettre à lettre dans Photoshop.',
     ],
+    ch: [
+      { h: 'Huit styles, nets puis bruts.', p: `${TYPOS.reference} ${TYPOS.tirages}`, b: { t: 'styles' } },
+      { h: 'Une lettre, appui par appui.', p: TYPOS.construction, b: { t: 'stylo' } },
+      { h: 'Coulée : un moteur d’encre.', p: TYPOS.moteur, b: { t: 'coulee' } },
+      { h: 'Sept écritures.', p: TYPOS.ecritures, b: { t: 'ecritures' } },
+    ],
+    lien: { href: '/projet/just-one-a-cigarette', k: 'Retour à la série', t: 'just one / a cigarette', back: true },
   },
 ];

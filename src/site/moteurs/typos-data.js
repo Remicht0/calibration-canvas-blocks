@@ -1,9 +1,9 @@
 // « Chimère & Coulée » : les textes et les réglages des deux familles de typos, tirés de typos.json.
-// Généré : ne pas retoucher à la main. Polices dans /fonts/chimere-coulee/, SVG dans /img/p/chimere-coulee/.
+// Généré : ne pas retoucher à la main. Lettres en vectoriel (glyphes.py) dans /img/p/chimere-coulee/.
 export const TYPOS = {
  "chapeau": "Deux familles de typos maison, utilisées dans toute la série. Chimère : une gothique éclatée en huit styles, tirés des mots d’une référence. Coulée : un moteur d’encre qui fait couler le même squelette de sept façons.",
  "bref": [
-  "8 styles, net et brut, 3 liés",
+  "8 styles, net et brut",
   "7 écritures",
   ".otf, composés dans Photoshop"
  ],
@@ -66,7 +66,7 @@ export const TYPOS = {
    "r": "Arches et fûts épais, toutes les terminaisons taillées d’un coup de lame à 45°."
   }
  ],
- "tirages": "Chaque style existe net et brut ; trois ont aussi une version liée. Brut : le bord est recalculé, comme une encre passée à la photocopie, et deux lettres voisines ne sont jamais pareilles. Liée : toutes les liaisons passent par le même point au bord de la lettre, donc n’importe quelle lettre s’accroche à la suivante.",
+ "tirages": "Chaque style existe net et brut : en brut, le bord est recalculé, comme une encre passée à la photocopie.",
  "tech": "brut : champ de distance de la lettre + bruit lisse à deux échelles → nouveau bord, revectorisé · tirages en rotation (calt)",
  "tex": "ash on my sleeve",
  "tp": [
