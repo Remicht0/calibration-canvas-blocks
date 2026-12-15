@@ -27,7 +27,7 @@ const LE_BRUT = ['Le brut', 'Le bord est recalculé, comme une encre passée à 
 const CHIMERE = [
   { id: 'onciale-a', k: 'plume', w: 178, t: 60, a: 30, st: [['Le squelette', 'Le chemin de la main : une ligne, sans épaisseur.'], ['La plume', 'Large de 178, tenue à 30°. Elle repasse le squelette : les pleins et les déliés viennent seuls.'], LA_LETTRE, LE_BRUT] },
   { id: 'textura-n', k: 'plume', w: 172, t: 17, a: 40, st: [['Le squelette', 'Deux fûts et leurs crochets.'], ['La plume plate', 'Large de 172, tenue à 40° : les têtes et les pieds sortent en losange.'], LA_LETTRE, LE_BRUT] },
-  { id: 'marche-e', k: 'trait', w: 140, t: 140, a: 0, glisse: [-328, -178, -46, 560], st: [['Le squelette', 'Des traits droits, à 0, 45 et 90°.'], ['Le trait carré', 'Un carré de 140 habille le squelette, puis la tranche du milieu glisse de 46 vers la gauche.'], LA_LETTRE, LE_BRUT] },
+  { id: 'marche-e', k: 'trait', w: 140, t: 140, a: 0, glisse: [-328, -178, -46, 560], trace: [[440, -70], [160, -70], [0, -250], [160, -430], [440, -430], [440, -250], [60, -250]], st: [['Le squelette', 'Des traits droits, des angles vifs.'], ['Le trait carré', 'Un trait de 140 aux bouts carrés habille le squelette. Puis la tranche du milieu glisse de 46 vers la gauche.'], LA_LETTRE, LE_BRUT] },
   { id: 'bloc-a', k: 'bloc', bloc: [0, -500, 470, 500], sw: 48, r: 165, fentes: [[345, -540, 345, -300, 'butt'], [205, -350, 205, -150, 'round']], st: [['Le bloc', 'Un bloc noir, plein. Ici, pas de trait : on dessine le blanc.'], ['Le blanc', 'Deux fentes de 48, puis deux coins arrondis de 165.'], LA_LETTRE, LE_BRUT] },
 ].map((l) => ({ ...l, nom: TYPOS.lettres.find((x) => x.id === l.id).t }));
 const COULEE = [

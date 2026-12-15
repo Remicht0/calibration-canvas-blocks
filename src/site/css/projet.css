@@ -577,6 +577,7 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
 .cs-gtg { mix-blend-mode: difference; }
 .cs-gt { fill: #9a9a98; font-family: GeistMono, ui-monospace, monospace; letter-spacing: .02em; text-transform: uppercase; }
 .cs-ink, .cs-l { fill: var(--fg2); }
+.cs-tc { fill: none; stroke: var(--fg2); stroke-linejoin: miter; stroke-miterlimit: 8; stroke-linecap: square; }
 .cs-ct { fill: none; stroke: var(--fg2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .cs-sk polyline { fill: none; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: difference; }
 .cs-cur { mix-blend-mode: difference; }

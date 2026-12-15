@@ -22,6 +22,17 @@ const along = (P, d) => {
   }
   return P[P.length - 1];
 };
+// le début d'une suite de points, jusqu'à la distance d (au moins un point : un bout carré seul est un carré)
+const upTo = (P, d) => {
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) {
+    const s = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (d < s) { const t = s ? d / s : 0; out.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]); break; }
+    out.push(P[i]); d -= s;
+  }
+  if (out.length === 1) out.push(P[0]);
+  return out.map((v) => `${v[0].toFixed(1)},${v[1].toFixed(1)}`).join(' ');
+};
 // la plume : un rectangle w × t tenu à a degrés (y vers le bas : l'angle monte vers la droite)
 const nibPts = (x, y, w, t, a) => {
   const th = (a * Math.PI) / 180, ux = Math.cos(th), uy = -Math.sin(th), vx = -uy, vy = ux, A = w / 2, B = t / 2;
@@ -37,7 +48,8 @@ export function construire(svg, S, gsap, { brutD = null, step = () => {} } = {})
   const vb = svg.viewBox.baseVal;
   const q = (k) => svg.querySelector(`[data-g="${k}"]`);
   const lines = (k) => (q(k) ? [...q(k).querySelectorAll('polyline')].map((p) => ptsOf(p.getAttribute('points'))) : []);
-  const skel = S.k === 'encre' ? lines('squelette') : lines('axe');
+  // S.trace : le squelette aux angles exacts (Marche), là où le fichier l'a échantillonné en arrondissant les coins
+  const skel = S.trace ? [S.trace] : S.k === 'encre' ? lines('squelette') : lines('axe');
   const trem = S.k === 'encre' ? lines('tremble') : [];
   const circ = S.k === 'encre' ? [...q('cercles').querySelectorAll('circle')].map((c) => ['cx', 'cy', 'r'].map((a) => +c.getAttribute(a))) : [];
   const letterD = q('lettre').getAttribute('d');
@@ -201,9 +213,52 @@ export function construire(svg, S, gsap, { brutD = null, step = () => {} } = {})
       T.to(pos, { a: S.a, duration: 0.7, ease: 'power3.inOut', onUpdate: place }, '<');
       T.to(ang, { opacity: 0, duration: 0.25 }, '>+.1');
     }
-    // l'encre : le chemin de la plume, empreinte après empreinte (toutes les 3 unités)
+    // Marche : la tranche du milieu (S.glisse) glissera. Le trait se dessine d'un seul tenant (whole) ; pour le glissement,
+    // il passe à deux moitiés (split : hors tranche, et la tranche, qui bouge), puis à la lettre exacte (fin) :
+    // deux découpes lissées laissent un liseré clair entre elles, il ne se voit que le temps du glissement, sous la bande.
+    let bm = null, ink = [matter], whole = null, split = null, fin = null;
+    if (S.glisse) {
+      const [y0, y1] = S.glisse;
+      const inside = el('clipPath', { id: `csB${n}` }, defs), out = el('clipPath', { id: `csO${n}` }, defs);
+      el('rect', { x: vb.x, y: y0, width: vb.width, height: y1 - y0 }, inside);
+      el('rect', { x: vb.x, y: vb.y, width: vb.width, height: y0 - vb.y }, out);
+      el('rect', { x: vb.x, y: y1, width: vb.width, height: vb.y + vb.height - y1 }, out);
+      whole = el('g', {}, matter);
+      split = el('g', { opacity: 0 }, matter);
+      bm = el('g', {}, el('g', { 'clip-path': `url(#csB${n})` }, split));
+      fin = el('path', { d: letterD, opacity: 0 }, matter);
+      ink = [whole, el('g', { 'clip-path': `url(#csO${n})` }, split), bm];
+    }
+    if (S.k === 'trait') {
+      // le trait carré : un trait de S.w, angles vifs, bouts carrés, pousse le long du squelette. Le carré de l'outil
+      // est son bout : il ralentit dans chaque angle, pivote sur place (dans le sens du tracé), puis repart.
+      const dir = (A, B) => (Math.atan2(A[1] - B[1], B[0] - A[0]) * 180) / Math.PI;
+      skLines.forEach((o, k) => {
+        const es = ink.map((g) => el('polyline', { class: 'cs-tc', 'stroke-width': S.w }, g));
+        if (k) moveTo(o.P[0][0], o.P[0][1]);
+        const s = { d: 0 }, draw = () => {
+          const v = along(o.P, s.d); pos.x = v[0]; pos.y = v[1]; place();
+          const pts = upTo(o.P, s.d);
+          es.forEach((e) => e.setAttribute('points', pts));
+        };
+        let D = 0, a = pos.a;
+        for (let i = 1; i < o.P.length; i++) {
+          const L = Math.hypot(o.P[i][0] - o.P[i - 1][0], o.P[i][1] - o.P[i - 1][1]);
+          if (L < 0.5) continue;
+          D += L;
+          T.to(s, { d: D, duration: 0.1 + L / 1250, ease: 'sine.inOut', onUpdate: draw });
+          if (i < o.P.length - 1) {
+            const turn = ((dir(o.P[i], o.P[i + 1]) - dir(o.P[i - 1], o.P[i]) + 540) % 360) - 180;
+            a += turn;
+            T.to(pos, { a, duration: 0.07 + Math.abs(turn) / 1100, ease: 'power2.inOut', onUpdate: place });
+          }
+        }
+        at = { x: o.P[o.P.length - 1][0], y: o.P[o.P.length - 1][1] };
+      });
+    }
+    // la plume : l'encre suit son chemin, empreinte après empreinte (toutes les 3 unités)
     const STEP = 3, CH = 8;
-    skLines.forEach((o, k) => {
+    if (S.k === 'plume') skLines.forEach((o, k) => {
       const N = Math.max(2, Math.ceil(o.L / STEP) + 1), st = [];
       for (let i = 0; i < N; i++) { const v = along(o.P, (o.L * i) / (N - 1)); st.push(poly(nibPts(v[0], v[1], S.w, S.t, S.a))); }
       const chunks = [];
@@ -223,25 +278,21 @@ export function construire(svg, S, gsap, { brutD = null, step = () => {} } = {})
       at = { x: o.P[o.P.length - 1][0], y: o.P[o.P.length - 1][1] };
     });
     if (S.glisse) {
-      // Marche : la tranche du milieu glisse de 46 vers la gauche
+      // Marche : la tranche du milieu glisse de 46 vers la gauche ; le curseur la tire
       const [y0, y1, dx] = S.glisse;
-      const inside = el('clipPath', { id: `csB${n}` }, defs), out = el('clipPath', { id: `csO${n}` }, defs);
-      el('rect', { x: vb.x, y: y0, width: vb.width, height: y1 - y0 }, inside);
-      el('rect', { x: vb.x, y: vb.y, width: vb.width, height: y0 - vb.y }, out);
-      el('rect', { x: vb.x, y: y1, width: vb.width, height: vb.y + vb.height - y1 }, out);
-      const a = el('g', { 'clip-path': `url(#csO${n})` }, matter), b = el('g', { 'clip-path': `url(#csB${n})` }, matter), bm = el('g', {}, b);
-      [...matter.querySelectorAll(':scope > path')].forEach((p) => { a.appendChild(p); bm.appendChild(p.cloneNode()); });
-      // les tranches suivent leurs empreintes : on recopie à la fin du balayage
-      T.call(() => { bm.replaceChildren(...[...a.children].map((p) => p.cloneNode())); });
       const band = el('rect', { class: 'cs-band', x: vb.x, y: y0, width: vb.width, height: y1 - y0, opacity: 0 }, svg);
       svg.insertBefore(band, net);
       T.to(tool, { opacity: 0, duration: 0.25 });
       T.to(pos, { k: 1, duration: 0.25, onUpdate: place }, '<');
       T.to(band, { opacity: 1, duration: 0.3 }, '<');
+      T.set(whole, { opacity: 0 }, '<');
+      T.set(split, { opacity: 1 }, '<');
       const gx = S.glisse[3], gy = (y0 + y1) / 2;
       moveTo(gx, gy);
       const s = { x: 0 };
       T.to(s, { x: dx, duration: 0.8, ease: 'power3.inOut', onUpdate() { bm.setAttribute('transform', `translate(${s.x.toFixed(1)} 0)`); pos.x = gx + s.x; place(); } });
+      T.set(split, { opacity: 0 });
+      T.set(fin, { opacity: 1 }, '<');
       T.to(band, { opacity: 0, duration: 0.4 }, '>+.1');
       at = { x: gx + dx, y: gy };
     } else {
