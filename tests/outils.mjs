@@ -24,8 +24,12 @@ export const CHROMIUM = process.env["MIRE_CHROMIUM"] ?? "/opt/pw-browsers/chromi
 /** Les fiches reelles, lues dans la source : les suites n'ecrivent aucun nom de projet en dur. */
 const SOURCE = fs.readFileSync(path.join(RACINE, "src", "site", "moteurs", "fiches.js"), "utf8");
 export const SLUGS = [...SOURCE.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
-/** Les pages rattachees a un projet (« sous ») : hors de l'index et du compteur. */
+/** Les pages a part, ouvertes depuis un projet (« sous ») : hors de l'index et du compteur. */
 export const SOUS = [...SOURCE.matchAll(/slug: '([^']+)', sous: '/g)].map((m) => m[1]);
+/** Pour chacune, le projet qui l'ouvre. */
+export const PARENT = Object.fromEntries(
+  [...SOURCE.matchAll(/slug: '([^']+)', sous: '([^']+)'/g)].map((m) => [m[1], m[2]]),
+);
 /** Les projets de l'index. */
 export const PROJETS = SLUGS.filter((s) => !SOUS.includes(s));
 

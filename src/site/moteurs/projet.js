@@ -176,7 +176,8 @@ const cover = (f) => {
 };
 
 const FIL = ['Le sujet', 'L’idée', 'La fabrication'];
-// une page « sous » une autre (Chimère & Coulée, sous « just one / a cigarette ») ne compte pas comme un projet
+// une page à part, ouverte depuis un projet (Chimère & Coulée, depuis « just one / a cigarette ») : hors de l'index
+// et du compteur, et sans lien de retour vers ce projet
 const MAIN = FICHES.filter((x) => !x.sous);
 let B = []; // les blocs de la fiche en cours, par numéro
 const render = (f) => {
@@ -193,7 +194,7 @@ const render = (f) => {
   document.title = `${f.t} — MIRE, Rémi Marty`;
   main.innerHTML = `
     <section class="pj-head c-${place}">
-      <p class="pj-n mono"><span>(${f.n}) / ${pad2(MAIN.length)}</span>${up ? `<a href="/projet/${up.slug}">← ${esc(up.t)}</a>` : '<a href="/#ls">← Index</a>'}</p>
+      <p class="pj-n mono"><span>${up ? esc(f.k) : `(${f.n}) / ${pad2(MAIN.length)}`}</span><a href="/#ls">← Index</a></p>
       ${place === 'droite' ? cover(f) : ''}
       <h1 class="pj-t">${place === 'typos' ? titreTypos() : f.tl}</h1>
       <div class="pj-meta">
@@ -216,8 +217,8 @@ const render = (f) => {
       <div class="pj-b">${BLOCK[c.b.t].html(c.b, n)}</div>
     </section>`;
     }).join('')}
-    ${f.lien ? `<section class="pj-up${f.lien.back ? ' back' : ''}" id="${f.lien.back ? 'retour' : 'typos'}"><a href="${f.lien.href}${f.lien.back ? '#typos' : ''}">
-      <span class="mono">${esc(f.lien.k)}</span><b>${f.lien.back ? '<span class="ar">←</span> ' : ''}${esc(f.lien.t)}${f.lien.back ? '' : ' <span class="ar">→</span>'}</b></a></section>` : ''}
+    ${f.lien ? `<section class="pj-up" id="typos"><a href="${f.lien.href}">
+      <span class="mono">${esc(f.lien.k)}</span><b>${esc(f.lien.t)} <span class="ar">→</span></b></a></section>` : ''}
     ${f.credits ? `<section class="pj-cr"><p class="mono">${esc(f.credits)}</p></section>` : '<section class="pj-cr"></section>'}
     <a class="pj-next" href="/projet/${nx.slug}" style="--nbg:${nx.tint[0]};--nfg:${nx.tint[1]}">
       <span class="mono"><span>Projet suivant</span><span>(${nx.n})</span></span>
@@ -278,7 +279,7 @@ const canSeek = (v, t) => {
 // la série « just one / a cigarette » : ses blocs (le RAW, l'atelier, les lettres), dans cigarette.js
 const CG = blocsCigarette({ $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, gsap, stepOn: (ol, k) => stepOn(ol, k), setText: (el, t) => setText(el, t) });
 Object.assign(BLOCK, CG.blocks);
-// sa page « Chimère & Coulée » : les typos en vraies polices, dans typos.js
+// la page « Chimère & Coulée » : les typos en vectoriel et leur construction, dans typos.js et construire.js
 const TP = blocsTypos({ $, $$, esc, pad2, hv, REDUCED, onTick, near, later, prog, clamp, gsap, stepOn: (ol, k) => stepOn(ol, k), setText: (el, t) => setText(el, t) });
 Object.assign(BLOCK, TP.blocks);
 
@@ -1045,7 +1046,7 @@ function mount(f, arr = null) {
   if (f.cover.place === 'typos') TP.wireTitle(main);
   $$('[data-b]', main).forEach((el) => { const b = B[+el.dataset.b], w = BLOCK[b.t].wire; if (w) w(el, b); });
   dirty = true;
-  // une ancre (le retour d'une page rattachée) : on y va d'un coup, une fois la page posée
+  // une ancre (#typos, le lien de la série vers ses typos) : on y va d'un coup, une fois la page posée
   const id = decodeURIComponent(location.hash.slice(1)), to = id && document.getElementById(id);
   if (to && main.contains(to)) {
     // la page bouge encore (images, lettres chargées au-dessus) : l'ancre reste en haut tant qu'on n'a pas touché au défilement

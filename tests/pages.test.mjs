@@ -37,7 +37,7 @@ const lire = async (u, init) => {
 
 test("le serveur : codes, tetes, plan du site", async () => {
   verifie("douze projets dans la source", PROJETS.length === 12, PROJETS.join(", "));
-  verifie("une page rattachee a un projet", SOUS.length === 1, SOUS.join(", "));
+  verifie("une page a part, hors de l'index", SOUS.length === 1, SOUS.join(", "));
 
   const { r: accueil, texte } = await lire("/");
   verifie("accueil 200", accueil.status === 200);

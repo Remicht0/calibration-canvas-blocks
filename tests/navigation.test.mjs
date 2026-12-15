@@ -8,6 +8,7 @@ import { chromium } from "playwright-core";
 import {
   BASE,
   CHROMIUM,
+  PARENT,
   PROJETS,
   SLUGS,
   SOUS,
@@ -99,17 +100,42 @@ test("d'une fiche a l'autre, sans rechargement ; le retour suit", async () => {
   conclure();
 });
 
-test("une page rattachee : l'aller, le retour a l'ancre, ses lettres", async () => {
+test("une page a part : l'aller depuis son projet, aucun retour vers lui, ses lettres", async () => {
   const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await nouvellePage(ctx);
   for (const s of SOUS) {
-    await page.goto(`${BASE}/projet/${s}`);
+    const parent = PARENT[s];
+    verifie(`${s} : ouverte depuis un projet de l'index`, PROJETS.includes(parent), parent);
+    // l'aller : le lien du projet vers la page a part (ancre #typos), sans rechargement
+    await page.goto(`${BASE}/projet/${parent}`);
     await page.waitForTimeout(1200);
-    // le retour : vers une fiche de l'index, avec une ancre
-    const retour = await page.getAttribute('#pj a[href^="/projet/"][href*="#"]', "href");
-    const [chemin, ancre] = (retour ?? "").split("#");
-    const parent = chemin.replace("/projet/", "");
-    verifie(`${s} : un retour vers son projet`, PROJETS.includes(parent) && !!ancre, retour ?? "");
+    verifie(
+      `${parent} : son lien a l'ancre #typos`,
+      (await page.$("#pj #typos a[href='/projet/" + s + "']")) !== null,
+    );
+    await page.evaluate(() => (window.__meme = true));
+    await page.click(`#pj a[href="/projet/${s}"]`);
+    await page.waitForTimeout(1800);
+    verifie(
+      `${parent} → ${s} : la page est montee`,
+      (await page.evaluate(() => document.getElementById("pj").dataset.slug)) === s,
+    );
+    verifie(
+      `${parent} → ${s} : sans rechargement`,
+      await page.evaluate(() => window.__meme === true),
+    );
+    // un projet a part : la tete mene a l'index, et rien ne ramene a la serie
+    const liens = await page.evaluate(
+      (p) => ({
+        index: !!document.querySelector('#pj .pj-n a[href="/#ls"]'),
+        retour: [...document.querySelectorAll("#pj a[href]")]
+          .filter((a) => !a.closest(".pj-next"))
+          .some((a) => (a.getAttribute("href") ?? "").startsWith(`/projet/${p}`)),
+      }),
+      parent,
+    );
+    verifie(`${s} : « ← Index » en tete`, liens.index);
+    verifie(`${s} : aucun retour vers ${parent}`, !liens.retour);
     await defiler(page);
     // plus aucune police maison a charger : le titre et les lettres sont en vectoriel
     const vect = await page.evaluate(() => {
@@ -124,30 +150,6 @@ test("une page rattachee : l'aller, le retour a l'ancre, ses lettres", async () 
     });
     verifie(`${s} : aucune police a charger`, vect.faces === 0, String(vect.faces));
     verifie(`${s} : le titre en vectoriel`, vect.titre >= 12, String(vect.titre));
-    await page.click(`#pj a[href="${retour}"]`);
-    await page.waitForTimeout(2500);
-    verifie(`${s} → ${parent} : l'adresse`, page.url().endsWith(retour ?? "?"), page.url());
-    const haut = await page.evaluate(
-      (a) => document.getElementById(a)?.getBoundingClientRect().top ?? 1e9,
-      ancre,
-    );
-    verifie(
-      `${s} → ${parent} : arrive a #${ancre}`,
-      Math.abs(haut) < 160,
-      String(Math.round(haut)),
-    );
-    // l'aller : le bouton du projet vers la page rattachee, sans rechargement
-    await page.evaluate(() => (window.__meme = true));
-    await page.click(`#pj a[href="/projet/${s}"]`);
-    await page.waitForTimeout(1800);
-    verifie(
-      `${parent} → ${s} : la page est montee`,
-      (await page.evaluate(() => document.getElementById("pj").dataset.slug)) === s,
-    );
-    verifie(
-      `${parent} → ${s} : sans rechargement`,
-      await page.evaluate(() => window.__meme === true),
-    );
     verifie(`${s} : aucune erreur`, page.erreurs.length === 0, page.erreurs.join(" | "));
   }
   await ctx.close();

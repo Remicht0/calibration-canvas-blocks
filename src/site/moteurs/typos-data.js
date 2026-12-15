@@ -1,4 +1,4 @@
-// « Chimère & Coulée » : les textes et les réglages des deux familles de typos, tirés de typos.json.
+// « Chimère & Coulée » : les textes et les réglages des deux familles de typos, tirés de typos.json (retouches : data_typos.py).
 // Généré : ne pas retoucher à la main. Lettres en vectoriel (glyphes.py) dans /img/p/chimere-coulee/.
 export const TYPOS = {
  "chapeau": "Deux familles de typos maison, utilisées dans toute la série. Chimère : une gothique éclatée en huit styles, tirés des mots d’une référence. Coulée : un moteur d’encre qui fait couler le même squelette de sept façons.",
@@ -7,74 +7,59 @@ export const TYPOS = {
   "7 écritures",
   ".otf, composés dans Photoshop"
  ],
- "reference": "La référence : une phrase où chaque mot change de gothique (« i dropped the remote in my glass of water… »). Chaque style de Chimère est la règle tirée d’un mot, appliquée à tout l’alphabet.",
+ "reference": "La référence : une phrase où chaque mot change de gothique. Chaque style de Chimère est la règle tirée d’un de ces mots, appliquée à tout l’alphabet.",
  "styles": [
   {
    "s": "Onciale",
    "f": "Chimere-Onciale",
-   "src": "dropped",
-   "ex": "dropped",
+   "ex": "dolore",
    "r": "Une plume large tenue à 30°, des formes rondes et larges. Le d en ∂, le r à drapeau, des hampes à crochet."
   },
   {
    "s": "Marche",
    "f": "Chimere-Marche",
-   "src": "of, can’t",
-   "ex": "can’t",
+   "ex": "veniam",
    "r": "Traits droits à 0, 45 et 90°, coins chanfreinés. Puis la tranche du milieu de chaque lettre glisse vers la gauche."
   },
   {
    "s": "Racine",
    "f": "Chimere-Racine",
-   "src": "remote",
-   "ex": "remote",
+   "ex": "aliquip",
    "r": "Fûts carrés à boule en tête, bras qui cassent à 45°, racines qui plongent sous la ligne, o plein."
   },
   {
    "s": "Textura",
    "f": "Chimere-Textura",
-   "src": "now",
-   "ex": "now",
+   "ex": "minim",
    "r": "La gothique de forme : plume plate à 40°, têtes et pieds en losange, ronds brisés en hexagones."
   },
   {
    "s": "Bloc",
    "f": "Chimere-Bloc",
-   "src": "my, water, in",
-   "ex": "water",
+   "ex": "labore",
    "r": "Des blocs noirs. On ne dessine plus le trait mais le blanc : chaque contreforme devient une fente."
   },
   {
    "s": "Anneau",
    "f": "Chimere-Anneau",
-   "src": "watch",
-   "ex": "watch",
+   "ex": "nostrud",
    "r": "Des lettres taillées dans deux anneaux épais, pieds coupés à plat, un cran carré où l’anneau rencontre un fût."
   },
   {
    "s": "Italique",
    "f": "Chimere-Italique",
-   "src": "the",
-   "ex": "the",
+   "ex": "tempor",
    "r": "Les tracés de Marche, plus gras, coins ronds, penchés de 12°. Pas de glissement."
   },
   {
    "s": "Épine",
    "f": "Chimere-Epine",
-   "src": null,
-   "ex": "ash",
+   "ex": "ipsum",
    "r": "Arches et fûts épais, toutes les terminaisons taillées d’un coup de lame à 45°."
   }
  ],
  "tirages": "Chaque style existe net et brut : en brut, le bord est recalculé, comme une encre passée à la photocopie.",
- "tech": "brut : champ de distance de la lettre + bruit lisse à deux échelles → nouveau bord, revectorisé · tirages en rotation (calt)",
- "tex": "ash on my sleeve",
- "tp": [
-  "Chimere-Onciale",
-  "Chimere-OncialeBrut",
-  "Chimere-OncialeLiee"
- ],
- "construction": "Le dessin part d’un axe : le chemin de la plume. Chaque style l’habille avec sa règle. En rouge, la construction ; en noir, la lettre telle qu’elle sort du fichier .otf.",
+ "construction": "Chaque lettre part d’un squelette : le chemin de la main. Chaque style l’habille avec son outil, une plume, un trait carré ou un bloc. Puis la lettre sort du fichier .otf, nette, puis brute.",
  "unites": "unités de la fonte · ligne de base 0 · x 500 · ascendante 750 · descendante −250 (y vers le bas dans les SVG)",
  "lettres": [
   {
@@ -98,78 +83,50 @@ export const TYPOS = {
    "d": "on dessine le blanc : fentes de 48, coins de 165"
   }
  ],
- "moteur": "Coulée ne dessine pas de contours : elle encre. Le squelette de Chimère est échantillonné, il tremble et respire, puis il est encré cercle après cercle. On fait fondre l’encre, puis on la vectorise.",
- "mlettre": "h, en Coulée Ondule",
- "metapes": [
-  {
-   "g": "squelette",
-   "t": "squelette",
-   "d": "le tracé commun à chimère"
-  },
-  {
-   "g": "tremble",
-   "t": "tremblé",
-   "d": "bruit le long du trait, houle lente"
-  },
-  {
-   "g": "cercles",
-   "t": "encré",
-   "d": "un cercle par point · trait 118, ×0,55 à ×1,6"
-  },
-  {
-   "g": "fondu",
-   "t": "fondu",
-   "d": "flou 14 · seuil 0.5"
-  },
-  {
-   "g": "lettre",
-   "t": "vectorisé",
-   "d": "potrace, puis le fichier .otf"
-  }
- ],
+ "moteur": "Coulée ne dessine pas de contours : elle encre. Le squelette de Chimère est échantillonné, il tremble et respire, puis il est encré goutte après goutte. On fait fondre l’encre, puis on la vectorise.",
  "ecritures": "Même moteur, sept réglages : l’épaisseur, le tremblement, la pente, la façon dont le trait finit. Dans les affiches, près d’une lettre sur deux vient d’ici.",
  "ecr": [
   {
    "n": "Tag",
    "f": "Coulee-Tag",
    "t": "Marqueur rond, lettres étroites, longues barres, gouttes au bout des descendantes. Chaque tirage bouge un peu.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Brodée",
    "f": "Coulee-Brodee",
    "t": "Plume pointue : plein dans les descentes, délié dans les montées, pente 32°, fil au point bourdon.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Brodée lisse",
    "f": "Coulee-BrodeeLisse",
    "t": "La même écriture, sans le fil : les mots s’écrivent d’un seul trait.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Flaque",
    "f": "Coulee-Flaque",
    "t": "Lettres basses et étirées, ronds deux à trois fois plus larges que hauts, déliés très fins.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Ondule",
    "f": "Coulee-Ondule",
    "t": "Un trait qui respire (×0,6 à ×1,45), pris dans une houle lente.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Rongée",
    "f": "Coulee-Rongee",
    "t": "L’alphabet d’une affiche, décalqué lettre par lettre puis remis au propre.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   },
   {
    "n": "Bavure",
    "f": "Coulee-Bavure",
    "t": "Très gras, contreformes petites, bords qui bavent, jonctions qui fondent.",
-   "ex": "cigarette"
+   "ex": "lorem ipsum"
   }
  ],
  "xh": {

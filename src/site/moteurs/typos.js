@@ -1,14 +1,14 @@
-// « Chimère & Coulée » (décembre 2026, refait) : la page sous « just one / a cigarette ».
+// « Chimère & Coulée » (décembre 2026, refait) : un projet à part, ouvert depuis « just one / a cigarette ».
 // Tout est en vectoriel, tiré des polices de Rémi par glyphes.py : la page ne charge aucune police,
 // donc aucune lettre ne peut manquer ou arriver en retard.
-// Le titre change de police, une lettre à la fois. Un curseur construit quatre lettres (le tracé, la règle,
-// la lettre, puis le brut). Les huit styles passent du net au brut sous la ligne rouge, au défilement.
-// Le moteur de Coulée encre un h. Les sept écritures s'écrivent en entrant à l'écran.
+// Le titre change de police, une lettre à la fois. Les huit styles passent du net au brut au défilement.
+// Une même construction pour les deux familles (construire.js) : le squelette, l'outil, la lettre, puis le brut ;
+// Coulée encre le même squelette. Les sept écritures montent à l'écran comme les titres du site.
 import { TYPOS } from './typos-data.js';
 import { TITRE, MOTS } from './typos-titre.js';
+import { construire } from './construire.js';
 
 const IMG = '/img/p/chimere-coulee';
-const NS = 'http://www.w3.org/2000/svg';
 
 // ——— le titre : une police par lettre (hauteur d'x = 100 unités), l'esperluette en Geist ———
 const VB0 = -168, VBH = 222;
@@ -19,23 +19,20 @@ export const titreTypos = () => {
     + `<span class="tt-l">${b.map((g, k) => glyphe(g, 'coulée'[k])).join('')}</span></span><span class="sr">chimère &amp; coulée</span>`;
 };
 
-// ——— les quatre lettres construites : le dessin de Rémi (construction) et sa règle ———
-const LETTRES = [
-  { id: 'onciale-a', k: 'plume', w: 236, st: ['L’axe : le chemin de la plume.', 'La plume, large de 178, tenue à 30°, appuie tout le long de l’axe.'] },
-  { id: 'textura-n', k: 'plume', w: 232, st: ['L’axe : deux fûts et leurs crochets.', 'Une plume plate de 172 à 40° : têtes et pieds en losange.'] },
-  { id: 'marche-e', k: 'marche', w: 250, st: ['L’axe : des traits droits à 0, 45 et 90°.', 'Le trait de 140 habille l’axe, puis la tranche du milieu glisse de 46 vers la gauche.'] },
-  { id: 'bloc-a', k: 'bloc', st: ['Un bloc noir, plein.', 'On dessine le blanc : deux fentes de 48, deux coins arrondis de 165.'] },
-].map((l) => ({ ...l, ...TYPOS.lettres.find((x) => x.id === l.id) }));
-const FIN = ['La lettre, telle qu’elle sort du fichier .otf.', 'Brut : le bord est recalculé, comme une encre passée à la photocopie.'];
-
-// le curseur : une plume (la pointe en 0, 0)
-const NIB = '<g class="sy-cur" opacity="0"><g class="sy-nib"><path d="M0 0L16 -44L44 -72L72 -44L44 -16Z"/><path class="sy-sl" d="M0 0L30 -30"/><circle class="sy-ho" cx="33" cy="-33" r="6"/><path d="M44 -72L58 -86L86 -58L72 -44Z"/></g></g>';
-
-// les points d'un tracé SVG (M, L, C, Z en absolu) : les extrémités de chaque segment
-const nodes = (d) => (d.match(/[MLCZ][^MLCZ]*/g) || []).flatMap((s) => {
-  const n = (s.slice(1).match(/-?\d*\.?\d+(?:e-?\d+)?/g) || []).map(Number);
-  return n.length >= 2 ? [[n[n.length - 2], n[n.length - 1]]] : [];
-});
+// ——— les lettres construites : la règle de chaque outil (unités de la fonte) et ses quatre étapes ———
+// plume : largeur w, épaisseur t, angle a ; trait : un carré de w, et la tranche y0–y1 qui glisse de dx ;
+// bloc : le bloc (x, y, l, h), les fentes (x1, y1, x2, y2, bout) de sw, le coin r ; encre : le flou du fondu ; nom : l'onglet
+const LA_LETTRE = ['La lettre', 'Le contour du fichier .otf, puis la lettre pleine.'];
+const LE_BRUT = ['Le brut', 'Le bord est recalculé, comme une encre passée à la photocopie.'];
+const CHIMERE = [
+  { id: 'onciale-a', k: 'plume', w: 178, t: 60, a: 30, st: [['Le squelette', 'Le chemin de la main : une ligne, sans épaisseur.'], ['La plume', 'Large de 178, tenue à 30°. Elle repasse le squelette : les pleins et les déliés viennent seuls.'], LA_LETTRE, LE_BRUT] },
+  { id: 'textura-n', k: 'plume', w: 172, t: 17, a: 40, st: [['Le squelette', 'Deux fûts et leurs crochets.'], ['La plume plate', 'Large de 172, tenue à 40° : les têtes et les pieds sortent en losange.'], LA_LETTRE, LE_BRUT] },
+  { id: 'marche-e', k: 'trait', w: 140, t: 140, a: 0, glisse: [-328, -178, -46, 560], st: [['Le squelette', 'Des traits droits, à 0, 45 et 90°.'], ['Le trait carré', 'Un carré de 140 habille le squelette, puis la tranche du milieu glisse de 46 vers la gauche.'], LA_LETTRE, LE_BRUT] },
+  { id: 'bloc-a', k: 'bloc', bloc: [0, -500, 470, 500], sw: 48, r: 165, fentes: [[345, -540, 345, -300, 'butt'], [205, -350, 205, -150, 'round']], st: [['Le bloc', 'Un bloc noir, plein. Ici, pas de trait : on dessine le blanc.'], ['Le blanc', 'Deux fentes de 48, puis deux coins arrondis de 165.'], LA_LETTRE, LE_BRUT] },
+].map((l) => ({ ...l, nom: TYPOS.lettres.find((x) => x.id === l.id).t }));
+const COULEE = [
+  { id: 'coulee-h', k: 'encre', flou: 14, nom: 'Coulée Ondule', st: [['Le squelette', 'Le même que pour Chimère. Puis il tremble, comme une main.'], ['L’encre', 'Une goutte par point du trait, de ×0,55 à ×1,6.'], ['Le fondu', 'Un flou de 14, puis un seuil : les gouttes se fondent en un trait.'], ['La lettre', 'Vectorisée, puis le fichier .otf.']] },
+];
 
 export function blocsTypos(K) {
   const { $, $$, esc, pad2, REDUCED, onTick, near, later, clamp, gsap, stepOn, setText } = K;
@@ -47,20 +44,12 @@ export function blocsTypos(K) {
     doc.querySelectorAll('style').forEach((s) => s.remove());
     return document.importNode(doc, true);
   };
-  const el = (tag, attrs = {}, parent = null) => {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  };
-  const ptsOf = (poly) => poly.getAttribute('points').trim().split(/\s+/).map((p) => p.split(',').map(Number));
   // un bloc qui joue tant qu'il est à l'écran
   const whileSeen = (node, onSeen, onHidden, threshold = 0.3) => {
     const o = new IntersectionObserver(([e]) => (e.isIntersecting ? onSeen() : onHidden()), { threshold });
     o.observe(node);
     later(() => o.disconnect());
   };
-  let uid = 0;
 
   // ——— le titre : les lettres montent, puis l'une ou l'autre change de police ———
   const wireTitle = (main) => {
@@ -100,237 +89,85 @@ export function blocsTypos(K) {
   };
 
   // ——————————————————————————————————————————————————————————————
-  // CONSTRUIRE UNE LETTRE : le curseur trace l'axe, appuie la plume (ou tire la tranche, ou taille le blanc),
-  // la lettre sort, puis la ligne rouge la fait passer en brut. Les quatre lettres tournent tant qu'on regarde.
+  // CONSTRUIRE UNE LETTRE (Chimère : quatre lettres, Coulée : un h) : la même mise en page que l'affiche de la série,
+  // la lettre à gauche, ses quatre étapes à droite avec leurs barres. Elle joue tant qu'on la regarde, puis passe à la suivante.
   // ——————————————————————————————————————————————————————————————
-  const stylo = {
-    html: (b, i) => `<div class="sy" data-b="${i}">
-      <figure class="fg sy-fg">
-        <div class="sy-tabs mono">${LETTRES.map((l, k) => `<button type="button" data-k="${k}" class="${k ? '' : 'on'}" aria-pressed="${k ? 'false' : 'true'}">${esc(l.t)}</button>`).join('')}</div>
-        <div class="sy-fr" role="img" aria-label="Construction d’une lettre de Chimère : le tracé, la règle du style, la lettre, puis sa version brute"><div class="sy-svg"></div></div>
-        <figcaption class="mono"><span class="sy-d">${esc(LETTRES[0].d)}</span><span class="sy-n">01 / ${pad2(LETTRES.length)}</span></figcaption>
-      </figure>
-      <ol class="st">${[...LETTRES[0].st, ...FIN].map((s, k) => `<li data-k="${k}"><span class="mono">${pad2(k + 1)}</span><p>${esc(s)}</p></li>`).join('')}</ol>
-    </div>`,
+  const construction = (LS, label) => ({
+    html: (b, i) => {
+      const N = LS[0].st.length;
+      const tabs = LS.length > 1
+        ? LS.map((l, k) => `<button type="button" data-k="${k}" class="${k ? '' : 'on'}" aria-pressed="${k ? 'false' : 'true'}">${esc(l.nom)}</button>`).join('')
+        : `<span class="on">${esc(LS[0].nom)}</span>`;
+      return `<div class="cs" data-b="${i}">
+        <figure class="fg cs-fg">
+          <div class="cs-tabs mono">${tabs}</div>
+          <div class="cs-fr" role="img" aria-label="${esc(label)}"><div class="cs-svg"></div></div>
+        </figure>
+        <div class="cs-st">
+          <p class="mono af-k"><span class="af-n">01</span> / ${pad2(N)}</p>
+          <div class="af-bars" aria-hidden="true">${LS[0].st.map(() => '<i><b></b></i>').join('')}</div>
+          <ol class="af-ol">${LS[0].st.map(([h, t], k) => `<li><span class="mono">${pad2(k + 1)}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('')}</ol>
+        </div>
+      </div>`;
+    },
     wire: (root) => {
-      const box = $('.sy-svg', root), ol = $('.st', root), tabs = $$('.sy-tabs button', root);
-      let cur = -1, tl = null, seen = false, started = false;
-      near(root, () => LETTRES.forEach((l) => { get(`${IMG}/${l.id}.svg`); get(`${IMG}/brut-${l.id}.svg`); }), '120% 0px');
-
-      const build = (L, svg, brutD) => {
-        const n = ++uid, vb = svg.viewBox.baseVal;
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-        svg.classList.add('sy-s');
-        const q = (s) => svg.querySelector(`[data-g="${s}"]`);
-        const guides = q('guides'), lettre = q('lettre'), axe = q('axe'), plume = q('plume');
-        const defs = el('defs');
-        svg.insertBefore(defs, svg.firstChild);
-        // la ligne de brut : à sa gauche le brut, à sa droite le net
-        const cR = el('rect', { x: vb.x, y: vb.y, width: vb.width, height: vb.height }, el('clipPath', { id: `syR${n}` }, defs));
-        const cL = el('rect', { x: vb.x, y: vb.y, width: 0, height: vb.height }, el('clipPath', { id: `syL${n}` }, defs));
-        const net = el('g', { 'clip-path': `url(#syR${n})` });
-        lettre.replaceWith(net);
-        const ink = el('g', {}, net);
-        ink.appendChild(lettre);
-        net.after(el('path', { class: 'l', d: brutD, 'clip-path': `url(#syL${n})` }));
-        const scan = el('line', { class: 'sy-scan', x1: vb.x, x2: vb.x, y1: vb.y, y2: vb.y + vb.height, opacity: 0 }, svg);
-        const lb = lettre.getBBox();
-        // l'encre : un trait large qui suit l'axe, en masque, découvre la lettre derrière la plume
-        let mk = [], lens = [], polys = [];
-        if (axe) {
-          polys = $$('polyline', axe);
-          const m = el('mask', { id: `syM${n}`, maskUnits: 'userSpaceOnUse', x: vb.x, y: vb.y, width: vb.width, height: vb.height }, defs);
-          mk = polys.map((p) => el('polyline', { points: p.getAttribute('points'), fill: 'none', stroke: '#fff', 'stroke-width': L.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, m));
-          lens = polys.map((p) => p.getTotalLength());
-          polys.forEach((p, k) => { p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k]; });
-          mk.forEach((p, k) => { p.style.strokeDasharray = lens[k] + 1; p.style.strokeDashoffset = lens[k] + 1; });
-          ink.setAttribute('mask', `url(#syM${n})`);
-        }
-        svg.insertAdjacentHTML('beforeend', NIB);
-        const pen = svg.lastElementChild, nib = pen.firstElementChild;
-        const pos = { x: lb.x + lb.width + 160, y: lb.y + lb.height + 120 };
-        const place = () => pen.setAttribute('transform', `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`);
-        place();
-        const T = gsap.timeline({ paused: true });
-        const step = (k) => T.call(() => stepOn(ol, k));
-        const moveTo = (x, y, d = 0.45) => T.to(pos, { x, y, duration: d, ease: 'power2.inOut', onUpdate: place });
-        // un appui : la plume s'enfonce, un cercle rouge part du point
-        const press = (x, y, at) => {
-          const p0 = typeof at === 'number' ? at : T.duration();
-          const r = el('circle', { class: 'sy-ring', cx: x, cy: y, r: 0, opacity: 0 }, svg);
-          T.fromTo(r, { attr: { r: 4 }, opacity: 1 }, { attr: { r: 70 }, opacity: 0, duration: 0.42, ease: 'power2.out' }, p0);
-          T.to(nib, { scale: 0.8, transformOrigin: '0% 100%', duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, p0);
-        };
-        T.set(svg, { opacity: 1 });
-        T.fromTo(guides, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'steps(3)' });
-        T.to(pen, { opacity: 1, duration: 0.15 }, '<');
-
-        if (L.k === 'plume' || L.k === 'marche') {
-          // 1. l'axe : la plume le parcourt, il se dessine derrière elle
-          step(0);
-          polys.forEach((p, k) => {
-            const pts = ptsOf(p), st = { p: 0 };
-            moveTo(pts[0][0], pts[0][1], k ? 0.3 : 0.45);
-            T.fromTo(st, { p: 0 }, { p: 1, duration: 0.55 + lens[k] / 2600, ease: 'power1.inOut', onUpdate() {
-              const pt = p.getPointAtLength(st.p * lens[k]);
-              pos.x = pt.x; pos.y = pt.y; place();
-              p.style.strokeDashoffset = lens[k] * (1 - st.p);
-            } });
-          });
-          // 2. la plume repasse : l'encre la suit, et chaque appui pose la forme de la plume
-          step(1);
-          const marche = L.k === 'marche';
-          let slice = null, band = null, glisse = null;
-          if (marche) {
-            // la tranche 178–328 était 46 plus à droite : la lettre en deux, le milieu décalé
-            band = q('tranche'); glisse = q('glisse');
-            el('rect', { x: vb.x, y: -328, width: vb.width, height: 150 }, el('clipPath', { id: `syB${n}` }, defs));
-            const out = el('clipPath', { id: `syO${n}` }, defs);
-            el('rect', { x: vb.x, y: vb.y, width: vb.width, height: -328 - vb.y }, out);
-            el('rect', { x: vb.x, y: -178, width: vb.width, height: vb.y + vb.height + 178 }, out);
-            const outer = el('g', { 'clip-path': `url(#syO${n})` }, ink), inner = el('g', { 'clip-path': `url(#syB${n})` }, ink);
-            slice = el('g', {}, inner);
-            outer.appendChild(lettre);
-            slice.appendChild(lettre.cloneNode(true));
-            gsap.set(slice, { x: 46 });
-            gsap.set([band, glisse], { opacity: 0 });
-          }
-          const stamps = plume ? $$('polygon', plume) : [];
-          gsap.set(stamps, { opacity: 0 });
-          // où tombe chaque appui : le point de l'axe le plus proche du centre de la forme
-          const at = stamps.map((s) => {
-            const c = ptsOf(s).reduce((m, pt, _, a) => [m[0] + pt[0] / a.length, m[1] + pt[1] / a.length], [0, 0]);
-            let best = [1e12, 0, 0];
-            polys.forEach((p, k) => {
-              for (let d = 0; d <= lens[k]; d += 6) {
-                const pt = p.getPointAtLength(d), e = (pt.x - c[0]) ** 2 + (pt.y - c[1]) ** 2;
-                if (e < best[0]) best = [e, k, d];
-              }
-            });
-            gsap.set(s, { svgOrigin: `${c[0]} ${c[1]}` });
-            return { s, c, k: best[1], d: best[2] };
-          });
-          polys.forEach((p, k) => {
-            const pts = ptsOf(p), dur = marche ? 0.5 + lens[k] / 3200 : 0.7 + lens[k] / 2400, s = { p: 0 };
-            moveTo(pts[0][0], pts[0][1], 0.3);
-            const t0 = T.duration();
-            T.fromTo(s, { p: 0 }, { p: 1, duration: dur, ease: 'none', onUpdate() {
-              const pt = p.getPointAtLength(s.p * lens[k]);
-              pos.x = pt.x; pos.y = pt.y; place();
-              mk[k].style.strokeDashoffset = (lens[k] + 1) * (1 - s.p);
-            } }, t0);
-            at.filter((a) => a.k === k).forEach((a) => {
-              const w = t0 + dur * (a.d / lens[k]);
-              T.fromTo(a.s, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2)' }, w);
-              press(a.c[0], a.c[1], w);
-            });
-          });
-          T.call(() => ink.removeAttribute('mask'));
-          if (marche) {
-            // la tranche glisse : la plume la prend et la tire de 46 vers la gauche
-            T.to(band, { opacity: 1, duration: 0.25, ease: 'steps(3)' });
-            moveTo(486, -253, 0.4);
-            press(486, -253, '>');
-            T.to(glisse, { opacity: 1, duration: 0.2, ease: 'steps(2)' }, '<');
-            T.to(slice, { x: 0, duration: 0.6, ease: 'power2.inOut' }, '>+.08');
-            T.to(pos, { x: 440, duration: 0.6, ease: 'power2.inOut', onUpdate: place }, '<');
-            T.to([band, glisse], { opacity: 0.35, duration: 0.3, ease: 'steps(3)' }, '>+.2');
-          }
-          T.to([axe, plume].filter(Boolean), { opacity: 0.4, duration: 0.3, ease: 'steps(3)' }, '>+.1');
-        } else {
-          // le bloc : un rectangle noir tiré au curseur, puis on taille le blanc
-          step(0);
-          const bloc = q('bloc'), bx = +bloc.getAttribute('x'), by = +bloc.getAttribute('y'), bw = +bloc.getAttribute('width'), bh = +bloc.getAttribute('height');
-          const m = el('mask', { id: `syM${n}`, maskUnits: 'userSpaceOnUse', x: vb.x, y: vb.y, width: vb.width, height: vb.height }, defs);
-          el('rect', { x: vb.x, y: vb.y, width: vb.width, height: vb.height, fill: '#fff' }, m);
-          // le bloc noir, au-dessus du rouge et de la lettre ; chaque coupe y ouvre un trou
-          const cover = el('rect', { class: 'sy-cover', x: bx, y: by, width: 0, height: 0, mask: `url(#syM${n})` }, ink);
-          gsap.set([bloc, lettre], { opacity: 0 });
-          moveTo(bx, by, 0.45);
-          press(bx, by, '>');
-          T.to(cover, { attr: { width: bw, height: bh }, duration: 0.7, ease: 'power2.inOut' }, '>+.05');
-          T.to(pos, { x: bx + bw, y: by + bh, duration: 0.7, ease: 'power2.inOut', onUpdate: place }, '<');
-          T.set([bloc, lettre], { opacity: 1 });
-          step(1);
-          // les fentes : la plume les tire ; les coins : un appui chacun
-          const cuts = [
-            { r: [315, -506, 60, 0], to: { height: 212 }, from: [345, -500], end: [345, -300] },
-            { r: [175, -380, 60, 0], to: { height: 260 }, from: [205, -374], end: [205, -126] },
-            { r: [-6, -506, 0, 0], to: { width: 171, height: 171 }, from: [0, -500] },
-            { r: [-6, 6, 0, 0], to: { width: 171, height: 171, y: -165 }, from: [0, 0] },
-          ];
-          cuts.forEach((c) => {
-            const h = el('rect', { x: c.r[0], y: c.r[1], width: c.r[2], height: c.r[3], fill: '#000' }, m);
-            moveTo(c.from[0], c.from[1], 0.35);
-            press(c.from[0], c.from[1], '>');
-            T.to(h, { attr: c.to, duration: c.end ? 0.45 : 0.3, ease: 'power2.inOut' }, '>+.05');
-            if (c.end) T.to(pos, { x: c.end[0], y: c.end[1], duration: 0.45, ease: 'power2.inOut', onUpdate: place }, '<');
-          });
-          T.set(cover, { display: 'none' });
-          T.to(bloc, { opacity: 0.3, duration: 0.3, ease: 'steps(3)' }, '>+.15');
-        }
-        // 3. la lettre : la plume s'en va
-        step(2);
-        T.to(pos, { x: lb.x + lb.width + 170, y: lb.y + lb.height + 110, duration: 0.45, ease: 'power2.in', onUpdate: place });
-        T.to(pen, { opacity: 0, duration: 0.2 }, '>-.15');
-        T.addLabel('net', '>+.35');
-        // 4. le brut : la ligne rouge passe, la lettre derrière elle est brute
-        T.call(() => stepOn(ol, 3), null, 'net');
-        const x0 = lb.x - 40, x1 = lb.x + lb.width + 40, sw = { x: x0 };
-        T.set(scan, { opacity: 1 }, 'net');
-        T.fromTo(sw, { x: x0 }, { x: x1, duration: 0.95, ease: 'power1.inOut', onUpdate() {
-          scan.setAttribute('x1', sw.x); scan.setAttribute('x2', sw.x);
-          cR.setAttribute('x', sw.x); cR.setAttribute('width', vb.x + vb.width - sw.x);
-          cL.setAttribute('width', sw.x - vb.x);
-        } }, 'net');
-        T.set(scan, { opacity: 0 });
-        T.to(svg, { opacity: 0, duration: 0.3, ease: 'steps(3)' }, '>+1.7');
-        return T;
-      };
-
+      const box = $('.cs-svg', root), ol = $('.af-ol', root), num = $('.af-n', root), bars = $$('.af-bars b', root), tabs = $$('.cs-tabs button', root);
+      let cur = -1, run = null, seen = false, started = false, gen = 0;
+      near(root, () => LS.forEach((l) => { get(`${IMG}/${l.id}.svg`); if (l.k !== 'encre') get(`${IMG}/brut-${l.id}.svg`); }), '120% 0px');
+      const bar = (j, v) => { const b = bars[j]; if (b && b._v !== v) { b._v = v; b.style.transform = `scaleX(${v.toFixed(3)})`; } };
+      const ro = new ResizeObserver(() => run && run.resize());
+      ro.observe(box);
       const show = (k, play) => {
-        if (tl) { tl.kill(); tl = null; }
+        if (run) { run.T.kill(); run = null; }
         cur = k;
-        const L = LETTRES[k];
+        const L = LS[k], g = ++gen;
         tabs.forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
-        setText($('.sy-d', root), L.d);
-        setText($('.sy-n', root), `${pad2(k + 1)} / ${pad2(LETTRES.length)}`);
-        $$('li p', ol).forEach((p, j) => setText(p, [...L.st, ...FIN][j]));
+        $$('li', ol).forEach((li, j) => { setText($('h3', li), L.st[j][0]); setText($('p', li), L.st[j][1]); });
         ol._k = -1;
-        Promise.all([get(`${IMG}/${L.id}.svg`), get(`${IMG}/brut-${L.id}.svg`)]).then(([a, b2]) => {
-          if (cur !== k) return;
-          const svg = svgOf(a), brutD = svgOf(b2).querySelector('path').getAttribute('d');
+        stepOn(ol, 0);
+        setText(num, '01');
+        bars.forEach((_, j) => bar(j, 0));
+        Promise.all([get(`${IMG}/${L.id}.svg`), L.k === 'encre' ? null : get(`${IMG}/brut-${L.id}.svg`)]).then(([a, b2]) => {
+          if (g !== gen) return;
+          const svg = svgOf(a);
           box.replaceChildren(svg);
-          const T = build(L, svg, brutD);
-          tl = T;
+          const step = (j) => { stepOn(ol, j); setText(num, pad2(j + 1)); };
+          run = construire(svg, L, gsap, { brutD: b2 ? svgOf(b2).querySelector('path').getAttribute('d') : null, step });
+          const { T } = run, m = run.marks();
           if (!play) {
-            // sans animation : la lettre construite, la construction en rouge par-dessus
-            T.seek('net', false);
-            stepOn(ol, 2);
+            // sans animation : la lettre finie, nette, sur ses lignes
+            T.seek(T.labels.net - 0.05, false); // juste avant que la ligne du brut n'apparaisse
             return;
           }
-          T.eventCallback('onComplete', () => show((cur + 1) % LETTRES.length, true));
+          // les barres suivent la timeline : pleine avant l'étape, qui se remplit pendant, vide après
+          T.eventCallback('onUpdate', () => {
+            const t = T.time();
+            for (let j = 0; j < bars.length; j++) bar(j, clamp((t - m[j]) / Math.max(0.01, m[j + 1] - m[j])));
+          });
+          T.eventCallback('onComplete', () => show((cur + 1) % LS.length, true));
           if (seen) T.play();
         }).catch(() => {});
       };
       tabs.forEach((b) => b.addEventListener('click', () => show(+b.dataset.k, !REDUCED)));
-      if (REDUCED) { ol.classList.add('flat'); near(root, () => show(0, false)); return; }
+      later(() => { ro.disconnect(); if (run) run.T.kill(); });
+      if (REDUCED) { root.classList.add('flat'); ol.classList.add('flat'); near(root, () => show(0, false)); return; }
       whileSeen(root, () => {
         seen = true;
-        if (!started) { started = true; show(0, true); } else if (tl) tl.play();
-      }, () => { seen = false; if (tl) tl.pause(); }, 0.35);
-      later(() => { if (tl) tl.kill(); });
+        if (!started) { started = true; show(0, true); } else if (run) run.T.play();
+      }, () => { seen = false; if (run) run.T.pause(); }, 0.35);
     },
-  };
+  });
+  const stylo = construction(CHIMERE, 'Construction d’une lettre de Chimère : le squelette, l’outil du style, la lettre, puis sa version brute');
+  const coulee = construction(COULEE, 'Construction d’un h de Coulée : le squelette qui tremble, les gouttes d’encre, le fondu, puis la lettre');
 
   // ——————————————————————————————————————————————————————————————
-  // HUIT STYLES : chaque mot d'exemple, net ; au défilement, la ligne rouge le fait passer en brut
+  // HUIT STYLES : chaque mot d'exemple, net ; au défilement, une ligne le fait passer en brut
   // ——————————————————————————————————————————————————————————————
   const styles = {
     html: (b, i) => `<ol class="sl" data-b="${i}">${TYPOS.styles.map((s, k) => {
       const vb = MOTS[s.f];
       return `<li class="sl-i">
-        <div class="sl-h"><span class="mono">${pad2(k + 1)}</span><b>${esc(s.s)}</b>${s.src ? `<span class="mono sl-src">tiré de « ${esc(s.src)} »</span>` : ''}</div>
+        <div class="sl-h"><span class="mono">${pad2(k + 1)}</span><b>${esc(s.s)}</b></div>
         <div class="sl-w" style="--w:${(vb[2] / 100).toFixed(3)}">
           <img class="sl-net" src="${IMG}/mots/${s.f}.svg" alt="« ${esc(s.ex)} » en Chimère ${esc(s.s)}, net" width="${Math.round(vb[2])}" height="${Math.round(vb[3])}" loading="lazy" decoding="async">
           <img class="sl-brut" src="${IMG}/mots/${s.f}Brut.svg" alt="« ${esc(s.ex)} » en Chimère ${esc(s.s)}, brut" loading="lazy" decoding="async">
@@ -353,115 +190,38 @@ export function blocsTypos(K) {
           r.a.style.clipPath = `inset(-5% 0 -5% ${(p * 100).toFixed(1)}%)`;
           r.ln.style.left = `${(p * 100).toFixed(1)}%`;
           r.ln.classList.toggle('on', p > 0.01 && p < 0.99);
+          // près des bords, l'étiquette qui n'a plus la place s'efface (rien ne dépasse de l'écran)
+          r.ln.classList.toggle('l', p < 0.15);
+          r.ln.classList.toggle('r', p > 0.85);
         }
       });
     },
   };
 
   // ——————————————————————————————————————————————————————————————
-  // LE MOTEUR DE COULÉE : squelette → tremblé → encré (cercle après cercle) → fondu (flou puis seuil, en direct)
-  // → vectorisé (le contour et ses points). En boucle tant qu'on regarde.
-  // ——————————————————————————————————————————————————————————————
-  const coulee = {
-    html: (b, i) => `<div class="cm" data-b="${i}">
-      <figure class="fg cm-fg">
-        <div class="cm-fr" role="img" aria-label="Le moteur de Coulée sur un h : squelette, tremblé, encré, fondu, vectorisé"><div class="cm-svg"></div></div>
-        <figcaption class="mono"><span>${esc(TYPOS.mlettre)}</span><span class="cm-n">01 / ${pad2(TYPOS.metapes.length)}</span></figcaption>
-      </figure>
-      <ol class="st">${TYPOS.metapes.map((s, k) => `<li data-k="${k}"><span class="mono">${pad2(k + 1)}</span><p><b>${esc(s.t)}</b> : ${esc(s.d)}</p></li>`).join('')}</ol>
-    </div>`,
-    wire: (root) => {
-      const box = $('.cm-svg', root), ol = $('.st', root), num = $('.cm-n', root), N = TYPOS.metapes.length;
-      let T = null, seen = false;
-      const make = (txt) => {
-        const svg = svgOf(txt), n = ++uid, vb = svg.viewBox.baseVal;
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-        svg.classList.add('cm-s');
-        const q = (s) => svg.querySelector(`[data-g="${s}"]`);
-        q('fondu')?.remove(); // le fondu est refait en direct : flou, puis seuil
-        const sq = $$('polyline', q('squelette')), tr = $$('polyline', q('tremble')), circ = $$('circle', q('cercles')), lettre = q('lettre');
-        const defs = el('defs');
-        svg.insertBefore(defs, svg.firstChild);
-        const f = el('filter', { id: `cmF${n}`, x: vb.x, y: vb.y, width: vb.width, height: vb.height, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' }, defs);
-        const blur = el('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 0 }, f);
-        el('feFuncA', { type: 'discrete', tableValues: '0 1' }, el('feComponentTransfer', {}, f));
-        const inkG = el('g', { filter: `url(#cmF${n})`, class: 'cm-ink' });
-        q('cercles').before(inkG);
-        const discs = circ.map((c) => el('circle', { cx: c.getAttribute('cx'), cy: c.getAttribute('cy'), r: c.getAttribute('r') }, inkG));
-        // les points du contour vectorisé
-        const aG = el('g', { class: 'cm-a' }, svg), s = 12;
-        nodes(lettre.getAttribute('d')).forEach((p) => el('rect', { x: p[0] - s / 2, y: p[1] - s / 2, width: s, height: s }, aG));
-        box.replaceChildren(svg);
-        const lines = [...sq, ...tr], lens = lines.map((p) => p.getTotalLength());
-        lines.forEach((p, k) => { p.style.strokeDasharray = lens[k]; p.style.strokeDashoffset = lens[k]; });
-        gsap.set([...circ, ...discs, lettre, aG], { opacity: 0 });
-        const t = gsap.timeline({ paused: true });
-        const step = (k) => t.call(() => { stepOn(ol, k); setText(num, `${pad2(k + 1)} / ${pad2(N)}`); });
-        const draw = (p, k, d, pos) => t.fromTo(p, { strokeDashoffset: lens[k] }, { strokeDashoffset: 0, duration: d, ease: 'power1.inOut' }, pos);
-        t.set(svg, { opacity: 1 });
-        t.set(lines, { opacity: 1 });
-        step(0);
-        sq.forEach((p, k) => draw(p, k, 0.8, k ? '<+.15' : '>'));
-        step(1);
-        t.to(sq, { opacity: 0.25, duration: 0.25, ease: 'steps(3)' }, '>+.1');
-        tr.forEach((p, k) => draw(p, sq.length + k, 0.7, k ? '<+.12' : '<'));
-        step(2);
-        t.to(circ, { opacity: 1, duration: 0.04, stagger: 0.014, ease: 'none' }, '>+.15');
-        t.to(discs, { opacity: 1, duration: 0.04, stagger: 0.014, ease: 'none' }, '<+.05');
-        t.to(lines, { opacity: 0, duration: 0.25 }, '>-.3');
-        step(3);
-        t.to(circ, { opacity: 0.18, duration: 0.25, ease: 'steps(3)' }, '>+.2');
-        t.fromTo(blur, { attr: { stdDeviation: 0 } }, { attr: { stdDeviation: 22 }, duration: 0.95, ease: 'power2.inOut' }, '<');
-        step(4);
-        t.to(lettre, { opacity: 1, duration: 0.2, ease: 'steps(2)' }, '>+.3');
-        t.to([inkG, ...circ], { opacity: 0, duration: 0.2, ease: 'steps(2)' }, '<');
-        t.to(aG, { opacity: 1, duration: 0.25, ease: 'steps(3)' }, '>+.1');
-        t.addLabel('fin');
-        t.to(aG, { opacity: 0, duration: 0.25, ease: 'steps(3)' }, '>+1.4');
-        t.to(svg, { opacity: 0, duration: 0.3, ease: 'steps(3)' }, '>+1');
-        t.set([inkG], { opacity: 1 });
-        t.eventCallback('onComplete', () => t.restart());
-        return t;
-      };
-      const start = () => get(`${IMG}/coulee-h.svg`).then((txt) => {
-        if (T) return;
-        T = make(txt);
-        if (REDUCED) { T.seek('fin', false); ol.classList.add('flat'); return; }
-        if (seen) T.play();
-      }).catch(() => {});
-      if (REDUCED) { near(root, start); return; }
-      near(root, () => get(`${IMG}/coulee-h.svg`), '120% 0px');
-      whileSeen(root, () => { seen = true; if (T) T.play(); else start(); }, () => { seen = false; if (T) T.pause(); }, 0.35);
-      later(() => { if (T) T.kill(); });
-    },
-  };
-
-  // ——————————————————————————————————————————————————————————————
-  // SEPT ÉCRITURES : « cigarette » dans chacune ; le mot s'écrit en entrant à l'écran
+  // SEPT ÉCRITURES : « lorem ipsum » dans chacune ; le mot monte de sous sa ligne en se redressant
+  // (la montée des titres du site), puis son nom et sa règle suivent
   // ——————————————————————————————————————————————————————————————
   const ecritures = {
     html: (b, i) => `<ol class="ec" data-b="${i}">${TYPOS.ecr.map((e, k) => {
       const vb = MOTS[e.f];
       return `<li class="ec-i">
-        <div class="ec-w ${REDUCED ? '' : 'w'}" style="--w:${(vb[2] / 100).toFixed(3)}"><img src="${IMG}/mots/${e.f}.svg" alt="« ${esc(e.ex)} » en Coulée ${esc(e.n)}" width="${Math.round(vb[2])}" height="${Math.round(vb[3])}" loading="lazy" decoding="async"><i class="ec-pen" aria-hidden="true"></i></div>
+        <div class="ec-w" style="--w:${(vb[2] / 100).toFixed(3)}"><img src="${IMG}/mots/${e.f}.svg" alt="« ${esc(e.ex)} » en Coulée ${esc(e.n)}" width="${Math.round(vb[2])}" height="${Math.round(vb[3])}" loading="lazy" decoding="async"></div>
         <div class="ec-t"><span class="mono">${pad2(k + 1)} · ${esc(e.n)}</span><p>${esc(e.t)}</p></div>
       </li>`;
     }).join('')}</ol>`,
     wire: (root) => {
-      if (REDUCED) return;
+      const its = $$('.ec-i', root);
+      if (REDUCED) { its.forEach((li) => li.classList.add('on', 'flat')); return; }
       const o = new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
         o.unobserve(e.target);
-        const w = e.target, img = $('img', w), pen = $('.ec-pen', w);
-        const go = () => {
-          w.classList.remove('w');
-          const opt = { duration: 1150, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'both' };
-          img.animate([{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)' }], opt);
-          pen.animate([{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1, offset: 0.92 }, { left: '100%', opacity: 0 }], opt);
-        };
-        if (img.complete && img.naturalWidth) go(); else { img.loading = 'eager'; img.addEventListener('load', go, { once: true }); }
-      }), { threshold: 0.6 });
-      $$('.ec-w', root).forEach((w) => o.observe(w));
+        const li = e.target, img = $('img', li);
+        // le mot ne monte qu'une fois dessiné : sinon il arriverait vide
+        if (img.complete && img.naturalWidth) li.classList.add('on');
+        else { img.loading = 'eager'; img.addEventListener('load', () => li.classList.add('on'), { once: true }); }
+      }), { threshold: 0.5 });
+      its.forEach((li) => o.observe(li));
       later(() => o.disconnect());
     },
   };
