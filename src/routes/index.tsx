@@ -7,6 +7,16 @@ import { mailtoHref, PROPOS, siteOrigin, STUDIO, titreAccueil } from "@/lib/site
 
 // l'index : les projets, sans les pages qui leur sont rattachees
 const PROJETS = FICHES.filter((f) => !f.sous);
+// le compte des projets, écrit en toutes lettres dans la phrase du sol
+const EN_LETTRES: Record<number, string> = {
+  10: "Dix",
+  11: "Onze",
+  12: "Douze",
+  13: "Treize",
+  14: "Quatorze",
+  15: "Quinze",
+  16: "Seize",
+};
 
 export const Route = createFileRoute("/")({
   // origine absolue : la liste des projets en donnees structurees l'exige
@@ -49,7 +59,7 @@ function Accueil() {
     if (!import.meta.env.SSR) void import("@/site/accueil.js");
   }, []);
 
-  const phrase = "Onze projets en identité, édition, image animée, sérigraphie et appli.";
+  const phrase = `${EN_LETTRES[PROJETS.length] ?? PROJETS.length} projets en identité, édition, typographie, image animée, sérigraphie et appli.`;
   return (
     <>
       <NavAccueil />

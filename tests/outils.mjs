@@ -30,6 +30,16 @@ export const SOUS = [...SOURCE.matchAll(/slug: '([^']+)', sous: '/g)].map((m) =>
 export const PARENT = Object.fromEntries(
   [...SOURCE.matchAll(/slug: '([^']+)', sous: '([^']+)'/g)].map((m) => [m[1], m[2]]),
 );
+/** Les liens d'une fiche vers une autre (« lien: { href: '/projet/…' } ») : [de, vers]. */
+export const LIENS = (() => {
+  const out = [];
+  let de = null;
+  for (const m of SOURCE.matchAll(/slug: '([^']+)'|lien: \{ href: '\/projet\/([^']+)'/g)) {
+    if (m[1]) de = m[1];
+    else out.push([de, m[2]]);
+  }
+  return out;
+})();
 /** Les projets de l'index. */
 export const PROJETS = SLUGS.filter((s) => !SOUS.includes(s));
 

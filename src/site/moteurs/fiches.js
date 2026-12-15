@@ -583,9 +583,9 @@ export const FICHES = [
     credits: 'Texture des quatre affiches : Texturelabs, Grunge 301 XL.',
   },
   {
-    // un projet à part, ouvert depuis la série (« sous » : hors de l'index, sans lien de retour vers la série) :
-    // la construction des deux familles de typos (typos.js), lettres en vectoriel
-    slug: 'chimere-coulee', sous: 'just-one-a-cigarette', n: '12', t: 'Chimère & Coulée', tl: 'chimère &amp; coulée',
+    // le projet 13 : les deux familles de typos de la série (typos.js), lettres en vectoriel ;
+    // la série y mène par son lien, et la page ne ramène pas à la série
+    slug: 'chimere-coulee', n: '13', t: 'Chimère & Coulée', tl: 'chimère &amp; coulée',
     k: 'Deux familles de typos', y: 'Décembre 2026', c: '15 polices',
     ml: ['Chimère', 'Coulée', 'Fichiers'], mv: TYPOS.bref,
     d: TYPOS.chapeau,

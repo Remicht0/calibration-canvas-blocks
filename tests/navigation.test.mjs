@@ -8,10 +8,9 @@ import { chromium } from "playwright-core";
 import {
   BASE,
   CHROMIUM,
-  PARENT,
+  LIENS,
   PROJETS,
   SLUGS,
-  SOUS,
   conclure,
   defiler,
   nouvellePage,
@@ -100,12 +99,15 @@ test("d'une fiche a l'autre, sans rechargement ; le retour suit", async () => {
   conclure();
 });
 
-test("une page a part : l'aller depuis son projet, aucun retour vers lui, ses lettres", async () => {
+test("un lien de fiche a fiche : l'aller, aucun retour, la place dans l'index, les lettres", async () => {
   const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await nouvellePage(ctx);
-  for (const s of SOUS) {
-    const parent = PARENT[s];
-    verifie(`${s} : ouverte depuis un projet de l'index`, PROJETS.includes(parent), parent);
+  verifie("au moins un lien de fiche a fiche", LIENS.length >= 1, JSON.stringify(LIENS));
+  for (const [parent, s] of LIENS) {
+    verifie(
+      `${parent} et ${s} : deux projets de l'index`,
+      PROJETS.includes(parent) && PROJETS.includes(s),
+    );
     // l'aller : le lien du projet vers la page a part (ancre #typos), sans rechargement
     await page.goto(`${BASE}/projet/${parent}`);
     await page.waitForTimeout(1200);
@@ -135,6 +137,11 @@ test("une page a part : l'aller depuis son projet, aucun retour vers lui, ses le
       parent,
     );
     verifie(`${s} : « ← Index » en tete`, liens.index);
+    // son numero dans l'index, comme tout projet
+    const n = await page.evaluate(
+      () => document.querySelector("#pj .pj-n span")?.textContent ?? "",
+    );
+    verifie(`${s} : son numero sur le compte de l'index`, n.endsWith(`/ ${PROJETS.length}`), n);
     verifie(`${s} : aucun retour vers ${parent}`, !liens.retour);
     await defiler(page);
     // plus aucune police maison a charger : le titre et les lettres sont en vectoriel

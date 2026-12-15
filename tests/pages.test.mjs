@@ -36,8 +36,14 @@ const lire = async (u, init) => {
 };
 
 test("le serveur : codes, tetes, plan du site", async () => {
-  verifie("douze projets dans la source", PROJETS.length === 12, PROJETS.join(", "));
-  verifie("une page a part, hors de l'index", SOUS.length === 1, SOUS.join(", "));
+  verifie("treize projets dans la source", PROJETS.length === 13, PROJETS.join(", "));
+  verifie("aucune page hors de l'index", SOUS.length === 0, SOUS.join(", "));
+  // l'index ouvre ses fiches par sa propre table (liste.js) : elle doit suivre les fiches, dans l'ordre
+  const liste = fs.readFileSync(path.join(RACINE, "src", "site", "moteurs", "liste.js"), "utf8");
+  const table = [
+    ...(liste.match(/const SLUG = \[([^\]]+)\]/)?.[1] ?? "").matchAll(/'([^']+)'/g),
+  ].map((m) => m[1]);
+  verifie("l'index ouvre chaque fiche", table.join() === PROJETS.join(), table.join(", "));
 
   const { r: accueil, texte } = await lire("/");
   verifie("accueil 200", accueil.status === 200);

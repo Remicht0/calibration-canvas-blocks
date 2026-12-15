@@ -35,6 +35,8 @@ const P = [
   { n: '10', t: 'Festival du court métrage', d: 'Des affiches pour un festival de court métrage à Bordeaux, en trois pistes, puis l’une d’elles mise en mouvement.', k: 'Affiche animée', y: '2026', c: 'DNMADE 1', r: 1.4133, m: ['v:court-metrage', 'p:court-metrage/affiche-7.webp', 'p:court-metrage/affiche-2.webp', 'p:court-metrage/affiche-3.webp', 'p:court-metrage/affiche-5.webp'] },
   { n: '11', t: 'Amosia', d: 'Refaire le logo d’Amosia, une marque de vêtements qui existe : de l’œil d’origine à un A hérissé d’épines, dessiné, vectorisé, animé, porté.', k: 'Refonte de logo', y: '2025', c: 'DNMADE 1', r: 1, m: ['v:amosia', 'p:amosia/a-crayon.webp', 'p:amosia/mockup-tee.webp', 'p:amosia/analyse-dark-fantasy.webp', 'p:amosia/mockup-jean.webp'] },
   { n: '12', t: 'just one / a cigarette', d: 'Quatre phrases de fumeur, une image chacune, et des lettres qui ne tiennent pas en place : chaque lettre est composée dans une typo différente.', k: 'Série d’affiches', y: '2026', c: 'A4 · Photoshop', r: 1.4141, m: ['p:just-one-a-cigarette/01-ash-on-my-sleeve/finale-s.webp', 'p:just-one-a-cigarette/02-got-a-light/finale-s.webp', 'p:just-one-a-cigarette/03-just-one-i-swear/finale-s.webp', 'p:just-one-a-cigarette/04-just-a-cigarette/finale-s.webp'] },
+  // décembre 2026 : les typos de la série, à part dans l'index (images composées avec les mots de ses polices)
+  { n: '13', t: 'Chimère & Coulée', d: 'Deux familles de typos dessinées pour la série : huit gothiques tirées d’une phrase, et sept écritures qui coulent à l’encre.', k: 'Création typographique', y: '2026', c: '15 polices', r: 1.25, m: ['p:chimere-coulee/index/titre.webp', 'p:chimere-coulee/index/chimere.webp', 'p:chimere-coulee/index/brut.webp', 'p:chimere-coulee/index/coulee.webp'] },
 ];
 const thumb = (id) => (id.startsWith('p:') ? `/img/p/${id.slice(2)}` : `/img/t/${id.startsWith('v:') ? id.slice(2) + '-poster' : id}.jpg`);
 
@@ -51,8 +53,8 @@ const pmode = () => MODE[O.pas];
 
 // ——— la teinte de chaque projet : [fond, encre, fond sombre ?] ———
 const TINT = {
-  1: [['#e4e6fb', '#121212'], ['#e5e4e0', '#121212'], ['#ebe9dc', '#121212'], ['#f8f8f6', '#121212'], ['#f2e9d0', '#121212'], ['#ece3da', '#121212'], ['#e1e8f6', '#121212'], ['#e3ebe6', '#121212'], ['#eef2d2', '#121212'], ['#ffffff', '#2b2d8f'], ['#ededed', '#121212'], ['#dedede', '#121212']],
-  2: [['#0011ff', '#ffffff', 1], ['#1b1b1a', '#efeee9', 1], ['#ece3cd', '#1f4a2b'], ['#ffffff', '#121212'], ['#000000', '#f0c419', 1], ['#2b221d', '#eadccb', 1], ['#0060e8', '#ffffff', 1], ['#0d4d3c', '#ede6d6', 1], ['#d4ed01', '#111111'], ['#ffffff', '#2b2d8f'], ['#000000', '#f2f2f0', 1], ['#dedede', '#121212']],
+  1: [['#e4e6fb', '#121212'], ['#e5e4e0', '#121212'], ['#ebe9dc', '#121212'], ['#f8f8f6', '#121212'], ['#f2e9d0', '#121212'], ['#ece3da', '#121212'], ['#e1e8f6', '#121212'], ['#e3ebe6', '#121212'], ['#eef2d2', '#121212'], ['#ffffff', '#2b2d8f'], ['#ededed', '#121212'], ['#dedede', '#121212'], ['#f2f2f0', '#121212']],
+  2: [['#0011ff', '#ffffff', 1], ['#1b1b1a', '#efeee9', 1], ['#ece3cd', '#1f4a2b'], ['#ffffff', '#121212'], ['#000000', '#f0c419', 1], ['#2b221d', '#eadccb', 1], ['#0060e8', '#ffffff', 1], ['#0d4d3c', '#ede6d6', 1], ['#d4ed01', '#111111'], ['#ffffff', '#2b2d8f'], ['#000000', '#f2f2f0', 1], ['#dedede', '#121212'], ['#121212', '#f2f2f0', 1]],
 };
 const BASE = ['#f2f2f0', '#121212', 0];
 const pad2l = (n) => String(n).padStart(2, '0');
@@ -513,7 +515,7 @@ const toast = (i) => {
   toastT = setTimeout(() => toastEl.classList.remove('on'), 2200);
 };
 // étape 7 : chaque projet a sa fiche (projet.html#p=…)
-const SLUG = ['moire', 'carte-postale', 'champitheque', 'gnaf', 'dalton', 'microunivers-3d', 'poesie-des-formes', 'bordeaux-detours', 'langue-des-oiseaux', 'court-metrage', 'amosia', 'just-one-a-cigarette'];
+const SLUG = ['moire', 'carte-postale', 'champitheque', 'gnaf', 'dalton', 'microunivers-3d', 'poesie-des-formes', 'bordeaux-detours', 'langue-des-oiseaux', 'court-metrage', 'amosia', 'just-one-a-cigarette', 'chimere-coulee'];
 const FICHE = (i) => `/projet/${SLUG[i]}`;
 const ARROW = '<svg viewBox="0 0 5 5" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1H2zM3 1h1v1H3zM0 2h5v1H0zM3 3h1v1H3zM2 4h1v1H2z"/></svg>';
 const small = () => matchMedia('(max-width: 820px), (max-aspect-ratio: 9/10)').matches;
@@ -763,6 +765,8 @@ function build1(root, sig, keep) {
     </div>
     <div class="ls-fig"><div class="ls-cv"><canvas></canvas>${segBar()}</div></div>
   </div>`;
+  // le nombre de projets règle la taille des noms (ld.css) : la liste tient toujours dans l'écran
+  root.style.setProperty('--n', P.length);
   const per = () => (small() ? 55 : 60);
   const setH = () => { root.style.height = `calc(100vh + ${(P.length - 1) * per()}vh)`; };
   setH();

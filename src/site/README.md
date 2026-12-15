@@ -127,6 +127,15 @@ laisse maintenant en place une page déjà posée sur un projet.
 Mouvement réduit demandé, ou lien ouvert dans un nouvel onglet : le lien
 ordinaire, sans passage.
 
+### La liste tient dans l'écran (décembre 2026)
+
+Sur un écran bas (1200 × 657), les douze noms débordaient de leur colonne : la
+légende sous la liste (« Série d'affiches, 2026 ») était écrasée à 0 px. La
+taille des noms (`--nf`, `ld.css`) suit maintenant la hauteur de l'écran et le
+nombre de projets (`--n`, posé par `liste.js`) ; la légende ne rétrécit plus
+(`flex: none`, hauteur en `em`). Sous 640 px de haut, la phrase du projet
+s'efface. Vérifié de 375 × 667 à 2560 × 1440, téléphone couché compris.
+
 ### Le tampon de Moiré (décembre 2026)
 
 La feuille interactive de la fiche Moiré rejoue les neuf vrais tirages d'essai
@@ -206,9 +215,12 @@ collante, ligne rouge qui balaie, impression en pavés) et rien ne se clique.
   « Une lettre, une typo » : les 51 signes, en Geist (le RAW) puis chacun
   dans sa police, un par un ; Chimère en encre, Coulée en rouge. Sur grand
   écran chaque phrase tient sur une ligne (`--u` réglé par `fit`).
-- `chimere-coulee` : page rattachée (`sous`), hors de l'index et du
-  compteur ; un bandeau la relie à la série (`lien` dans la fiche, retour
-  vers `#typos`). Le titre est dessiné : une police par lettre, et l'une
+- `chimere-coulee` : le projet 13 de l'index (il était rattaché à la
+  série par `sous`, donc invisible depuis l'accueil). La série y mène par
+  son bandeau (`lien` dans la fiche, ancre `#typos`) ; la page ne ramène
+  pas à la série. Ses quatre images d'index (`img/p/chimere-coulee/index/`,
+  miniatures `img/s/chimere-coulee-*.webp`) sont composées avec les mots
+  de ses polices. Le mécanisme `sous` reste dans `projet.js`, inutilisé. Le titre est dessiné : une police par lettre, et l'une
   ou l'autre change de police toutes les 1,3 s. Puis les huit styles
   (net, puis brut sous la ligne rouge au défilement), la construction
   d'une lettre de chacun des huit styles de Chimère et de chacune des sept
