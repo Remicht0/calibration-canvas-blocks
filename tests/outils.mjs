@@ -22,11 +22,12 @@ export const BASE = process.env["MIRE_BASE"] ?? `http://127.0.0.1:${PORT}`;
 export const CHROMIUM = process.env["MIRE_CHROMIUM"] ?? "/opt/pw-browsers/chromium";
 
 /** Les fiches reelles, lues dans la source : les suites n'ecrivent aucun nom de projet en dur. */
-export const SLUGS = [
-  ...fs
-    .readFileSync(path.join(RACINE, "src", "site", "moteurs", "fiches.js"), "utf8")
-    .matchAll(/slug: '([^']+)'/g),
-].map((m) => m[1]);
+const SOURCE = fs.readFileSync(path.join(RACINE, "src", "site", "moteurs", "fiches.js"), "utf8");
+export const SLUGS = [...SOURCE.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+/** Les pages rattachees a un projet (« sous ») : hors de l'index et du compteur. */
+export const SOUS = [...SOURCE.matchAll(/slug: '([^']+)', sous: '/g)].map((m) => m[1]);
+/** Les projets de l'index. */
+export const PROJETS = SLUGS.filter((s) => !SOUS.includes(s));
 
 export const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 

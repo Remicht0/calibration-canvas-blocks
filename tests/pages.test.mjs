@@ -11,7 +11,9 @@ import {
   BASE,
   CHROMIUM,
   RACINE,
+  PROJETS,
   SLUGS,
+  SOUS,
   capture,
   conclure,
   debordements,
@@ -34,7 +36,8 @@ const lire = async (u, init) => {
 };
 
 test("le serveur : codes, tetes, plan du site", async () => {
-  verifie("onze fiches dans la source", SLUGS.length === 11, SLUGS.join(", "));
+  verifie("douze projets dans la source", PROJETS.length === 12, PROJETS.join(", "));
+  verifie("une page rattachee a un projet", SOUS.length === 1, SOUS.join(", "));
 
   const { r: accueil, texte } = await lire("/");
   verifie("accueil 200", accueil.status === 200);

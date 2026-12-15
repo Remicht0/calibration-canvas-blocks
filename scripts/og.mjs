@@ -29,7 +29,11 @@ const IMAGE = {
   "langue-des-oiseaux": "langue-des-oiseaux/plumes.webp",
   "court-metrage": "court-metrage/affiche-7.webp",
   amosia: "amosia/a.webp",
+  "just-one-a-cigarette": "just-one-a-cigarette/01-ash-on-my-sleeve/finale.webp",
+  "chimere-coulee": "chimere-coulee/04-fondu.png",
 };
+/** Le compteur ne compte que les projets de l'index : une page rattachée (sous) garde le numéro de son projet. */
+const NB = FICHES.filter((f) => !f.sous).length;
 
 const data = (f, type) => `data:${type};base64,${fs.readFileSync(f).toString("base64")}`;
 const FONTES = path.join(RACINE, "src", "site", "fonts");
@@ -63,8 +67,8 @@ const cartes = [
     nom: f.slug,
     html: page(
       `--bg: ${f.tint[0]}; --fg: ${f.tint[1]};`,
-      `<div class="m"><span>(${f.n}) / ${String(FICHES.length).padStart(2, "0")} · ${f.k}, ${f.y}</span><span>MIRE · Rémi Marty</span></div>
-       <div class="i"><img src="${data(path.join(RACINE, "public", "img", "p", IMAGE[f.slug]), "image/webp")}" alt=""></div>
+      `<div class="m"><span>(${f.n}) / ${String(NB).padStart(2, "0")} · ${f.k}, ${f.y}</span><span>MIRE · Rémi Marty</span></div>
+       <div class="i"><img src="${data(path.join(RACINE, "public", "img", "p", IMAGE[f.slug]), IMAGE[f.slug].endsWith(".png") ? "image/png" : "image/webp")}" alt=""></div>
        <h1 class="t">${f.tl}</h1>`,
     ),
   })),

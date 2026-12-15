@@ -5,7 +5,17 @@
  */
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
-import { BASE, CHROMIUM, SLUGS, conclure, nouvellePage, verifie } from "./outils.mjs";
+import {
+  BASE,
+  CHROMIUM,
+  PROJETS,
+  SLUGS,
+  SOUS,
+  conclure,
+  defiler,
+  nouvellePage,
+  verifie,
+} from "./outils.mjs";
 
 let navigateur;
 before(async () => {
@@ -38,7 +48,7 @@ test("accueil : l'entree, puis une adresse sans reglages", async () => {
     "la barre d'essai est cachee",
     await page.evaluate(() => getComputedStyle(document.getElementById("lab")).display === "none"),
   );
-  verifie("la liste est construite", (await page.locator("#ls li").count()) === SLUGS.length);
+  verifie("la liste est construite", (await page.locator("#ls li").count()) === PROJETS.length);
   verifie("aucune erreur", page.erreurs.length === 0, page.erreurs.join(" | "));
   await ctx.close();
   conclure();
@@ -85,6 +95,59 @@ test("d'une fiche a l'autre, sans rechargement ; le retour suit", async () => {
     JSON.stringify(r),
   );
   verifie("aucune erreur", page.erreurs.length === 0, page.erreurs.join(" | "));
+  await ctx.close();
+  conclure();
+});
+
+test("une page rattachee : l'aller, le retour a l'ancre, ses polices", async () => {
+  const ctx = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await nouvellePage(ctx);
+  for (const s of SOUS) {
+    await page.goto(`${BASE}/projet/${s}`);
+    await page.waitForTimeout(1200);
+    // le retour : vers une fiche de l'index, avec une ancre
+    const retour = await page.getAttribute('#pj a[href^="/projet/"][href*="#"]', "href");
+    const [chemin, ancre] = (retour ?? "").split("#");
+    const parent = chemin.replace("/projet/", "");
+    verifie(`${s} : un retour vers son projet`, PROJETS.includes(parent) && !!ancre, retour ?? "");
+    await defiler(page);
+    // la page ne charge une police qu'a l'usage (un brut au clic, un tirage du testeur) :
+    // on les demande toutes, chacune doit arriver
+    const polices = await page.evaluate(async () => {
+      const faces = [];
+      document.fonts.forEach((f) => {
+        if (/^"?(Chimere|Coulee)/.test(f.family)) faces.push(f);
+      });
+      await Promise.allSettled(faces.map((f) => f.load()));
+      return faces.filter((f) => f.status === "loaded").length;
+    });
+    verifie(`${s} : les 26 polices se chargent`, polices === 26, String(polices));
+    await page.click(`#pj a[href="${retour}"]`);
+    await page.waitForTimeout(2500);
+    verifie(`${s} → ${parent} : l'adresse`, page.url().endsWith(retour ?? "?"), page.url());
+    const haut = await page.evaluate(
+      (a) => document.getElementById(a)?.getBoundingClientRect().top ?? 1e9,
+      ancre,
+    );
+    verifie(
+      `${s} → ${parent} : arrive a #${ancre}`,
+      Math.abs(haut) < 160,
+      String(Math.round(haut)),
+    );
+    // l'aller : le bouton du projet vers la page rattachee, sans rechargement
+    await page.evaluate(() => (window.__meme = true));
+    await page.click(`#pj a[href="/projet/${s}"]`);
+    await page.waitForTimeout(1800);
+    verifie(
+      `${parent} → ${s} : la page est montee`,
+      (await page.evaluate(() => document.getElementById("pj").dataset.slug)) === s,
+    );
+    verifie(
+      `${parent} → ${s} : sans rechargement`,
+      await page.evaluate(() => window.__meme === true),
+    );
+    verifie(`${s} : aucune erreur`, page.erreurs.length === 0, page.erreurs.join(" | "));
+  }
   await ctx.close();
   conclure();
 });
