@@ -210,16 +210,21 @@ collante, ligne rouge qui balaie, impression en pavés) et rien ne se clique.
   compteur ; un bandeau la relie à la série (`lien` dans la fiche, retour
   vers `#typos`). Le titre est dessiné : une police par lettre, et l'une
   ou l'autre change de police toutes les 1,3 s. Puis les huit styles
-  (net, puis brut sous la ligne rouge au défilement), une plume qui
-  construit quatre lettres (tracé, appuis, tranche ou coupes, puis brut),
-  le moteur de Coulée (squelette, tremblé, cercles, fondu en direct,
-  points) et les sept écritures qui s'écrivent en entrant à l'écran. Les
-  versions liées ne sont plus montrées.
+  (net, puis brut sous la ligne rouge au défilement), la construction
+  d'une lettre de chacun des huit styles de Chimère et de chacune des sept
+  écritures de Coulée, et les sept écritures qui s'écrivent en entrant à
+  l'écran. Les versions liées ne sont plus montrées.
+- Constructions : `moteurs/construire.js` (la scène : un curseur qui trace
+  vraiment, outils, cotes, guides), `moteurs/geste.js` (le geste : vitesse
+  selon la courbure, trajets à profil minimum-jerk, léger dépassement) et
+  `moteurs/recettes.js` (l'ordre des étapes de chaque lettre). Le trait est
+  recalculé à chaque image jusqu'au curseur : il ne le devance jamais.
+  Les lettres (contour net, brut, squelette, points) sont dans
+  `img/p/chimere-coulee/cons/*.json`.
 - Aucune police à charger : `glyphes.py` (hors dépôt) tire les lettres des
   polices en vectoriel, hauteur d'x = 100 : `typos-titre.js` (le titre),
   `img/p/chimere-coulee/titre.json` (chaque lettre du titre dans les 13
   polices), `mots/*.svg` (les mots des styles et des écritures),
-  `brut-*.svg` (le brut des lettres construites, calé sur leur dessin),
   `img/p/just-one-a-cigarette/lettres.json` (les 51 signes).
 - Les données (`cigarette-data.js`, `typos-data.js`) sont tirées des JSON
   de Rémi ; les SVG de construction gardent leurs `id` en `data-g`.

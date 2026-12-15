@@ -2,11 +2,12 @@
 // Tout est en vectoriel, tiré des polices de Rémi par glyphes.py : la page ne charge aucune police,
 // donc aucune lettre ne peut manquer ou arriver en retard.
 // Le titre change de police, une lettre à la fois. Les huit styles passent du net au brut au défilement.
-// Une même construction pour les deux familles (construire.js) : le squelette, l'outil, la lettre, puis le brut ;
-// Coulée encre le même squelette. Les sept écritures montent à l'écran comme les titres du site.
+// Une même construction pour les deux familles (construire.js, recettes.js) : une lettre par style, tracée par la main,
+// du squelette au brut ; Coulée encre le squelette. Les sept écritures montent à l'écran comme les titres du site.
 import { TYPOS } from './typos-data.js';
 import { TITRE, MOTS } from './typos-titre.js';
-import { construire } from './construire.js';
+import { scene } from './construire.js';
+import { CHIMERE, COULEE, SOURCES } from './recettes.js';
 
 const IMG = '/img/p/chimere-coulee';
 
@@ -19,31 +20,12 @@ export const titreTypos = () => {
     + `<span class="tt-l">${b.map((g, k) => glyphe(g, 'coulée'[k])).join('')}</span></span><span class="sr">chimère &amp; coulée</span>`;
 };
 
-// ——— les lettres construites : la règle de chaque outil (unités de la fonte) et ses quatre étapes ———
-// plume : largeur w, épaisseur t, angle a ; trait : un carré de w, et la tranche y0–y1 qui glisse de dx ;
-// bloc : le bloc (x, y, l, h), les fentes (x1, y1, x2, y2, bout) de sw, le coin r ; encre : le flou du fondu ; nom : l'onglet
-const LA_LETTRE = ['La lettre', 'Le contour du fichier .otf, puis la lettre pleine.'];
-const LE_BRUT = ['Le brut', 'Le bord est recalculé, comme une encre passée à la photocopie.'];
-const CHIMERE = [
-  { id: 'onciale-a', k: 'plume', w: 178, t: 60, a: 30, st: [['Le squelette', 'Le chemin de la main : une ligne, sans épaisseur.'], ['La plume', 'Large de 178, tenue à 30°. Elle repasse le squelette : les pleins et les déliés viennent seuls.'], LA_LETTRE, LE_BRUT] },
-  { id: 'textura-n', k: 'plume', w: 172, t: 17, a: 40, st: [['Le squelette', 'Deux fûts et leurs crochets.'], ['La plume plate', 'Large de 172, tenue à 40° : les têtes et les pieds sortent en losange.'], LA_LETTRE, LE_BRUT] },
-  { id: 'marche-e', k: 'trait', w: 140, t: 140, a: 0, glisse: [-328, -178, -46, 560], trace: [[440, -70], [160, -70], [0, -250], [160, -430], [440, -430], [440, -250], [60, -250]], st: [['Le squelette', 'Des traits droits, des angles vifs.'], ['Le trait carré', 'Un trait de 140 aux bouts carrés habille le squelette. Puis la tranche du milieu glisse de 46 vers la gauche.'], LA_LETTRE, LE_BRUT] },
-  { id: 'bloc-a', k: 'bloc', bloc: [0, -500, 470, 500], sw: 48, r: 165, fentes: [[345, -540, 345, -300, 'butt'], [205, -350, 205, -150, 'round']], st: [['Le bloc', 'Un bloc noir, plein. Ici, pas de trait : on dessine le blanc.'], ['Le blanc', 'Deux fentes de 48, puis deux coins arrondis de 165.'], LA_LETTRE, LE_BRUT] },
-].map((l) => ({ ...l, nom: TYPOS.lettres.find((x) => x.id === l.id).t }));
-const COULEE = [
-  { id: 'coulee-h', k: 'encre', flou: 14, nom: 'Coulée Ondule', st: [['Le squelette', 'Le même que pour Chimère. Puis il tremble, comme une main.'], ['L’encre', 'Une goutte par point du trait, de ×0,55 à ×1,6.'], ['Le fondu', 'Un flou de 14, puis un seuil : les gouttes se fondent en un trait.'], ['La lettre', 'Vectorisée, puis le fichier .otf.']] },
-];
+const CONS = `${IMG}/cons`;
 
 export function blocsTypos(K) {
   const { $, $$, esc, pad2, REDUCED, onTick, near, later, clamp, gsap, stepOn, setText } = K;
   const cache = {};
   const get = (u) => cache[u] || (cache[u] = fetch(u).then((r) => (r.ok ? r.text() : Promise.reject(r.status))));
-  // un SVG de Rémi, prêt à vivre dans la page : sa feuille de style part (elle toucherait tout le site)
-  const svgOf = (txt) => {
-    const doc = new DOMParser().parseFromString(txt, 'image/svg+xml').documentElement;
-    doc.querySelectorAll('style').forEach((s) => s.remove());
-    return document.importNode(doc, true);
-  };
   // un bloc qui joue tant qu'il est à l'écran
   const whileSeen = (node, onSeen, onHidden, threshold = 0.3) => {
     const o = new IntersectionObserver(([e]) => (e.isIntersecting ? onSeen() : onHidden()), { threshold });
@@ -89,56 +71,67 @@ export function blocsTypos(K) {
   };
 
   // ——————————————————————————————————————————————————————————————
-  // CONSTRUIRE UNE LETTRE (Chimère : quatre lettres, Coulée : un h) : la même mise en page que l'affiche de la série,
-  // la lettre à gauche, ses quatre étapes à droite avec leurs barres. Elle joue tant qu'on la regarde, puis passe à la suivante.
+  // CONSTRUIRE UNE LETTRE (Chimère : huit styles, Coulée : sept écritures) : la lettre à gauche, ses étapes à droite
+  // avec leurs barres. Elle joue tant qu'on la regarde, puis passe à la suivante. La scène garde ses lignes d'une lettre
+  // à l'autre (construire.js) ; ce que fait la main pour chaque lettre est dans recettes.js.
   // ——————————————————————————————————————————————————————————————
+  const lettreDe = (l) => l.id.split('-')[1];
+  const barres = (L) => L.st.map(() => '<i><b></b></i>').join('');
+  const items = (L) => L.st.map(([h, t], k) => `<li><span class="mono">${pad2(k + 1)}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('');
   const construction = (LS, label) => ({
-    html: (b, i) => {
-      const N = LS[0].st.length;
-      const tabs = LS.length > 1
-        ? LS.map((l, k) => `<button type="button" data-k="${k}" class="${k ? '' : 'on'}" aria-pressed="${k ? 'false' : 'true'}">${esc(l.nom)}</button>`).join('')
-        : `<span class="on">${esc(LS[0].nom)}</span>`;
-      return `<div class="cs" data-b="${i}">
+    html: (b, i) => `<div class="cs" data-b="${i}">
         <figure class="fg cs-fg">
-          <div class="cs-tabs mono">${tabs}</div>
+          <div class="cs-tabs mono">${LS.map((l, k) => `<button type="button" data-k="${k}" class="${k ? '' : 'on'}" aria-pressed="${k ? 'false' : 'true'}">${esc(l.nom)}<i>${esc(lettreDe(l))}</i></button>`).join('')}</div>
           <div class="cs-fr" role="img" aria-label="${esc(label)}"><div class="cs-svg"></div></div>
+          <figcaption class="mono cs-src">${esc(SOURCES[LS[0].src])}</figcaption>
         </figure>
         <div class="cs-st">
-          <p class="mono af-k"><span class="af-n">01</span> / ${pad2(N)}</p>
-          <div class="af-bars" aria-hidden="true">${LS[0].st.map(() => '<i><b></b></i>').join('')}</div>
-          <ol class="af-ol">${LS[0].st.map(([h, t], k) => `<li><span class="mono">${pad2(k + 1)}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join('')}</ol>
+          <p class="mono af-k"><span class="af-n">01</span> / <span class="af-t">${pad2(LS[0].st.length)}</span></p>
+          <div class="af-bars" aria-hidden="true" style="--n:${LS[0].st.length}">${barres(LS[0])}</div>
+          <ol class="af-ol">${items(LS[0])}</ol>
         </div>
-      </div>`;
-    },
+      </div>`,
     wire: (root) => {
-      const box = $('.cs-svg', root), ol = $('.af-ol', root), num = $('.af-n', root), bars = $$('.af-bars b', root), tabs = $$('.cs-tabs button', root);
-      let cur = -1, run = null, seen = false, started = false, gen = 0;
-      near(root, () => LS.forEach((l) => { get(`${IMG}/${l.id}.svg`); if (l.k !== 'encre') get(`${IMG}/brut-${l.id}.svg`); }), '120% 0px');
+      const box = $('.cs-svg', root), ol = $('.af-ol', root), num = $('.af-n', root), tot = $('.af-t', root), barsEl = $('.af-bars', root);
+      const tabsEl = $('.cs-tabs', root), tabs = $$('.cs-tabs button', root), src = $('.cs-src', root);
+      let cur = -1, run = null, seen = false, started = false, gen = 0, sc = null, bars = [];
+      const parsed = {};
+      const data = (id) => parsed[id] || (parsed[id] = get(`${CONS}/${id}.json`).then((t) => JSON.parse(t)));
+      near(root, () => { data(LS[0].id); data(LS[1].id); }, '120% 0px');
       const bar = (j, v) => { const b = bars[j]; if (b && b._v !== v) { b._v = v; b.style.transform = `scaleX(${v.toFixed(3)})`; } };
-      const ro = new ResizeObserver(() => run && run.resize());
+      const ro = new ResizeObserver(() => sc && sc.resize());
       ro.observe(box);
+      // l'onglet choisi glisse dans la rangée (sur téléphone, elle défile de côté) sans faire bouger la page
+      const reveal = (b) => {
+        const l = b.offsetLeft - tabsEl.offsetLeft, r = l + b.offsetWidth, w = tabsEl.clientWidth, x = tabsEl.scrollLeft;
+        if (l < x + 8 || r > x + w - 8) tabsEl.scrollTo({ left: Math.max(0, l - (w - b.offsetWidth) / 2), behavior: REDUCED ? 'auto' : 'smooth' });
+      };
       const show = (k, play) => {
         if (run) { run.T.kill(); run = null; }
+        if (!sc) sc = scene(box, gsap);
         cur = k;
         const L = LS[k], g = ++gen;
         tabs.forEach((b, j) => { b.classList.toggle('on', j === k); b.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
-        $$('li', ol).forEach((li, j) => { setText($('h3', li), L.st[j][0]); setText($('p', li), L.st[j][1]); });
+        if (tabs[k] && tabsEl.scrollWidth > tabsEl.clientWidth) reveal(tabs[k]);
+        setText(src, SOURCES[L.src]);
+        // les étapes de cette lettre : leur nombre change d'une lettre à l'autre
+        ol.innerHTML = items(L);
         ol._k = -1;
-        stepOn(ol, 0);
+        barsEl.innerHTML = barres(L);
+        barsEl.style.setProperty('--n', L.st.length);
+        bars = $$('b', barsEl);
+        setText(tot, pad2(L.st.length));
         setText(num, '01');
-        bars.forEach((_, j) => bar(j, 0));
-        Promise.all([get(`${IMG}/${L.id}.svg`), L.k === 'encre' ? null : get(`${IMG}/brut-${L.id}.svg`)]).then(([a, b2]) => {
+        stepOn(ol, 0);
+        data(L.id).then((D) => {
           if (g !== gen) return;
-          const svg = svgOf(a);
-          box.replaceChildren(svg);
           const step = (j) => { stepOn(ol, j); setText(num, pad2(j + 1)); };
-          run = construire(svg, L, gsap, { brutD: b2 ? svgOf(b2).querySelector('path').getAttribute('d') : null, step });
+          run = sc.play(L, D, { onStep: step });
+          if (!play) { run.statique(); return; }
           const { T } = run, m = run.marks();
-          if (!play) {
-            // sans animation : la lettre finie, nette, sur ses lignes
-            T.seek(T.labels.net - 0.05, false); // juste avant que la ligne du brut n'apparaisse
-            return;
-          }
+          // une main sûre : la lettre se joue un peu plus vite que son geste, et les plus longues davantage
+          T.timeScale(Math.min(1.6, Math.max(1.15, T.duration() / 17)));
+          root.dataset.dur = (T.duration() / T.timeScale()).toFixed(1);
           // les barres suivent la timeline : pleine avant l'étape, qui se remplit pendant, vide après
           T.eventCallback('onUpdate', () => {
             const t = T.time();
@@ -146,10 +139,11 @@ export function blocsTypos(K) {
           });
           T.eventCallback('onComplete', () => show((cur + 1) % LS.length, true));
           if (seen) T.play();
+          data(LS[(k + 1) % LS.length].id);
         }).catch(() => {});
       };
       tabs.forEach((b) => b.addEventListener('click', () => show(+b.dataset.k, !REDUCED)));
-      later(() => { ro.disconnect(); if (run) run.T.kill(); });
+      later(() => { ro.disconnect(); if (sc) sc.kill(); });
       if (REDUCED) { root.classList.add('flat'); ol.classList.add('flat'); near(root, () => show(0, false)); return; }
       whileSeen(root, () => {
         seen = true;
@@ -157,8 +151,8 @@ export function blocsTypos(K) {
       }, () => { seen = false; if (run) run.T.pause(); }, 0.35);
     },
   });
-  const stylo = construction(CHIMERE, 'Construction d’une lettre de Chimère : le squelette, l’outil du style, la lettre, puis sa version brute');
-  const coulee = construction(COULEE, 'Construction d’un h de Coulée : le squelette qui tremble, les gouttes d’encre, le fondu, puis la lettre');
+  const stylo = construction(CHIMERE, 'Construction d’une lettre de chacun des huit styles de Chimère : le squelette, l’outil du style, la lettre, puis sa version brute');
+  const coulee = construction(COULEE, 'Construction d’une lettre de chacune des sept écritures de Coulée : le squelette qui tremble, les gouttes d’encre, le fondu, puis la lettre');
 
   // ——————————————————————————————————————————————————————————————
   // HUIT STYLES : chaque mot d'exemple, net ; au défilement, une ligne le fait passer en brut

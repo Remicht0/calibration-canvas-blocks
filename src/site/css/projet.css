@@ -556,35 +556,43 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
 .tt { display: block; flex: none; height: 1em; margin-bottom: -.1em; overflow: visible; fill: currentColor; }
 .tt-amp { font-weight: 400; font-size: .66em; line-height: 1; margin: 0 0 .02em .16em; }
 
-/* ——— une lettre, du squelette au brut (construire.js) : la mise en page de l'affiche, lettre à gauche, étapes à droite ———
-   le papier est celui de la page ; le squelette et le curseur sont en différence : noirs sur le papier, blancs sur l'encre */
+/* ——— une lettre, du squelette au brut (construire.js, recettes.js) : la lettre à gauche, ses étapes à droite ———
+   le papier est celui de la page ; le squelette, les cotes et le curseur sont en différence : noirs sur le papier, blancs sur l'encre */
 .cs { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--pad); align-items: center; }
 .cs-fg { grid-column: 1 / span 7; }
-.cs-tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 14px; }
-.cs-tabs > * { position: relative; color: var(--sf2); padding: 10px 0; transition: color .3s var(--ease); }
+.cs-tabs { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-bottom: 12px; }
+.cs-tabs > * { position: relative; flex: none; color: var(--sf2); padding: 10px 0; transition: color .3s var(--ease); white-space: nowrap; }
+.cs-tabs i { font-style: normal; margin-left: .45em; opacity: .55; text-transform: none; }
 .cs-tabs > *::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: var(--fg2); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
 .cs-tabs > .on { color: var(--fg2); }
 .cs-tabs > .on::after { transform: scaleX(1); }
 .cs-tabs button:hover { color: var(--fg2); }
-.cs-fr { position: relative; aspect-ratio: 4 / 5; width: min(100%, calc((100vh - 220px) * .8)); }
+.cs-tabs button:focus-visible { outline: 1px solid var(--fg2); outline-offset: 2px; }
+.cs-fr { position: relative; aspect-ratio: 4 / 5; width: min(100%, calc((100vh - 240px) * .8)); }
 .cs-svg, .cs-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cs-svg svg { opacity: 0; }
+.cs-src { margin-top: 12px; color: var(--sf2); max-width: 46ch; }
 .cs-st { grid-column: 9 / span 4; }
-.cs .af-bars { grid-template-columns: repeat(4, 1fr); }
+.cs .af-bars { grid-template-columns: repeat(var(--n, 4), 1fr); }
 .cs.flat .af-k, .cs.flat .af-bars { display: none; }
 .cs-pp { fill: var(--bg2); }
 .cs-gd line { stroke: var(--fg2); stroke-opacity: .14; stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.cs-gtg { mix-blend-mode: difference; }
+.cs-gtg, .cs-an { mix-blend-mode: difference; }
 .cs-gt { fill: #9a9a98; font-family: GeistMono, ui-monospace, monospace; letter-spacing: .02em; text-transform: uppercase; }
-.cs-ink, .cs-l { fill: var(--fg2); }
-.cs-tc { fill: none; stroke: var(--fg2); stroke-linejoin: miter; stroke-miterlimit: 8; stroke-linecap: square; }
-.cs-ct { fill: none; stroke: var(--fg2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.cs-an line, .cs-an path, .cs-an circle { fill: none; stroke: #fff; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.cs-an circle { fill: #fff; stroke: none; }
+.cs-nt { fill: #fff; font-family: GeistMono, ui-monospace, monospace; letter-spacing: .02em; text-transform: uppercase; }
+.cs-ink, .cs-l, .cs-fall { fill: var(--fg2); }
+.cs-gh { fill: var(--fg2); fill-opacity: .13; }
+.cs-calque { fill: var(--fg2); fill-opacity: .2; }
+.cs-tc { fill: none; stroke: var(--fg2); stroke-miterlimit: 8; }
+.cs-ct polyline { fill: none; stroke: var(--fg2); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.cs-anc rect { fill: var(--bg2); stroke: var(--fg2); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .cs-sk polyline { fill: none; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; mix-blend-mode: difference; }
+.cs-cut { fill: none; stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; mix-blend-mode: difference; }
 .cs-cur { mix-blend-mode: difference; }
 .cs-cur circle, .cs-cur path, .cs-cur rect, .cs-cur line { fill: none; stroke: #fff; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .cs-cur .cs-pt { fill: #fff; stroke: none; }
-.cs-ang line, .cs-ang path { stroke-width: 1px; }
-.cs-tx { fill: #fff; font: 500 22px/1 GeistMono, ui-monospace, monospace; }
+.cs-cur .cs-br { stroke-width: 2px; }
 .cs-mq { fill: none; stroke: var(--fg2); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-dasharray: 5 4; }
 .cs-band { fill: var(--fg2); fill-opacity: .06; }
 .cs-scan { stroke: var(--fg2); stroke-width: 1px; vector-effect: non-scaling-stroke; }
@@ -649,7 +657,9 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
   .cs { grid-template-columns: 1fr; row-gap: 2.6vh; }
   .cs-fg, .cs-st { grid-column: 1; }
   .cs-fr { width: min(100%, calc((100svh - 330px) * .8)); margin-inline: auto; }
-  .cs-tabs { gap: 2px 16px; margin-bottom: 6px; }
+  .cs-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 18px; margin: 0 calc(-1 * var(--pad)) 6px; padding: 0 var(--pad); scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 var(--pad), #000 calc(100% - var(--pad)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--pad), #000 calc(100% - var(--pad)), transparent); }
+  .cs-tabs::-webkit-scrollbar { display: none; }
+  .cs-src { margin-top: 8px; font-size: 10px; }
   .sl, .ec { row-gap: 7vh; }
   .sl-h { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: baseline; column-gap: 12px; margin-bottom: 30px; }
   .sl-w, .sl-r { grid-column: 1 / -1; }
