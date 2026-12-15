@@ -41,6 +41,8 @@ Les routes (`src/routes`) rendent le balisage et lancent les moteurs :
 | `hdp.js` | les travaux qui s'impriment sous la souris, dans le vide du héros |
 | `ft.js` | l'heure de Bordeaux et les liens du pied |
 | `projet.js` + `fiches.js` | les fiches et leurs données |
+| `cigarette.js` + `cigarette-data.js` | « just one / a cigarette » : les quatre affiches, le RAW, l'atelier façon Photoshop, les lettres |
+| `typos.js` + `typos-data.js` | « Chimère & Coulée » : le titre, les styles, les constructions, le moteur, le testeur |
 | `gsap.js` | GSAP et SplitText depuis npm (le labo les chargeait en scripts) |
 | `labo.js` | `LABO = false` : coupe ce qui ne servait qu'aux essais |
 
@@ -186,6 +188,32 @@ Vitra (le travail d'une autre designer), le portrait (le visage d'un
 camarade) et la Champithèque (déjà en ligne). Une partie des fichiers
 d'Amosia vient d'un autre compte de Rémi : reprise à sa demande. Les vignettes des projets 10 et 11
 sont ajoutées à la main à `images.js` (560 px, webp q80).
+
+### just one / a cigarette et Chimère & Coulée (décembre 2026)
+
+D'après le brief de Rémi et ses fichiers (images, calques, JSON, polices,
+SVG) ; les planches de référence donnaient le récit, pas la DA.
+
+- `just-one-a-cigarette` (12) : l'ouverture (les quatre affiches, chacune
+  mène à sa section), le RAW (un balayage rouge du raw à l'affiche), puis un
+  atelier par affiche en six étapes, du détourage à la fusion des calques :
+  calques, courbe de transfert de dégradé, phrase tapée, lettres éclatées
+  depuis leur place dans la phrase (boîte de transformation au survol),
+  texture en mode Écran, Historique cliquable. Au bureau le défilement fait
+  avancer les étapes ; au téléphone, on touche ou on glisse. Puis « Une
+  lettre, une typo » : les 51 signes avec leur style.
+- `chimere-coulee` : une page rattachée (`sous: 'just-one-a-cigarette'`),
+  hors de l'index et du compteur, reliée dans les deux sens (« la
+  construction des typos → », « ← retour aux affiches » vers
+  `#une-lettre-une-typo`). Les 26 polices sont de vrais fichiers
+  (`public/fonts/chimere-coulee`, déclarés dans `projet.css`) ; une police
+  ne se charge qu'à l'usage. Le titre de l'ouverture prend des familles
+  `T-…`, les mêmes polices réduites à ses lettres
+  (`public/fonts/chimere-coulee/titre`, 45 Ko au lieu de 260), seules
+  préchargées par la route (`pre` dans la fiche).
+- Les données (`cigarette-data.js`, `typos-data.js`) sont tirées des JSON
+  du brief ; les SVG de construction gardent leurs `id` en `data-g`.
+- Vignettes du projet 12 : les quatre affiches (`img/s/cigarette-*.webp`).
 
 ### Favicon
 
