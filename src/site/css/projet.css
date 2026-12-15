@@ -568,7 +568,7 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
 .cs-tabs > .on::after { transform: scaleX(1); }
 .cs-tabs button:hover { color: var(--fg2); }
 .cs-tabs button:focus-visible { outline: 1px solid var(--fg2); outline-offset: 2px; }
-.cs-fr { position: relative; aspect-ratio: 4 / 5; width: min(100%, calc((100vh - 240px) * .8)); }
+.cs-fr { position: relative; aspect-ratio: 4 / 5; width: min(100%, calc((100vh - 180px) * .8)); width: min(100%, calc((100svh - 180px) * .8)); }
 .cs-svg, .cs-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cs-src { margin-top: 12px; color: var(--sf2); max-width: 46ch; }
 .cs-st { grid-column: 9 / span 4; }
