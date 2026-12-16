@@ -454,7 +454,7 @@ function head(f, arr) {
     root.classList.add('pj-arr');
     setTimeout(() => root.classList.remove('pj-arr'), 2600);
     flown = true;
-    wait = 800;
+    wait = 1200;
   }
   // sinon le titre monte lettre à lettre
   if (!flown && window.SplitText && !svgT) {
@@ -476,82 +476,147 @@ function head(f, arr) {
 }
 
 // Chimère & Coulée : le titre de la vue agrandie est en Geist, celui de la fiche est dessiné, une typo par lettre.
-// Chaque lettre Geist part de sa place là-bas (là où le <head> l'a peinte) et vient se poser sur sa lettre dessinée,
-// à sa hauteur d'x et sur sa ligne de base ; posées, elles passent une à une dans leur typo, de gauche à droite.
+// Le titre vole en Geist, en mot (sans trou entre les lettres), jusqu'à la place du titre dessiné : à sa hauteur d'x,
+// sur ses lignes de base. Puis le geste de « une lettre, une typo » (la série, cigarette.js) : de gauche à droite,
+// chaque lettre Geist sort par le haut, la sienne monte du bas en se redressant, et la ligne se recale à mesure
+// (la lettre qui change pousse les suivantes), sans qu'aucune ne passe sur une autre. L'esperluette reste en Geist :
+// elle glisse à sa place et prend sa taille.
+const MONTE = 250, PENTE = 14; // d'où monte la lettre dessinée (unités de la lettre) ; son inclinaison au départ
 function volTypos(t, arr, f) {
   const els = $$('.tt, .tt-amp', t), g = arr.g, c = g.c;
   const chars = [...g.lines.join('')].filter((x) => x.trim());
   if (els.length !== c.length || chars.length !== c.length) return false;
   const FAM = 'Geist, system-ui, sans-serif', sx = scrollX, sy0 = scrollY;
-  // la couche des lettres en vol : dans la page (elle défile avec), au-dessus de la tête
+  const svgs = els.map((el) => el.tagName.toLowerCase() === 'svg');
+  // la couche des lettres Geist : dans la page (elle défile avec), au-dessus de la tête. Chaque lettre a sa fenêtre
+  // (la boîte de la ligne) ; à l'intérieur, la lettre elle-même (b), qui en sort par le haut
   const lay = document.createElement('div');
   lay.className = 'tt-vol';
   lay.setAttribute('aria-hidden', 'true');
   const sp = chars.map((ch, k) => {
-    const o = c[k], s = document.createElement('span');
+    const o = c[k], s = document.createElement('span'), b = document.createElement('b');
     s.style.cssText = `left:${o[0] + sx}px;top:${o[1] + sy0}px;font:${+g.fw} ${+g.fs}px/${o[3]}px ${FAM};color:${f.tint[1]}`;
-    s.textContent = ch;
-    s.appendChild(document.createElement('i')); // un repère de hauteur nulle : il se pose sur la ligne de base
+    if (!svgs[k]) s.className = 'amp';
+    b.textContent = ch;
+    s.append(b, document.createElement('i')); // i : un repère de hauteur nulle, posé sur la ligne de base
     lay.appendChild(s);
     return s;
   });
   document.body.appendChild(lay);
-  els.forEach((el) => { el.style.opacity = '0'; });
+  // les lettres dessinées attendent sous leur ligne ; l'esperluette, cachée, attend la sienne
+  const poser = (on) => els.forEach((el, k) => {
+    if (svgs[k]) {
+      el.classList.toggle('tt-mt', on);
+      el.firstElementChild.style.transform = on ? `translateY(${MONTE}px) rotate(${PENTE}deg)` : '';
+    } else el.style.opacity = on ? '0' : '';
+  });
+  poser(true);
   main.dataset.vol = '1';
   const VB = 168 / 222; // la ligne de base dans la boîte d'une lettre dessinée (typos.js : viewBox 0 -168 w 222)
+  const hd = $('.pj-head', main), st = { t: 0 };
+  const fin = () => {
+    gsap.killTweensOf(sp);
+    gsap.killTweensOf(st);
+    lay.remove();
+    hd.style.overflow = '';
+    hd.style.zIndex = '';
+    poser(false);
+  };
   const go = () => {
+    if (!lay.isConnected) return;
     const cx = document.createElement('canvas').getContext('2d');
     cx.font = `${+g.fw} 100px ${FAM}`;
     const xr = (cx.measureText('x').actualBoundingBoxAscent || 53) / 100; // la hauteur d'x de Geist
-    const D = VOL.d, L = VOL.leve, E = 'expo.inOut', hd = $('.pj-head', main);
-    // les lettres partent d'en dessous de la tête : elle ne les coupe pas pendant le trajet
+    const D = VOL.d, L = VOL.leve, E = 'expo.inOut', n = sp.length;
     hd.style.overflow = 'visible';
     hd.style.zIndex = '2';
-    // le même ordre de départ que les autres titres (departs)
-    const lag = departs(c.map((o) => [o[1], o[3]]), els.map((el) => { const r = el.getBoundingClientRect(); return [r.top, r.height]; }));
-    const end = Math.max(...lag) + L + D + 0.1;
-    sp.forEach((s, k) => {
-      const o = c[k], el = els[k], sr = s.getBoundingClientRect(), base = s.lastChild.getBoundingClientRect().top - sr.top;
-      const x0 = o[0] + sr.width / 2, y0 = o[1] + base; // le milieu de la lettre Geist, sur sa ligne de base
-      s.style.transformOrigin = `0px ${base}px`;
-      if (el.tagName.toLowerCase() !== 'svg') {
-        // l'esperluette reste en Geist : elle rejoint la sienne, à sa taille, et lui cède la place sans que ça se voie
-        const rg = document.createRange();
-        rg.selectNodeContents(el);
-        const b = rg.getBoundingClientRect(), kk = parseFloat(getComputedStyle(el).fontSize) / g.fs;
-        gsap.to(s, { y: b.top + base * kk - y0, duration: D, ease: E, delay: lag[k] });
-        gsap.to(s, { x: b.left - o[0], scale: kk, duration: D, ease: E, delay: lag[k] + L });
-        gsap.set(s, { opacity: 0, delay: end });
-        gsap.set(el, { opacity: 1, delay: end });
-        return;
-      }
-      // la lettre dessinée vole avec la lettre Geist, collée à elle : même milieu, même ligne de base, même hauteur d'x.
-      // Les deux trajets sont les mêmes interpolations : elles restent l'une sur l'autre de bout en bout.
-      const b = el.getBoundingClientRect(), X = b.left + b.width / 2, Y = b.top + VB * b.height;
-      const kk = ((100 / 222) * b.height) / (xr * g.fs);
-      // (la hauteur et la largeur ont chacune leur temps, la montée part avant : les deux lettres les suivent ensemble)
-      gsap.to(s, { y: Y - y0, duration: D, ease: E, delay: lag[k] });
-      gsap.to(s, { x: X - o[0] - (sr.width * kk) / 2, scale: kk, duration: D, ease: E, delay: lag[k] + L });
-      gsap.set(el, { x: x0 - X, y: y0 - Y, scale: 1 / kk, transformOrigin: `${b.width / 2}px ${VB * b.height}px` });
-      gsap.to(el, { y: 0, duration: D, ease: E, delay: lag[k] });
-      gsap.to(el, { x: 0, scale: 1, duration: D, ease: E, delay: lag[k] + L });
-      // en route, quand les lettres ralentissent, chacune passe de Geist à sa typo, en vague de gauche à droite :
-      // elles arrivent déjà dessinées, à leur place
-      const at = lag[k] + L + D * 0.5 + k * 0.022;
-      gsap.to(s, { opacity: 0, duration: 0.12, ease: 'steps(2)', delay: at });
-      gsap.to(el, { opacity: 1, duration: 0.16, ease: 'steps(2)', delay: at + 0.04 });
+    const R = els.map((el) => el.getBoundingClientRect()), Rs = R.find((r, k) => svgs[k]);
+    const kk = ((100 / 222) * Rs.height) / (xr * g.fs); // la lettre Geist, à la hauteur d'x des lettres dessinées
+    const u = 222 / Rs.height; // des pixels aux unités des lettres dessinées
+    const lag = departs(c.map((o) => [o[1], o[3]]), R.map((r) => [r.top, r.height]));
+    // les lignes du titre, et la ligne de base de chacune
+    const ln = [], Y = [];
+    let li = -1, top = -1e9;
+    R.forEach((r, k) => {
+      if (r.top > top + r.height * 0.5) { li++; top = r.top; }
+      ln.push(li);
+      if (svgs[k] && Y[li] === undefined) Y[li] = r.top + VB * r.height;
     });
-    setTimeout(() => {
-      lay.remove();
-      hd.style.overflow = '';
-      hd.style.zIndex = '';
-      gsap.set(els, { clearProps: 'transform' });
-    }, (end + 0.3) * 1000);
+    // où se pose le mot Geist : au début de chaque ligne du titre, avec les écarts qu'il avait là-bas, mis à l'échelle
+    const gx = [], base = [], dw = [];
+    cx.font = `${+g.fw} ${+g.fs}px ${FAM}`;
+    const ink = [], encre = (k) => ink[ln[k]] ?? (ink[ln[k]] = cx.measureText(chars.filter((x, i) => ln[i] === ln[k]).join('')).actualBoundingBoxAscent);
+    sp.forEach((s, k) => {
+      const sr = s.getBoundingClientRect();
+      base.push(s.lastChild.getBoundingClientRect().top - sr.top);
+      if (svgs[k]) s.style.clipPath = `inset(${Math.max(0, base[k] - encre(k) - 2).toFixed(1)}px -400% 0 -400%)`;
+      gx.push(k && ln[k] === ln[k - 1] ? gx[k - 1] + (c[k][0] - c[k - 1][0]) * kk : R[k].left);
+    });
+    // ce que chaque lettre, en passant dans sa typo, ajoute à la ligne : la poussée des suivantes
+    for (let k = 0; k < n; k++) dw.push(k + 1 < n && ln[k + 1] === ln[k] ? R[k + 1].left - R[k].left - (gx[k + 1] - gx[k]) : 0);
+    sp.forEach((s, k) => {
+      const o = c[k], y0 = o[1] + base[k];
+      s.style.transformOrigin = `0px ${base[k]}px`;
+      s.firstChild.style.transformOrigin = `0px ${base[k]}px`;
+      gsap.to(s, { y: Y[ln[k]] - y0, duration: D, ease: E, delay: lag[k] });
+      gsap.to(s, { x: gx[k] - o[0], scale: kk, duration: D, ease: E, delay: lag[k] + L });
+    });
+    // l'esperluette : sa place et sa taille dans le titre
+    const ka = svgs.indexOf(false);
+    let ax = 0, ay = 0, as = 1;
+    if (ka >= 0) {
+      const rg = document.createRange();
+      rg.selectNodeContents(els[ka]);
+      const b = rg.getBoundingClientRect(), fa = parseFloat(getComputedStyle(els[ka]).fontSize) / g.fs;
+      ax = b.left;
+      ay = b.top + base[ka] * fa;
+      as = fa / kk;
+    }
+    // le geste, lettre après lettre (les temps de la série : sortie .5 s, montée .95 s qui part .14 s après).
+    // La place se fait d'abord (.3 s) : la lettre dessinée monte dans un creux, sans passer sur la suivante
+    const W0 = Math.max(...lag) + L + D * 0.66, PAS = 0.065, SORT = 0.5, DEC = 0.14, MON = 0.95, PLACE = 0.3;
+    const sortie = gsap.parseEase('power3.in'), montee = gsap.parseEase('expo.out'), place = gsap.parseEase('power3.out');
+    const at = (k) => W0 + k * PAS, END = at(n - 1) + DEC + MON;
+    const m = new Array(n).fill(0), e = new Array(n).fill(0), last = new Array(n).fill('');
+    const draw = () => {
+      const tt = st.t;
+      if (tt < W0) return;
+      for (let k = 0; k < n; k++) {
+        m[k] = montee(clamp((tt - at(k) - DEC) / MON));
+        e[k] = place(clamp((tt - at(k)) / PLACE));
+      }
+      let push = 0;
+      for (let k = 0; k < n; k++) {
+        if (k && ln[k] !== ln[k - 1]) push = 0;
+        const out = sortie(clamp((tt - at(k)) / SORT)), s = sp[k];
+        if (svgs[k]) {
+          // la lettre Geist, poussée, sort par le haut ; la lettre dessinée monte du bas, poussée elle aussi
+          // jusqu'à ce que les précédentes aient fini de changer
+          let rest = 0;
+          for (let i = k - 1; i >= 0 && ln[i] === ln[k]; i--) rest += dw[i] * (1 - e[i]);
+          const key = `${push.toFixed(1)}|${out.toFixed(3)}|${m[k].toFixed(4)}|${rest.toFixed(1)}`;
+          if (key !== last[k]) {
+            last[k] = key;
+            s.firstChild.style.transform = `translate(${(push / kk).toFixed(2)}px, ${(-out * 100).toFixed(2)}%)`;
+            els[k].firstElementChild.style.transform = m[k] >= 1 ? '' : `translate(${(-rest * u).toFixed(1)}px, ${((1 - m[k]) * MONTE).toFixed(1)}px) rotate(${((1 - m[k]) * PENTE).toFixed(2)}deg)`;
+          }
+        } else {
+          // l'esperluette glisse de sa place dans le mot Geist à la sienne dans le titre
+          const p = m[k], x0 = gx[k] + push, key = `${x0.toFixed(1)}|${p.toFixed(4)}`;
+          if (key !== last[k]) {
+            last[k] = key;
+            s.firstChild.style.transform = `translate(${((x0 + (ax - x0) * p - gx[k]) / kk).toFixed(2)}px, ${(((ay - Y[ln[k]]) * p) / kk).toFixed(2)}px) scale(${(1 + (as - 1) * p).toFixed(4)})`;
+          }
+        }
+        push += dw[k] * e[k];
+      }
+    };
+    gsap.to(st, { t: END, duration: END, ease: 'none', onUpdate: draw, onComplete: fin });
   };
   // Geist est déjà là (la vue agrandie l'utilisait) ; sinon, on l'attend un instant
   const ok = document.fonts ? document.fonts.load(`${+g.fw} 100px Geist`) : Promise.resolve();
   Promise.race([ok, new Promise((r) => setTimeout(r, 400))]).then(go, go);
-  later(() => { lay.remove(); gsap.killTweensOf(els); els.forEach((el) => { el.style.opacity = ''; el.style.transform = ''; }); });
+  later(fin);
   return true;
 }
 

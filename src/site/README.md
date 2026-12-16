@@ -112,11 +112,16 @@ Les intitulés des infos attendent que le titre soit passé devant eux ; les
 quatre affiches de la série attendent qu'il soit posé pour s'imprimer.
 
 Chimère & Coulée (`volTypos`) : la vue agrandie l'écrit en Geist, la fiche le
-dessine, une typo par lettre. Chaque lettre Geist vole avec sa lettre dessinée
-collée à elle (même milieu, même ligne de base, même hauteur d'x), et quand
-elles ralentissent, chacune passe dans sa typo, en vague de gauche à droite :
-le titre arrive déjà dessiné. Dans l'index, sa teinte est celle de sa fiche
-(claire) : plus de passage du noir au clair.
+dessine, une typo par lettre. Le titre vole en Geist, en mot, jusqu'à la place
+du titre dessiné (sa hauteur d'x, ses lignes de base). Puis le geste de « une
+lettre, une typo » (la série, `cigarette.js`), de gauche à droite : la ligne
+fait d'abord la place de la lettre qui change (elle pousse les suivantes), la
+lettre Geist sort par le haut de sa ligne, la lettre dessinée monte du bas en
+se redressant (14°), avec les temps de la série (sortie .5 s, montée .95 s).
+L'esperluette reste en Geist : elle glisse à sa place et prend sa taille. Les
+changements de typo au hasard (`typos.js`) attendent la fin du geste. Dans
+l'index, sa teinte est celle de sa fiche (claire) : plus de passage du noir au
+clair.
 
 Dès que la vue agrandie s'ouvre, `prefetch` (`passage.js`) prend d'avance la
 page de la fiche (règles de spéculation, Chrome et Edge) et, partout, les trois

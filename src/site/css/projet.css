@@ -285,8 +285,13 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
 html.pj-arr .pj-quad figcaption { animation: pj-arr .6s 1.15s both; }
 /* le titre des typos en vol (volTypos) : des lettres Geist posées dans la page, au-dessus de la tête */
 .tt-vol { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
-.tt-vol span { position: absolute; white-space: pre; will-change: transform; -webkit-font-smoothing: antialiased; }
+.tt-vol span { position: absolute; white-space: pre; will-change: transform; -webkit-font-smoothing: antialiased; clip-path: inset(0 -400% 0 -400%); }
+.tt-vol span.amp { clip-path: none; }
+.tt-vol b { display: inline-block; font: inherit; will-change: transform; }
 .tt-vol i { display: inline-block; width: 0; height: 0; }
+/* la lettre dessinée monte de sous sa ligne (le geste de « une lettre, une typo ») */
+.tt.tt-mt { clip-path: inset(-14% -80% 0 -80%); }
+.tt.tt-mt path { transform-box: fill-box; transform-origin: 0% 100%; }
 @keyframes pj-arr-cv { from { clip-path: inset(100% 0 0 0); } }
 
 /* ——— mobile ——— */

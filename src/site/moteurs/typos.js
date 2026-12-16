@@ -69,7 +69,7 @@ export function blocsTypos(K) {
     const t0 = setTimeout(() => {
       get(`${IMG}/titre.json`).then((s) => { all = JSON.parse(s); }).catch(() => {});
       id = setInterval(swap, 1300);
-    }, main.dataset.vol === '1' ? 2600 : 1600);
+    }, main.dataset.vol === '1' ? 3400 : 1600);
     later(() => { clearTimeout(t0); clearInterval(id); o.disconnect(); });
   };
 
