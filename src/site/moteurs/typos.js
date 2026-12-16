@@ -39,8 +39,11 @@ export function blocsTypos(K) {
     if (!ls.length) return;
     TITRE.flat().forEach((g, k) => { if (ls[k]) ls[k].dataset.f = g.f; });
     if (REDUCED) return;
-    gsap.from(ls, { yPercent: 115, rotation: 12, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.03, delay: 0.05 });
-    gsap.from($('.tt-amp', t), { yPercent: 115, duration: 0.8, ease: 'expo.out', delay: 0.26 });
+    // venu de l'index, le titre arrive en vol (projet.js, volTypos) : il ne remonte pas en plus
+    if (main.dataset.vol !== '1') {
+      gsap.from(ls, { yPercent: 115, rotation: 12, transformOrigin: '0% 100%', duration: 0.8, ease: 'expo.out', stagger: 0.03, delay: 0.05 });
+      gsap.from($('.tt-amp', t), { yPercent: 115, duration: 0.8, ease: 'expo.out', delay: 0.26 });
+    }
     let all = null, seen = true, id = 0, last = -1;
     const o = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.2 });
     o.observe(t);
@@ -66,7 +69,7 @@ export function blocsTypos(K) {
     const t0 = setTimeout(() => {
       get(`${IMG}/titre.json`).then((s) => { all = JSON.parse(s); }).catch(() => {});
       id = setInterval(swap, 1300);
-    }, 1600);
+    }, main.dataset.vol === '1' ? 2600 : 1600);
     later(() => { clearTimeout(t0); clearInterval(id); o.disconnect(); });
   };
 

@@ -353,6 +353,7 @@ function print(fr, el) {
   };
   step();
 }
+let holdTo = 0; // jusqu'à quand la couverture attend le titre qui vole (head)
 function wireFigures(root) {
   const frs = $$('.fr.wait', root);
   const nearO = new IntersectionObserver((es) => es.forEach((e) => {
@@ -365,7 +366,13 @@ function wireFigures(root) {
     see.unobserve(e.target);
     const el = e.target.querySelector('img, video');
     $$('[data-src]', e.target).forEach(load);
-    ready(el).then(() => print(e.target, el));
+    // venue de l'index, la couverture attend que le titre soit posé (holdTo), puis s'imprime image après image
+    const k = Math.max(0, $$('.pj-quad .fr', root).indexOf(e.target));
+    ready(el).then(() => {
+      const d = holdTo - performance.now();
+      if (d > 0) setTimeout(() => print(e.target, el), d + k * 110);
+      else print(e.target, el);
+    });
   }), { threshold: 0.18 });
   frs.forEach((fr) => { nearO.observe(fr); see.observe(fr); });
   // les vidéos jouent à l'écran, s'arrêtent hors de l'écran
@@ -391,9 +398,23 @@ function wireFigures(root) {
 // ——————————————————————————————————————————————————————————————
 // LA TÊTE : le titre monte lettre à lettre, les infos s'impriment, la couverture s'ouvre
 // ——————————————————————————————————————————————————————————————
+// L'ordre de départ des lettres qui volent. Les lettres d'une ligne partent ensemble : avec une courbe aussi raide,
+// le moindre décalage entre elles les étirait en escalier. Une ligne part un rien après celle du dessus, ici (la
+// fiche) et plus encore là-bas (la vue agrandie) : une lettre qui passe à la ligne suivante (le « a » de « a
+// cigarette » sur un grand écran) a fini de glisser quand la ligne d'en dessous arrive, elle ne la croise pas.
+// a, b : pour chaque lettre, [haut, hauteur] au départ et à l'arrivée.
+const VOL = { d: 1.15, t0: 0.08, pas: 0.07, leve: 0.06 }; // leve : chaque lettre monte un instant avant de glisser
+function departs(a, b) {
+  const ligne = (r) => { let n = -1, top = -1e9; return r.map(([y, h]) => { if (y > top + h * 0.5) { n++; top = y; } return n; }); };
+  const la = ligne(a), lb = ligne(b);
+  return la.map((n, k) => VOL.t0 + (2 * n + lb[k]) * VOL.pas);
+}
+
 // arr : ce que la vue agrandie de l'accueil a laissé (passage.js) ; la fiche reprend là où elle s'est arrêtée
 function head(f, arr) {
   const t = $('.pj-t', main), cv = $('.pj-head .pj-cv .fr', main), root = document.documentElement;
+  holdTo = 0;
+  main.dataset.vol = '';
   // le fond et le titre peints par le <head> (PJ_PRE) s'effacent quand la vraie fiche est posée
   const unveil = () => { root.classList.remove('pj-pre'); const s = document.getElementById('pj-pre'); if (s) s.remove(); };
   if (REDUCED || !window.gsap) return unveil();
@@ -410,12 +431,16 @@ function head(f, arr) {
       hd.style.zIndex = '2';
       setTimeout(() => { hd.style.overflow = ''; hd.style.zIndex = ''; }, 1800);
       const rg = document.createRange();
+      const ns = ch.map((c) => { rg.selectNodeContents(c); return rg.getBoundingClientRect(); });
+      const dep = departs(arr.g.c.map((o) => [o[1], o[3]]), ns.map((n) => [n.top, n.height]));
       ch.forEach((c, k) => {
-        rg.selectNodeContents(c);
-        const n = rg.getBoundingClientRect(), b = c.getBoundingClientRect(), o = arr.g.c[k];
+        const n = ns[k], b = c.getBoundingClientRect(), o = arr.g.c[k];
         gsap.set(c, { transformOrigin: `${n.left - b.left}px ${n.top - b.top}px`, x: o[0] - n.left, y: o[1] - n.top, scale: o[3] / n.height });
+        gsap.to(c, { y: 0, duration: VOL.d, ease: 'expo.inOut', delay: dep[k] });
+        gsap.to(c, { x: 0, scale: 1, duration: VOL.d, ease: 'expo.inOut', delay: dep[k] + VOL.leve });
       });
-      gsap.to(ch, { x: 0, y: 0, scale: 1, duration: 1.15, ease: 'expo.inOut', stagger: 0.01, delay: 0.08 });
+      // les quatre affiches (just one / a cigarette) s'impriment une fois le titre posé, pas sous lui
+      if (f.cover.place === 'quad') holdTo = performance.now() + (Math.max(...dep) + VOL.leve + VOL.d) * 1000;
       later(() => sp.revert());
       // la barre, le repère et la couverture arrivent après le titre (projet.css, html.pj-arr)
       root.classList.add('pj-arr');
@@ -423,6 +448,13 @@ function head(f, arr) {
       flown = true;
       wait = 620;
     } else sp.revert();
+  }
+  // la page des typos : chaque lettre vole en Geist jusqu'au titre dessiné, puis passe dans sa typo
+  if (arr && arr.g && svgT && volTypos(t, arr, f)) {
+    root.classList.add('pj-arr');
+    setTimeout(() => root.classList.remove('pj-arr'), 2600);
+    flown = true;
+    wait = 800;
   }
   // sinon le titre monte lettre à lettre
   if (!flown && window.SplitText && !svgT) {
@@ -441,6 +473,86 @@ function head(f, arr) {
     gsap.fromTo(cv.firstElementChild, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'expo.out', delay: 0.12 + wait / 1000 });
   }
   unveil();
+}
+
+// Chimère & Coulée : le titre de la vue agrandie est en Geist, celui de la fiche est dessiné, une typo par lettre.
+// Chaque lettre Geist part de sa place là-bas (là où le <head> l'a peinte) et vient se poser sur sa lettre dessinée,
+// à sa hauteur d'x et sur sa ligne de base ; posées, elles passent une à une dans leur typo, de gauche à droite.
+function volTypos(t, arr, f) {
+  const els = $$('.tt, .tt-amp', t), g = arr.g, c = g.c;
+  const chars = [...g.lines.join('')].filter((x) => x.trim());
+  if (els.length !== c.length || chars.length !== c.length) return false;
+  const FAM = 'Geist, system-ui, sans-serif', sx = scrollX, sy0 = scrollY;
+  // la couche des lettres en vol : dans la page (elle défile avec), au-dessus de la tête
+  const lay = document.createElement('div');
+  lay.className = 'tt-vol';
+  lay.setAttribute('aria-hidden', 'true');
+  const sp = chars.map((ch, k) => {
+    const o = c[k], s = document.createElement('span');
+    s.style.cssText = `left:${o[0] + sx}px;top:${o[1] + sy0}px;font:${+g.fw} ${+g.fs}px/${o[3]}px ${FAM};color:${f.tint[1]}`;
+    s.textContent = ch;
+    s.appendChild(document.createElement('i')); // un repère de hauteur nulle : il se pose sur la ligne de base
+    lay.appendChild(s);
+    return s;
+  });
+  document.body.appendChild(lay);
+  els.forEach((el) => { el.style.opacity = '0'; });
+  main.dataset.vol = '1';
+  const VB = 168 / 222; // la ligne de base dans la boîte d'une lettre dessinée (typos.js : viewBox 0 -168 w 222)
+  const go = () => {
+    const cx = document.createElement('canvas').getContext('2d');
+    cx.font = `${+g.fw} 100px ${FAM}`;
+    const xr = (cx.measureText('x').actualBoundingBoxAscent || 53) / 100; // la hauteur d'x de Geist
+    const D = VOL.d, L = VOL.leve, E = 'expo.inOut', hd = $('.pj-head', main);
+    // les lettres partent d'en dessous de la tête : elle ne les coupe pas pendant le trajet
+    hd.style.overflow = 'visible';
+    hd.style.zIndex = '2';
+    // le même ordre de départ que les autres titres (departs)
+    const lag = departs(c.map((o) => [o[1], o[3]]), els.map((el) => { const r = el.getBoundingClientRect(); return [r.top, r.height]; }));
+    const end = Math.max(...lag) + L + D + 0.1;
+    sp.forEach((s, k) => {
+      const o = c[k], el = els[k], sr = s.getBoundingClientRect(), base = s.lastChild.getBoundingClientRect().top - sr.top;
+      const x0 = o[0] + sr.width / 2, y0 = o[1] + base; // le milieu de la lettre Geist, sur sa ligne de base
+      s.style.transformOrigin = `0px ${base}px`;
+      if (el.tagName.toLowerCase() !== 'svg') {
+        // l'esperluette reste en Geist : elle rejoint la sienne, à sa taille, et lui cède la place sans que ça se voie
+        const rg = document.createRange();
+        rg.selectNodeContents(el);
+        const b = rg.getBoundingClientRect(), kk = parseFloat(getComputedStyle(el).fontSize) / g.fs;
+        gsap.to(s, { y: b.top + base * kk - y0, duration: D, ease: E, delay: lag[k] });
+        gsap.to(s, { x: b.left - o[0], scale: kk, duration: D, ease: E, delay: lag[k] + L });
+        gsap.set(s, { opacity: 0, delay: end });
+        gsap.set(el, { opacity: 1, delay: end });
+        return;
+      }
+      // la lettre dessinée vole avec la lettre Geist, collée à elle : même milieu, même ligne de base, même hauteur d'x.
+      // Les deux trajets sont les mêmes interpolations : elles restent l'une sur l'autre de bout en bout.
+      const b = el.getBoundingClientRect(), X = b.left + b.width / 2, Y = b.top + VB * b.height;
+      const kk = ((100 / 222) * b.height) / (xr * g.fs);
+      // (la hauteur et la largeur ont chacune leur temps, la montée part avant : les deux lettres les suivent ensemble)
+      gsap.to(s, { y: Y - y0, duration: D, ease: E, delay: lag[k] });
+      gsap.to(s, { x: X - o[0] - (sr.width * kk) / 2, scale: kk, duration: D, ease: E, delay: lag[k] + L });
+      gsap.set(el, { x: x0 - X, y: y0 - Y, scale: 1 / kk, transformOrigin: `${b.width / 2}px ${VB * b.height}px` });
+      gsap.to(el, { y: 0, duration: D, ease: E, delay: lag[k] });
+      gsap.to(el, { x: 0, scale: 1, duration: D, ease: E, delay: lag[k] + L });
+      // en route, quand les lettres ralentissent, chacune passe de Geist à sa typo, en vague de gauche à droite :
+      // elles arrivent déjà dessinées, à leur place
+      const at = lag[k] + L + D * 0.5 + k * 0.022;
+      gsap.to(s, { opacity: 0, duration: 0.12, ease: 'steps(2)', delay: at });
+      gsap.to(el, { opacity: 1, duration: 0.16, ease: 'steps(2)', delay: at + 0.04 });
+    });
+    setTimeout(() => {
+      lay.remove();
+      hd.style.overflow = '';
+      hd.style.zIndex = '';
+      gsap.set(els, { clearProps: 'transform' });
+    }, (end + 0.3) * 1000);
+  };
+  // Geist est déjà là (la vue agrandie l'utilisait) ; sinon, on l'attend un instant
+  const ok = document.fonts ? document.fonts.load(`${+g.fw} 100px Geist`) : Promise.resolve();
+  Promise.race([ok, new Promise((r) => setTimeout(r, 400))]).then(go, go);
+  later(() => { lay.remove(); gsap.killTweensOf(els); els.forEach((el) => { el.style.opacity = ''; el.style.transform = ''; }); });
+  return true;
 }
 
 // la couverture pleine : elle part des marges et finit bord à bord

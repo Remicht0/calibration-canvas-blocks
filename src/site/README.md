@@ -97,9 +97,26 @@ la première image. `projet.js` les retire en posant la vraie fiche.
 
 La feuille de la vue agrandie monte et couvre l'image ; seul le titre reste.
 Sur la fiche, chaque lettre part de cette place et rejoint le grand titre
-(en vague, sur une ou deux lignes) ; la barre, le repère, les infos et la
-couverture arrivent après. Écartées : la teinte qui monte (comme d'une fiche
-à l'autre) et l'image qui se défait en pavés.
+; la barre, le repère, les infos et la couverture arrivent après. Écartées :
+la teinte qui monte (comme d'une fiche à l'autre) et l'image qui se défait en
+pavés.
+
+Le vol (`departs`, `projet.js`) : les lettres d'une même ligne partent
+ensemble. Avec une courbe aussi raide (`expo.inOut`), un décalage d'une lettre
+à l'autre les étirait en escalier sur un long titre (« just one / a
+cigarette »). Chaque ligne part un rien après celle du dessus, ici et plus
+encore dans la vue agrandie : une lettre qui change de ligne (le « a » sur un
+grand écran) a fini de glisser quand la ligne d'en dessous arrive. Chaque
+lettre monte un instant avant de glisser, et ne passe pas sur ses voisines.
+Les intitulés des infos attendent que le titre soit passé devant eux ; les
+quatre affiches de la série attendent qu'il soit posé pour s'imprimer.
+
+Chimère & Coulée (`volTypos`) : la vue agrandie l'écrit en Geist, la fiche le
+dessine, une typo par lettre. Chaque lettre Geist vole avec sa lettre dessinée
+collée à elle (même milieu, même ligne de base, même hauteur d'x), et quand
+elles ralentissent, chacune passe dans sa typo, en vague de gauche à droite :
+le titre arrive déjà dessiné. Dans l'index, sa teinte est celle de sa fiche
+(claire) : plus de passage du noir au clair.
 
 Dès que la vue agrandie s'ouvre, `prefetch` (`passage.js`) prend d'avance la
 page de la fiche (règles de spéculation, Chrome et Edge) et, partout, les trois
