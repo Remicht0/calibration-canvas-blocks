@@ -183,6 +183,9 @@ let B = []; // les blocs de la fiche en cours, par numéro
 const render = (f) => {
   const up = f.sous ? FICHES.find((x) => x.slug === f.sous) : null, i = MAIN.indexOf(up || f), nx = MAIN[(i + 1) % MAIN.length];
   const place = f.cover.t === 'fold' ? 'fold' : f.cover.place;
+  // le bandeau vers une autre fiche, sauf si c'est déjà le projet suivant : un seul lien en bas, pas deux
+  // (« just one / a cigarette » → Chimère & Coulée : le projet suivant dit « les typos de la série »)
+  const lien = f.lien && f.lien.href !== `/projet/${nx.slug}`;
   // les trois infos de la tête : type, année, cadre (ou, pour une page à part, ses propres libellés)
   const ml = f.ml || ['Type', 'Année', 'Cadre'];
   B = [];
@@ -217,11 +220,11 @@ const render = (f) => {
       <div class="pj-b">${BLOCK[c.b.t].html(c.b, n)}</div>
     </section>`;
     }).join('')}
-    ${f.lien ? `<section class="pj-up" id="typos"><a href="${f.lien.href}">
+    ${lien ? `<section class="pj-up" id="typos"><a href="${f.lien.href}">
       <span class="mono">${esc(f.lien.k)}</span><b>${esc(f.lien.t)} <span class="ar">→</span></b></a></section>` : ''}
     ${f.credits ? `<section class="pj-cr"><p class="mono">${esc(f.credits)}</p></section>` : '<section class="pj-cr"></section>'}
-    <a class="pj-next" href="/projet/${nx.slug}" style="--nbg:${nx.tint[0]};--nfg:${nx.tint[1]}">
-      <span class="mono"><span>Projet suivant</span><span>(${nx.n})</span></span>
+    <a class="pj-next" href="/projet/${nx.slug}"${f.lien && !lien ? ' id="typos"' : ''} style="--nbg:${nx.tint[0]};--nfg:${nx.tint[1]}">
+      <span class="mono"><span>${f.lien && !lien ? `Projet suivant · ${esc(f.lien.k)}` : 'Projet suivant'}</span><span>(${nx.n})</span></span>
       <b>${nx.t} <span class="ar">→</span></b>
     </a>`;
 };

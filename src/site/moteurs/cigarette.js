@@ -176,29 +176,38 @@ export function blocsCigarette(K) {
         <div class="dg-fr" style="aspect-ratio:${pw} / ${ph}">
           <img class="dg-a" src="${d}/calques/photo-s.webp" alt="${esc(a.titre)} : la photo détourée" loading="lazy" decoding="async">
           <img class="dg-b" src="${d}/calques/photo-degrade-s.webp" alt="${esc(a.titre)} : la photo après le dégradé ${esc(a.degrade.nom)}" loading="lazy" decoding="async">
-          <i class="dg-scan"></i>
+          <i class="dg-scan" style="background:${gradCss(a.degrade.arrets)}"></i>
         </div>
         <div class="dg-bar" aria-hidden="true"><i class="dg-gr"></i><i class="dg-c" style="background:${gradCss(a.degrade.arrets)}"></i></div>
         <figcaption class="mono"><span>${esc(a.titre)}</span><span>${esc(a.degrade.nom)}</span></figcaption>
       </figure>`;
     }).join('')}</div>`,
+    // Le balayage ne suit plus le défilement (il finissait avant qu'on ait vu la photo) : il part quand la photo
+    // est bien à l'écran et prend son temps, une photo après l'autre. La ligne a les couleurs du dégradé,
+    // la barre sous la photo se remplit avec elle. Mouvement réduit : tout est posé (projet.css).
     wire: (root) => {
       if (REDUCED) return;
-      const its = $$('.dg-i', root).map((f) => ({ b: $('.dg-b', f), s: $('.dg-scan', f), c: $('.dg-c', f), u: -1 }));
-      onTick((vh) => {
-        const r = root.getBoundingClientRect();
-        if (r.top > vh * 1.2 || r.bottom < -vh * 0.2) return;
-        const base = (vh * 0.95 - r.top) / (vh * 0.6);
-        its.forEach((it, k) => {
-          const u = Math.round(io3(clamp((base - k * 0.13) / 0.6)) * 1000) / 1000;
-          if (u === it.u) return;
-          it.u = u;
-          it.b.style.clipPath = `inset(0 0 ${((1 - u) * 100).toFixed(1)}% 0)`;
-          it.s.style.top = `${(u * 100).toFixed(1)}%`;
-          it.s.style.opacity = u > 0.005 && u < 0.995 ? 1 : 0;
-          it.c.style.clipPath = `inset(0 ${((1 - u) * 100).toFixed(1)}% 0 0)`;
-        });
-      });
+      const DUR = 2600, PAS = 420, EASE = 'cubic-bezier(.42, 0, .22, 1)';
+      let n = 0, t0 = 0;
+      const play = (f) => {
+        const now = performance.now();
+        if (now - t0 > 700) n = 0; // une nouvelle vague : la première photo part tout de suite
+        t0 = now;
+        const o = { duration: DUR, delay: n++ * PAS, easing: EASE, fill: 'both' };
+        $('.dg-b', f).animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], o);
+        $('.dg-c', f).animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], o);
+        $('.dg-scan', f).animate([
+          { top: '0%', opacity: 0 }, { top: '4%', opacity: 1, offset: 0.04 },
+          { top: '96%', opacity: 1, offset: 0.96 }, { top: '100%', opacity: 0 },
+        ], o);
+      };
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        play(e.target.closest('.dg-i'));
+      }), { threshold: 0.6 });
+      $$('.dg-fr', root).forEach((fr) => io.observe(fr));
+      later(() => io.disconnect());
     },
   };
 

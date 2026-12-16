@@ -211,14 +211,20 @@ collante, ligne rouge qui balaie, impression en pavés) et rien ne se clique.
   section collante en six temps (sélection qui se dessine, ligne rouge qui
   passe la photo au dégradé, phrase tapée, lettres qui quittent la phrase
   pour leur place, texture en mode Écran, affiche finale). « Quatre photos,
-  quatre dégradés » : la ligne rouge descend sur chaque photo au défilement.
+  quatre dégradés » : quand une photo est bien à l'écran, une ligne aux
+  couleurs de son dégradé la balaie en 2,6 s (un voile de ses couleurs
+  derrière elle), et la barre dessous se remplit avec elle ; les photos
+  partent l'une après l'autre. Plus lié au défilement : il finissait avant
+  qu'on ait vu la photo.
   « Une lettre, une typo » : les 51 signes, en Geist (le RAW) puis chacun
   dans sa police, un par un ; Chimère en encre, Coulée en rouge. Sur grand
   écran chaque phrase tient sur une ligne (`--u` réglé par `fit`).
 - `chimere-coulee` : le projet 13 de l'index (il était rattaché à la
   série par `sous`, donc invisible depuis l'accueil). La série y mène par
-  son bandeau (`lien` dans la fiche, ancre `#typos`) ; la page ne ramène
-  pas à la série. Ses quatre images d'index (`img/p/chimere-coulee/index/`,
+  son projet suivant, qui reprend le libellé du `lien` (« Projet suivant ·
+  Les typos de la série », ancre `#typos`) : le bandeau `lien` ne s'affiche
+  que s'il mène ailleurs que le projet suivant, sinon le même lien était
+  deux fois en bas. La page ne ramène pas à la série. Ses quatre images d'index (`img/p/chimere-coulee/index/`,
   miniatures `img/s/chimere-coulee-*.webp`) sont composées avec les mots
   de ses polices. Le mécanisme `sous` reste dans `projet.js`, inutilisé. Le titre est dessiné : une police par lettre, et l'une
   ou l'autre change de police toutes les 1,3 s. Puis les huit styles

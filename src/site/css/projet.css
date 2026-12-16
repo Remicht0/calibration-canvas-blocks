@@ -510,6 +510,9 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
 .dg-fr img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dg-b { clip-path: inset(0 0 100% 0); }
 .dg-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; margin-top: -1px; background: var(--fg2); opacity: 0; }
+/* derrière la ligne, un voile de ses couleurs qui s'efface : la couleur se pose en passant */
+.dg-scan::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; background: inherit; opacity: .4;
+  -webkit-mask-image: linear-gradient(to top, #000, transparent); mask-image: linear-gradient(to top, #000, transparent); }
 .dg-bar { position: relative; height: 6px; margin-top: 12px; }
 .dg-bar i { position: absolute; inset: 0; }
 .dg-gr { background: linear-gradient(90deg, #000, #fff); }
@@ -677,4 +680,5 @@ html.pj-arr .pj-full .fr { animation: pj-arr-cv .9s .55s cubic-bezier(.7,0,.2,1)
   .af-pin { position: relative; height: auto; min-height: 100vh; }
   .ec-w img, .ec-t > * { transform: none; opacity: 1; transition: none; }
   .pj-up b, .pj-up .ar { transition: none; }
+  .dg-b, .dg-c { clip-path: none; }
 }

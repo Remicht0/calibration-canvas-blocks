@@ -113,8 +113,18 @@ test("un lien de fiche a fiche : l'aller, aucun retour, la place dans l'index, l
     await page.waitForTimeout(1200);
     verifie(
       `${parent} : son lien a l'ancre #typos`,
-      (await page.$("#pj #typos a[href='/projet/" + s + "']")) !== null,
+      (await page.$(`#pj #typos a[href='/projet/${s}'], #pj a#typos[href='/projet/${s}']`)) !==
+        null,
     );
+    // un seul lien vers la page en bas de fiche : le bandeau ou le projet suivant, jamais les deux
+    const bas = await page.evaluate(
+      (s) =>
+        document.querySelectorAll(
+          `#pj .pj-up a[href='/projet/${s}'], #pj a.pj-next[href='/projet/${s}']`,
+        ).length,
+      s,
+    );
+    verifie(`${parent} : un seul lien vers ${s} en bas`, bas === 1, String(bas));
     await page.evaluate(() => (window.__meme = true));
     await page.click(`#pj a[href="/projet/${s}"]`);
     await page.waitForTimeout(1800);
