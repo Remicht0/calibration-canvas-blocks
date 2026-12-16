@@ -237,6 +237,8 @@ collante, ligne rouge qui balaie, impression en pavés) et rien ne se clique.
   selon la courbure, trajets à profil minimum-jerk, léger dépassement) et
   `moteurs/recettes.js` (l'ordre des étapes de chaque lettre). Le trait est
   recalculé à chaque image jusqu'au curseur : il ne le devance jamais.
+  La grille (les lignes de la fonte et leurs noms) est posée d'emblée :
+  la main ne la trace plus, elle ne trace que la lettre.
   Les lettres (contour net, brut, squelette, points) sont dans
   `img/p/chimere-coulee/cons/*.json`.
 - Aucune police à charger : `glyphes.py` (hors dépôt) tire les lettres des

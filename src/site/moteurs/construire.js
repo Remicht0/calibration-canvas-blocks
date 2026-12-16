@@ -76,8 +76,8 @@ export function scene(box, gsap) {
   // ——— les lignes de la fonte : elles restent d'une lettre à l'autre, et glissent quand la hauteur d'x change ———
   const guides = new Map();
   const mkGuide = (k) => {
-    const line = el('line', { x1: -500, x2: -500, y1: 0, y2: 0 }, GD);
-    const tag = el('text', { class: 'cs-gt', opacity: 0 }, TG);
+    const line = el('line', { x1: -500, x2: 500, y1: 0, y2: 0 }, GD);
+    const tag = el('text', { class: 'cs-gt' }, TG);
     const g = { k, line, tag, Y: 0, upd() {
       line.setAttribute('y1', f1(g.Y)); line.setAttribute('y2', f1(g.Y));
       tag.setAttribute('x', f1(-500 + 14 * K)); tag.setAttribute('y', f1(g.Y - 7 * K)); tag.setAttribute('font-size', (9.5 * K).toFixed(2));
@@ -275,16 +275,9 @@ export function scene(box, gsap) {
         T.to([g.line, g.tag], { opacity: 1, duration: 0.3 }, 0);
       });
       T.to(CUR, { opacity: 1, duration: 0.3 }, 0);
-      if (!neu.length) { t = Math.max(t, 0.55); return; }
-      // la première fois, la main tire chaque ligne depuis le bord
-      neu.forEach((g) => {
-        vaS([-470, g.Y], { vite: 1.3 });
-        pose(0.02);
-        trace([[-470, g.Y], [470, g.Y]], (d) => g.line.setAttribute('x2', f1(-470 + d)), { scene: true, V: 2600, depart: 60, arrivee: 120, souffle: 0.03 });
-        T.set(g.line, { attr: { x1: -500, x2: 500 } }, t);
-        T.to(g.tag, { opacity: 1, duration: 0.18, ease: 'steps(2)' }, t - 0.2);
-        leve();
-      });
+      // la grille est déjà là (la main ne la trace pas) : la lettre commence aussitôt
+      neu.forEach((g) => T.set([g.line, g.tag], { opacity: 1 }, 0));
+      t = Math.max(t, 0.55);
     };
 
     // ——— le squelette : le chemin de la main, une ligne sans épaisseur ———
