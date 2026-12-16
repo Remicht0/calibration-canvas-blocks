@@ -101,19 +101,16 @@ Sur la fiche, chaque lettre part de cette place et rejoint le grand titre
 la teinte qui monte (comme d'une fiche à l'autre) et l'image qui se défait en
 pavés.
 
-Le vol (`departs`, `projet.js`) : les lettres d'une même ligne partent
-ensemble. Avec une courbe aussi raide (`expo.inOut`), un décalage d'une lettre
-à l'autre les étirait en escalier sur un long titre (« just one / a
-cigarette »). Chaque ligne part un rien après celle du dessus, ici et plus
-encore dans la vue agrandie : une lettre qui change de ligne (le « a » sur un
-grand écran) a fini de glisser quand la ligne d'en dessous arrive. Chaque
-lettre monte un instant avant de glisser, et ne passe pas sur ses voisines.
-Les intitulés des infos attendent que le titre soit passé devant eux ; les
-quatre affiches de la série attendent qu'il soit posé pour s'imprimer.
+Le vol (`departs`, `projet.js`) : lettre par lettre, dans l'ordre de lecture
+(10 ms de l'une à l'autre, `expo.inOut`, 1,15 s). Essayé puis écarté en
+décembre 2026 : les lettres d'une ligne qui partent ensemble, une ligne après
+l'autre (plus d'escalier, mais le titre volait mot par mot ; Rémi préfère la
+vague). Les intitulés des infos attendent que le titre soit passé devant eux ;
+les quatre affiches de la série attendent qu'il soit posé pour s'imprimer.
 
 Chimère & Coulée (`volTypos`) : la vue agrandie l'écrit en Geist, la fiche le
-dessine, une typo par lettre. Le titre vole en Geist, en mot, jusqu'à la place
-du titre dessiné (sa hauteur d'x, ses lignes de base). Puis le geste de « une
+dessine, une typo par lettre. Le titre vole en Geist, lettre par lettre, jusqu'à
+la place du titre dessiné (sa hauteur d'x, ses lignes de base). Puis le geste de « une
 lettre, une typo » (la série, `cigarette.js`), de gauche à droite : la ligne
 fait d'abord la place de la lettre qui change (elle pousse les suivantes), la
 lettre Geist sort par le haut de sa ligne, la lettre dessinée monte du bas en

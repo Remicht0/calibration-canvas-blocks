@@ -398,16 +398,12 @@ function wireFigures(root) {
 // ——————————————————————————————————————————————————————————————
 // LA TÊTE : le titre monte lettre à lettre, les infos s'impriment, la couverture s'ouvre
 // ——————————————————————————————————————————————————————————————
-// L'ordre de départ des lettres qui volent. Les lettres d'une ligne partent ensemble : avec une courbe aussi raide,
-// le moindre décalage entre elles les étirait en escalier. Une ligne part un rien après celle du dessus, ici (la
-// fiche) et plus encore là-bas (la vue agrandie) : une lettre qui passe à la ligne suivante (le « a » de « a
-// cigarette » sur un grand écran) a fini de glisser quand la ligne d'en dessous arrive, elle ne la croise pas.
-// a, b : pour chaque lettre, [haut, hauteur] au départ et à l'arrivée.
-const VOL = { d: 1.15, t0: 0.08, pas: 0.07, leve: 0.06 }; // leve : chaque lettre monte un instant avant de glisser
-function departs(a, b) {
-  const ligne = (r) => { let n = -1, top = -1e9; return r.map(([y, h]) => { if (y > top + h * 0.5) { n++; top = y; } return n; }); };
-  const la = ligne(a), lb = ligne(b);
-  return la.map((n, k) => VOL.t0 + (2 * n + lb[k]) * VOL.pas);
+// L'ordre de départ des lettres qui volent : lettre par lettre, dans l'ordre de lecture (Rémi le préfère au vol
+// par ligne, essayé en décembre 2026, qui faisait partir les mots d'un bloc).
+// a : pour chaque lettre, [haut, hauteur] au départ (il n'en faut que le nombre).
+const VOL = { d: 1.15, t0: 0.08, lettre: 0.01, leve: 0 }; // leve : chaque lettre monte un instant avant de glisser
+function departs(a) {
+  return a.map((x, k) => VOL.t0 + k * VOL.lettre);
 }
 
 // arr : ce que la vue agrandie de l'accueil a laissé (passage.js) ; la fiche reprend là où elle s'est arrêtée
@@ -476,7 +472,7 @@ function head(f, arr) {
 }
 
 // Chimère & Coulée : le titre de la vue agrandie est en Geist, celui de la fiche est dessiné, une typo par lettre.
-// Le titre vole en Geist, en mot (sans trou entre les lettres), jusqu'à la place du titre dessiné : à sa hauteur d'x,
+// Le titre vole en Geist, lettre par lettre (sans trou entre elles), jusqu'à la place du titre dessiné : à sa hauteur d'x,
 // sur ses lignes de base. Puis le geste de « une lettre, une typo » (la série, cigarette.js) : de gauche à droite,
 // chaque lettre Geist sort par le haut, la sienne monte du bas en se redressant, et la ligne se recale à mesure
 // (la lettre qui change pousse les suivantes), sans qu'aucune ne passe sur une autre. L'esperluette reste en Geist :
